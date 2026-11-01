@@ -21,8 +21,8 @@ const commentConfig:IObjectRequirements = {
         type:'string',
         requirements:{
             canBeNull:false,
-            minLength:3,
-            maxLength:200
+            minLength:1,
+            maxLength:100
         }
     }
 
@@ -31,6 +31,7 @@ commmentRouter.post('/', isAccessTokenActive(),isDataValid(commentConfig), async
     await commmentsController.insertComment(req, res, next);
 });
 
-commmentRouter.get('/:id', isAccessTokenActive(), async (req, res, next) => {
+
+commmentRouter.get('/:postId', isAccessTokenActive(), async (req, res, next) => {
     await commmentsController.findByPostId(req,res,next)
 });
