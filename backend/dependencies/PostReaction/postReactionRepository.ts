@@ -32,7 +32,7 @@ export class PostReactionRepository implements IPostReactionRepository {
         return result;
     }
     async insert(dto: PostReactionInsertDTO, executor:Pool = this.pool): Promise<boolean> {
-        const query: string = 'INSERT INTO reactions_post (author_id,type,post_id) VALUES(:authorId,:type,:postId)';
+        const query: string = 'INSERT INTO reactions_post (author_id,post_id) VALUES(:authorId,:postId)';
         const [result] = await executor.execute<ResultSetHeader>(query, {...dto});
         return result.affectedRows > 0;
     }
