@@ -7,10 +7,18 @@
   max-height: 40vh;
   border-top: 1px solid gray;
 }
+
 .optionsContainer {
   position: absolute;
   right: 0;
 }
+
+.topic {
+  font-weight: 600;
+  font-size: 1.3rem;
+
+}
+
 .content {
   display: flex;
   flex-direction: column;
@@ -20,15 +28,22 @@
   max-height: 24vh;
   font-size: 1.2rem;
 }
+
 .content span {
-  margin-left: 0.6rem;
+  margin-left: 0.3rem;
 }
+
+.topic span {
+  margin-left: 0.3rem;
+}
+
 .interactions {
   display: flex;
   flex-direction: row;
   align-items: center;
   height: 4.5vh;
 }
+
 .interactions div {
   display: flex;
   flex-direction: row;
