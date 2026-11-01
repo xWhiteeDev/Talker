@@ -15,6 +15,7 @@ import type {ITransactionRunner} from '../../database/helper/types.js';
 
 
 configDotenv();
+
 export class AuthService implements IAuthService {
   constructor(private accountService: IAccountService, private personalService: IPersonalService, private codeService: ICodeService, private Emailer: IResend, private transactionRunner: ITransactionRunner) {
   }

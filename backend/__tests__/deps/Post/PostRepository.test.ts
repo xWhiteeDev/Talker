@@ -2,7 +2,7 @@ import {afterAll, beforeAll, describe, expect, it, vi} from "vitest";
 import {PostRepository} from "../../../dependencies/Post/postRepository.js";
 
 
-type TPostVisibility = 'Public' | 'Friends' | 'Private';
+type TPostVisibility = 'public' | 'friends' | 'private';
 interface IMockedPostRowProps {
     id: number;
     authorId: number;

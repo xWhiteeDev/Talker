@@ -17,7 +17,7 @@ export function isDataValid(requirements: IObjectRequirements) {
       }
       const isValid = ReqValid.validateObject(data, requirements);
       if (!isValid) {
-        throw new ErrorHandler('Provided data is not valid!', 400,true);
+        throw new ErrorHandler('Provided data is not valid!', 400, true);
       }
       next();
       return true;
@@ -49,6 +49,7 @@ export function isAccessTokenActive() {
     if (!accessToken) {
       throw new ErrorHandler('Unauthorised', 401, true);
     }
+
     const decoded = jwt.verify(accessToken, process.env['TALKER_SERVER_JWT_ACCESS_SECRET']!) as DecodedPayload;
     if (decoded['tokenType'] !== 'access') {
       throw new ErrorHandler('Wrong token', 400, true);
@@ -62,7 +63,7 @@ export function verifyConfirmationRequest(config: IObjectRequirements) {
   return async (req: Request, _res: Response, next: NextFunction) => {
     const accessToken: string = req.cookies['accessToken'];
     if (accessToken) {
-      throw new ErrorHandler('Forbidden', 403)
+      throw new ErrorHandler('Forbidden', 403);
     }
     const confirmationContent: Record<string, unknown> = req.body;
     const validationResult: boolean = ReqValid.validateObject(confirmationContent, config);
