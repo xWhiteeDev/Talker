@@ -6,7 +6,8 @@ interface ButtonProps {
   type?: "submit" | "reset" | "button";
   additionalStyle?: React.CSSProperties;
   onClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
-  form?:string
+  form?:string;
+  borderRadius:string
 }
 
 export default function Button({

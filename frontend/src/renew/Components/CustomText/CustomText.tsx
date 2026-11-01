@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { TTextAlign } from '../../Interfaces/Unions';
+import type {TTextAlign} from '../../Interfaces/Unions';
 
 interface ICustomTextProps {
   text: React.ReactNode | string;
@@ -12,9 +12,12 @@ interface ICustomTextProps {
   bottomBorder?: string;
   padding?: string;
   position?: React.CSSProperties['position'];
-  top?:string;
-  left?:string;
-  pointerEvents?:React.CSSProperties['pointerEvents']
+  top?: string;
+  left?: string;
+  pointerEvents?: React.CSSProperties['pointerEvents'];
+  backgroundColor?: string;
+  width?:string;
+  borderRadius?:string
 }
 
 function CustomText(props: ICustomTextProps) {
@@ -28,10 +31,13 @@ function CustomText(props: ICustomTextProps) {
         textShadow: props.textShadow,
         borderBottom: props.bottomBorder,
         padding: props.padding,
-        position:props.position,
-        top:props.top,
-        left:props.left,
-        pointerEvents:props.pointerEvents
+        position: props.position,
+        top: props.top,
+        left: props.left,
+        pointerEvents: props.pointerEvents,
+        backgroundColor:props.backgroundColor,
+        width:props.width,
+        borderRadius:props.borderRadius
       }}
       className={props.className}
     >
