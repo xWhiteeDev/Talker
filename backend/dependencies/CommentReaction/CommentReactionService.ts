@@ -1,5 +1,6 @@
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
+import type {IModifiedReactionState} from '../PostReaction/types.js';
 import type {CommentReactionRepository} from './CommentReactionRepository.js';
 import type {CommentReactionInsertDTO, CommentReactionRow, ICommentReactionsService} from './types.js';
 
@@ -33,17 +34,19 @@ export class CommentReactionService implements ICommentReactionsService {
     }
     return result;
   }
-  async insertCommentReaction(dto: CommentReactionInsertDTO, executor?: TExecutor): Promise<boolean> {
+  async insertOrRemove(dto: CommentReactionInsertDTO, executor?: TExecutor): Promise<IModifiedReactionState> {
     const existingReaction = await this.CommentReactionRepository.findByAuthorInComment(dto.author_id, dto.comment_id);
     if (existingReaction) {
       await this.CommentReactionRepository.delete(dto.author_id, dto.comment_id);
-      if (existingReaction.type === dto.type) return true;
+      const currentReactionCount = await this.CommentReactionRepository.findByCommentId(dto.comment_id);
+      return {isReacting: false, reactionCount: currentReactionCount.length};
     }
     const result = await this.CommentReactionRepository.insert(dto, executor);
     if (!result) {
       throw new ErrorHandler('Operation failed', 400);
     }
-    return result;
+    const currentReactionCount = await this.CommentReactionRepository.findByCommentId(dto.comment_id);
+    return {isReacting: true, reactionCount: currentReactionCount.length};
   }
   async updateReactionType(reactionId: number, newType: string, executor?: TExecutor): Promise<boolean> {
     const existingResult = await this.CommentReactionRepository.findById(reactionId);
