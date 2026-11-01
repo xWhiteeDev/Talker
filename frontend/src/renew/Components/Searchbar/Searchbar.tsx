@@ -23,7 +23,7 @@ export default function Searchbar(props: ISearchbarProps) {
       fontWeight="600"
       inputMode="search"
       iconAspectRatio="1/1"
-      iconWidth="25vw"
+      iconWidth="30"
       width={props.width}
       height={props.height}
       icon={props.icon}
