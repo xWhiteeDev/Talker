@@ -33,7 +33,7 @@ export class CommentReactionRepository implements ICommentReactionRepository {
         return result;
     }
     async insert(dto: CommentReactionInsertDTO, executor: TExecutor = this.pool): Promise<boolean> {
-        const query: string = 'INSERT INTO reactions_comment (author_id,type,comment_Id) VALUES(:author_id,:type,:comment_id)';
+        const query: string = 'INSERT INTO reactions_comment (author_id,comment_Id) VALUES(:author_id,:comment_id)';
         const [result] = await executor.execute<ResultSetHeader>(query, {...dto});
         return result.affectedRows > 0;
     }
