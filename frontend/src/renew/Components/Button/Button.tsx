@@ -1,6 +1,6 @@
 import style from './Button.module.css';
-import { Icon } from '../Icon/Icon';
-import type { IButtonProps } from './types';
+import {Icon} from '../Icon/Icon';
+import type {IButtonProps} from './types';
 
 function Button(props: IButtonProps) {
   return (
@@ -28,10 +28,15 @@ function Button(props: IButtonProps) {
         gap: props.gap,
         borderRadius: props.borderRadius,
         aspectRatio: props.aspectRatio,
+        position:props.position,
+        top:props.top,
+        bottom:props.bottom,
+        right:props.right,
+        left:props.left
       }}
     >
       {props.icon && (
-        <Icon name={props.icon} height={props.iconHeight} width={props.iconWidth} aspectRatio={props.iconAspectRatio} />
+        <Icon name={props.icon} color={props.iconColor} height={props.iconHeight} width={props.iconWidth} aspectRatio={props.iconAspectRatio} />
       )}
       {props.text}
     </button>
