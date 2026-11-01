@@ -1,5 +1,5 @@
-import type { Dispatch, SetStateAction } from 'react';
-import { ACCOUNT_CONFIG } from '../../../../../../../configurations/account.config';
+import type {Dispatch, SetStateAction} from 'react';
+import {ACCOUNT_CONFIG} from '../../../../../../../configurations/account.config';
 import Button from '../../../../../../Components/Button/Button';
 import Checkbox from '../../../../../../Components/Checkbox/Checkbox';
 import CustomLink from '../../../../../../Components/CustomLink/CustomLink';
@@ -9,8 +9,8 @@ import style from './LoginStep.module.css';
 import type React from 'react';
 import Logo from '../../../../../../../components/generic/UI/Logo/Logo';
 import CustomText from '../../../../../../Components/CustomText/CustomText';
-import { features } from '../../Login.service';
-import { Icon } from '../../../../../../Components/Icon/Icon';
+import {features} from '../../Login.service';
+import {Icon} from '../../../../../../Components/Icon/Icon';
 
 interface ILoginData {
   email: string | null;
@@ -30,7 +30,7 @@ export function LoginStep(props: ILoginStepProps) {
   return (
     <div className={style.container}>
       <div className={style.serviceLogo}>
-        <Logo additionalStyle={{ width: '5vw' }} />
+        <Logo additionalStyle={{width: '5vw'}} />
         <CustomText fontSize="0.8rem" color="#000000" fontWeight="600" textAlign="center" text={'Made in Poland | Europa'} />
       </div>
       <div className={style.welcomeContainer}>
@@ -52,7 +52,7 @@ export function LoginStep(props: ILoginStepProps) {
             icon="google"
             iconAspectRatio="1/1"
             border="1px solid orange"
-            iconHeight="30vh"
+            iconHeight='30'
             text={
               <span>
                 Sign with <b>Google</b>
@@ -68,8 +68,10 @@ export function LoginStep(props: ILoginStepProps) {
           <Button
             icon="apple"
             border="1px solid black"
-            iconWidth="27vw"
-            iconHeight="30vh"
+            iconAspectRatio='1/1'
+            iconHeight='30'
+            iconWidth='30'
+
             text={
               <span>
                 Sign with <b>Apple</b>
@@ -84,8 +86,8 @@ export function LoginStep(props: ILoginStepProps) {
           />
           <Button
             icon="phone"
-            iconAspectRatio="1/1"
-            iconHeight="30vh"
+            iconHeight='30'
+            iconWidth='30'
             text={
               <span>
                 Sign with <b>phone number</b>
@@ -104,8 +106,8 @@ export function LoginStep(props: ILoginStepProps) {
             <form id="login-form" onSubmit={props.onLoginConfirmation}>
               <Input
                 icon="email"
-                iconAspectRatio="1/1"
-                iconWidth="7%"
+                iconHeight="50"
+                iconWidth='20'
                 fontSize="1.15rem"
                 type="email"
                 width="18vw"
@@ -115,14 +117,14 @@ export function LoginStep(props: ILoginStepProps) {
                 minLength={ACCOUNT_CONFIG.EMAIL.MIN}
                 maxLength={ACCOUNT_CONFIG.EMAIL.MAX}
                 value={props.loginData.email ?? ''}
-                onInput={(value) => props.setLoginData((prev) => ({ ...prev, email: value }))}
+                onInput={(value) => props.setLoginData((prev) => ({...prev, email: value}))}
               />
               <Input
                 icon="password"
-                iconAspectRatio="1/1"
                 value={props.loginData.password ?? ''}
                 autoComplete='current-password'
-                iconWidth="7%"
+                iconHeight="50"
+                iconWidth='20'
                 fontSize="1.15rem"
                 type="password"
                 width="18vw"
@@ -130,7 +132,7 @@ export function LoginStep(props: ILoginStepProps) {
                 placeholder="Password"
                 minLength={ACCOUNT_CONFIG.PASSWORD.MIN}
                 maxLength={ACCOUNT_CONFIG.PASSWORD.MAX}
-                onInput={(value) => props.setLoginData((prev) => ({ ...prev, password: value }))}
+                onInput={(value) => props.setLoginData((prev) => ({...prev, password: value}))}
               />
             </form>
           </FlexContainer>
@@ -149,8 +151,8 @@ export function LoginStep(props: ILoginStepProps) {
           backgroundColor="#43d14370"
           padding="1em"
           icon="arrow_r"
-          iconAspectRatio="1/1"
-          iconWidth="30rem"
+          iconHeight="30"
+          iconWidth='30'
           fontSize="1.25rem"
           itemsJustifyPosition="center"
           itemsAlignPosition="center"
@@ -170,8 +172,8 @@ export function LoginStep(props: ILoginStepProps) {
           padding="1em"
           onClick={() => props.onSignUpClick()}
           icon="circle_plus"
-          iconAspectRatio="1/1"
-          iconWidth="30rem"
+          iconHeight="30"
+          iconWidth='30'
           fontSize="1.25rem"
           itemsJustifyPosition="center"
           itemsAlignPosition="center"
@@ -193,11 +195,11 @@ export function LoginStep(props: ILoginStepProps) {
         )}
       </div>
       <div className={style.bar}>
-        <Icon name="chat" width="40vw" aspectRatio="1/1" onHover={(name: any) => props.setShowcase(name)} />
-        <Icon name="group" width="40vw" aspectRatio="1/1" onHover={(name: any) => props.setShowcase(name)} />
-        <Icon name="add_user" width="40vw" aspectRatio="1/1" onHover={(name: any) => props.setShowcase(name)} />
-        <Icon name="adventures" width="40vw" aspectRatio="1/1" onHover={(name: any) => props.setShowcase(name)} />
-        <Icon name="news" width="40vw" aspectRatio="1/1" onHover={(name: any) => props.setShowcase(name)} />
+        <Icon name="chat" width="35" height='35' onHover={(name: any) => props.setShowcase(name)} />
+        <Icon name="group" width="35" height='35' onHover={(name: any) => props.setShowcase(name)} />
+        <Icon name="add_user" width="35" height='35' onHover={(name: any) => props.setShowcase(name)} />
+        <Icon name="adventures" width="35" height='35' onHover={(name: any) => props.setShowcase(name)} />
+        <Icon name="news" width="35" height='35' onHover={(name: any) => props.setShowcase(name)} />
       </div>
     </div>
   );
