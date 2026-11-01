@@ -20,14 +20,14 @@ export class PostService implements IPostService {
     }
     if (!existingPost) throw new ErrorHandler('Post does not exist', 404);
     const postVisibility = existingPost.visible_for;
-    if (postVisibility === 'Public') {
+    if (postVisibility === 'public') {
       return existingPost;
     }
-    if (existingPost.authorId === userId) {
+    if (existingPost.author_id === userId) {
       return existingPost;
     }
-    if (postVisibility === 'Friends') {
-      const relationBetweenUsers = await this.FriendsService.findRelationBetween(userId, existingPost.authorId, 'accepted');
+    if (postVisibility === 'friends') {
+      const relationBetweenUsers = await this.FriendsService.findRelationBetween(userId, existingPost.author_id, 'accepted');
       if (!relationBetweenUsers) return null;
       return existingPost;
     }
@@ -44,17 +44,16 @@ export class PostService implements IPostService {
     const existingPost = await this.PostRepository.findByAuthor(userId, authorId);
     return existingPost;
   }
-  async insertPost(dto: PostInsertDTO, currentUserId:number ,executor?: TExecutor): Promise<IPost> {
+  async insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<IPost> {
     const authorAccount = await this.accountService.findUserById(dto.authorId);
     if (!authorAccount) {
-      console.log('Author not exist');
       throw new ErrorHandler('User not exist', 400);
     }
     const newPostId: number = await this.PostRepository.insert(dto, executor);
     if (isNaN(newPostId)) {
       throw new ErrorHandler('Operation failed', 400);
     }
-    const newPost = await this.PostRepository.findById(newPostId,currentUserId);
+    const newPost = await this.PostRepository.findById(newPostId, currentUserId);
     if (!newPost) {
       throw new ErrorHandler('Cannot get post', 400);
     }
@@ -63,7 +62,7 @@ export class PostService implements IPostService {
   async updatePost(userId: number, id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean> {
     const existingPost: PostRow | undefined = await this.PostRepository.findById(id, userId);
     if (!existingPost) throw new ErrorHandler('Post does not exist', 404);
-    if (userId !== existingPost.authorId) throw new ErrorHandler('Access denied', 403);
+    if (userId !== existingPost.author_id) throw new ErrorHandler('Access denied', 403);
     const result = await this.PostRepository.update(id, dto, executor);
     if (!result) {
       throw new ErrorHandler('Operation failed', 400);
@@ -73,10 +72,17 @@ export class PostService implements IPostService {
   async deletePost(userId: number, id: number, executor?: TExecutor): Promise<boolean> {
     const existingPost: PostRow | undefined = await this.PostRepository.findById(id, userId);
     if (!existingPost) throw new ErrorHandler('Post does not exist', 404);
-    if (userId !== existingPost.authorId) throw new ErrorHandler('Access denied', 403);
+    if (userId !== existingPost.author_id) throw new ErrorHandler('Access denied', 403);
     const result = await this.PostRepository.delete(id, executor);
     if (!result) {
       throw new ErrorHandler('Operation failed', 400);
+    }
+    return result;
+  }
+  async getMorePosts(userId: number, lastPostId: number): Promise<IPost[] | null> {
+    const result = await this.PostRepository.getMorePosts(userId, lastPostId);
+    if (!result) {
+      throw new ErrorHandler('Failed to get new posts', 400);
     }
     return result;
   }
