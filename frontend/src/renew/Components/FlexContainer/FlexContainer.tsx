@@ -1,4 +1,5 @@
-import type { TFlexDirection, TFlexPosition, TPositionUnion } from '../../Interfaces/Unions';
+import type React from 'react';
+import type {TFlexDirection, TFlexPosition, TPositionUnion} from '../../Interfaces/Unions';
 
 interface IContainerProps {
   width: string;
@@ -18,6 +19,14 @@ interface IContainerProps {
   borderLeft?: string;
   overflowY?: React.CSSProperties['overflowY'];
   children?: any;
+  ref?: React.RefObject<HTMLDivElement | null>;
+  borderTop?: string;
+  borderBottom?: string;
+  boxShadow?: string;
+  minWidth?: string;
+  maxWidth?: string;
+  shrink?: number;
+  pointerEvents?: React.CSSProperties['pointerEvents'];
 }
 
 function FlexContainer({
@@ -38,6 +47,14 @@ function FlexContainer({
   maxHeight,
   borderLeft,
   overflowY,
+  ref,
+  borderTop,
+  borderBottom,
+  boxShadow,
+  minWidth,
+  maxWidth,
+  shrink,
+  pointerEvents
 }: IContainerProps) {
   return (
     <div
@@ -59,7 +76,15 @@ function FlexContainer({
         maxHeight,
         borderLeft,
         overflowY: overflowY,
+        borderTop,
+        borderBottom,
+        boxShadow: boxShadow,
+        minWidth,
+        maxWidth,
+        flexShrink: shrink,
+        pointerEvents
       }}
+      ref={ref}
     >
       {children}
     </div>
