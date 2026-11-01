@@ -1,12 +1,12 @@
 import express from 'express';
-import { isAccessTokenActive } from '../../middleware/middleware.js';
-import { commentReactionController, postReactionController } from '../../loader/dependencyLoader.js';
+import {isAccessTokenActive} from '../../middleware/middleware.js';
+import {commentReactionController, postReactionController} from '../../loader/dependencyLoader.js';
 
 export const postReactionRouter = express.Router();
 export const commentReactionRouter = express.Router();
 
 postReactionRouter.post('/', isAccessTokenActive(), async (req, res, next) => {
-  await postReactionController.createReaction(req, res, next);
+  await postReactionController.add(req, res, next);
 });
 
 postReactionRouter.delete('/', isAccessTokenActive(), async (req, res, next) => {
@@ -14,7 +14,6 @@ postReactionRouter.delete('/', isAccessTokenActive(), async (req, res, next) => 
 });
 
 commentReactionRouter.post('/', isAccessTokenActive(), async (req, res, next) => {
-
   await commentReactionController.createReaction(req, res, next);
 });
 

@@ -37,3 +37,6 @@ postRouter.get('/', isAccessTokenActive(), async (req, res, next) => {
 postRouter.get('/:id', isAccessTokenActive(), async (req, res, next) => {
   await postController.getSpecifiedPost(req, res, next);
 });
+postRouter.get('/more/:id', isAccessTokenActive(), async (req, res, next) => {
+  await postController.getMorePosts(req, res, next);
+});
