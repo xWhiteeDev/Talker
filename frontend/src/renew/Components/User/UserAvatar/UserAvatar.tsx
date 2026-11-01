@@ -1,7 +1,7 @@
 import style from './UserAvatar.module.css';
 type TAvatarShape = 'rounded' | 'circle' | 'box';
 interface IUserAvatarProps {
-  avatarUrl: string;
+  avatarUrl: string | undefined;
   type?: TAvatarShape;
   margin?: string;
   width?: string;
