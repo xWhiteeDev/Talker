@@ -5,5 +5,5 @@ export interface IEditableAreaProps extends Omit<React.CSSProperties, 'display'>
     placeholder?: string;
     icon?: keyof typeof Icons;
     onInput?(v: string | undefined): void;
-    setActive?(state:boolean):void;
+    onFocus?(state: boolean): void;
 }
