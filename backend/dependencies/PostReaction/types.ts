@@ -18,7 +18,7 @@ export interface IPostReactionsService {
     findPostReactionsByType(postId: number, type: string): Promise<PostReactionRow[] | undefined>;
     findAllUserReactions(userId: number): Promise<PostReactionRow[] | undefined>;
     findUserReactionInPost(userId: number, postId: number): Promise<PostReactionRow | undefined>;
-    insertPostReaction(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<boolean>;
+    insertOrRemove(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<IModifiedReactionState>;
     updateReactionType(reactionId: number, newType: string, executor?: TExecutor): Promise<boolean>;
     deleteUserReactionInPost(userId: number, postId: number, executor?: TExecutor): Promise<boolean>;
 }
@@ -31,10 +31,14 @@ export interface PostReactionRow extends RowDataPacket {
 }
 export interface PostReactionInsertDTO {
     authorId: number;
-    type: string;
     postId: number;
 }
 
 export interface PostReactionUpdateDTO {
     type: string;
+}
+
+export interface IModifiedReactionState {
+    isReacting:boolean;
+    reactionCount:number;
 }
