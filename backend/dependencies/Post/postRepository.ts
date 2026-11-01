@@ -1,5 +1,5 @@
 import type {ResultSetHeader, ExecuteValues, Pool} from 'mysql2/promise';
-import type {IPost, IPostRepository, PostInsertDTO, PostRow, PostUpdateDTO} from './types.js';
+import type {IPostRepository, PostInsertDTO, PostRow, PostUpdateDTO} from './types.js';
 export class PostRepository implements IPostRepository {
   constructor(private pool: Pool) { }
   async findById(id: number, currentUserId: number, withDetails?: boolean): Promise<PostRow | undefined> {
@@ -32,6 +32,7 @@ SELECT
     DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i') AS created_at,
     p.author_id,
     p.text,
+    p.topic,
     p.visible_for,
     p.photo,
     p.video,
@@ -165,11 +166,12 @@ WHERE
   }
   async insert(dto: PostInsertDTO, executor: Pool = this.pool): Promise<number> {
     const query: string =
-      'INSERT INTO posts (author_Id, text, visible_for,photo,video,file,gif,tagged_users,pinned_place) VALUES (:authorId, :text, :visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place)';
+      'INSERT INTO posts (author_Id, text,topic, visible_for,photo,video,file,gif,tagged_users,pinned_place) VALUES (:authorId, :text,:topic ,:visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place)';
     const [result] = await executor.execute<ResultSetHeader>(query, {
       authorId: dto.authorId,
       text: dto.text,
       visible_for: dto.visible_for,
+      topic: dto.topic,
       photo: dto.photo && dto.photo?.length > 0 ? JSON.stringify(dto.photo) : null,
       video: dto.video && dto.video?.length > 0 ? JSON.stringify(dto.video) : null,
       file: dto.file && dto.file?.length > 0 ? JSON.stringify(dto.file) : null,
@@ -182,6 +184,7 @@ WHERE
   async update(id: number, dto: PostUpdateDTO, executor: Pool = this.pool): Promise<boolean> {
     const allowedKeysToUpdate: (keyof PostUpdateDTO)[] = [
       'text',
+      'topic',
       'visible_for',
       'photo',
       'video',
@@ -230,8 +233,13 @@ WHERE
     DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
     posts.author_id AS authorId,
     posts.text AS text,
+    posts.topic,
     posts.visible_for AS visible_for,
     CONCAT(pers.first_name, " ", pers.last_name) as fullName,
+    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS userReaction,
+    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS userComment,
+    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS userSaved,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reactionCount,
     (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS commentsCount,
     posts.photo AS photo,
     posts.video AS video,
@@ -244,6 +252,10 @@ WHERE
     ON posts.author_id = pers.user_id 
   LEFT JOIN reactions_post 
     ON reactions_post.post_id = posts.id 
+  LEFT JOIN comments 
+    ON comments.post_id = posts.id 
+      LEFT JOIN Saved_posts as sp
+    ON sp.post_id = posts.id 
   WHERE (
     posts.visible_for = 'public' 
     OR (
@@ -259,10 +271,69 @@ WHERE
   ) 
   GROUP BY posts.id 
   ORDER BY posts.id DESC
+  LIMIT 6
 `;
 
     const [result] = await this.pool.query<PostRow[]>(query, {userId});
     if (result.length === 0) return null;
+    return result;
+  }
+  async getMorePosts(userId: number, lastPostId: number): Promise<PostRow[] | null> {
+    const query = `WITH post_reactions AS (
+    SELECT 
+      post_id,
+      COUNT(*) AS reactionCount,
+      MAX(CASE WHEN rp.author_id=:userId THEN TRUE END) as userReaction
+    FROM reactions_post 
+    GROUP BY post_id
+  )
+  SELECT 
+    posts.id AS id,
+    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
+    posts.author_id AS authorId,
+    posts.text AS text,
+    posts.topic,
+    posts.visible_for AS visible_for,
+    CONCAT(pers.first_name, " ", pers.last_name) as fullName,
+    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS userReaction,
+    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS userComment,
+    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS userSaved,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reactionCount,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS commentsCount,
+    posts.photo AS photo,
+    posts.video AS video,
+    posts.file AS file,
+    posts.gif AS gif,
+    posts.tagged_users AS taggedUsers,
+    posts.pinned_place AS pinnedPlace
+  FROM posts 
+  JOIN personal as pers 
+    ON posts.author_id = pers.user_id 
+  LEFT JOIN reactions_post 
+    ON reactions_post.post_id = posts.id 
+  LEFT JOIN comments 
+    ON comments.post_id = posts.id 
+      LEFT JOIN Saved_posts as sp
+    ON sp.post_id = posts.id 
+  WHERE (
+    (posts.visible_for = 'public'  
+    OR (
+      posts.visible_for = 'friends' 
+      AND posts.author_id IN (
+        SELECT 
+          CASE WHEN user_id = :userId THEN friend_id ELSE user_id END 
+        FROM friendships 
+        WHERE (user_id = :userId OR friend_id = :userId) 
+          AND status = 'accepted'
+      ) OR posts.author_id=:userId
+    ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)) 
+  ) AND posts.id < :lastPostId
+  GROUP BY posts.id 
+  ORDER BY posts.id DESC
+  LIMIT 1
+`;
+    const [result] = await this.pool.query<PostRow[]>(query, {userId, lastPostId});
+    console.log('Wykonanie z id: ', lastPostId)
     return result;
   }
 }
