@@ -1,4 +1,6 @@
-import { Icons, type IconName } from './index';
+import {useLayoutEffect, useRef, useState} from 'react';
+import {Icons, type IconName} from './index';
+
 interface IIconProps {
   name: IconName;
   className?: string;
@@ -10,32 +12,67 @@ interface IIconProps {
   backgroundColor?: string;
   padding?: string;
   borderRadius?: string;
+  color?: string;
 }
 
+interface IProcessedSVG {
+  name: IconName;
+  html: string;
+}
+
+const queryElements: string[] = ['path', 'svg', 'g'];
+
 export function Icon({
-  name,
-  className,
-  width,
-  height,
-  aspectRatio,
-  onHover,
-  onClick,
-  backgroundColor,
-  padding,
-  borderRadius,
+  name, className, width, height, aspectRatio,
+  onHover, onClick, backgroundColor, padding, borderRadius, color
 }: IIconProps) {
-  const Component = Icons[name];
+  const rawSVG: string = Icons[name];
+  const svgRef = useRef<HTMLSpanElement | null>(null);
+  const [processed, setProcessed] = useState<IProcessedSVG | null>(null);
+
+  const html = processed?.name === name ? processed.html : rawSVG;
+
+  useLayoutEffect(() => {
+    const svgElement = svgRef.current?.querySelector('svg');
+    if (!svgElement) return;
+    const box = svgElement.getBBox();
+
+    if (!svgElement.hasAttribute('viewBox')) {
+      svgElement.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
+    }
+    svgElement.setAttribute('width', `${width ?? box.width}`);
+    svgElement.setAttribute('height', `${height ?? box.height}`);
+    if (color) {
+      for (const element of queryElements) {
+        const colorSelectors = svgElement.querySelectorAll(element);
+        for (const colorSelector of colorSelectors) {
+          if (!colorSelector) continue;
+          if (colorSelector.hasAttribute('fill')) {
+            colorSelector.setAttribute('fill', color);
+          }
+          if (colorSelector.hasAttribute('stroke')) {
+            colorSelector.setAttribute('stroke', color);
+          }
+          if (colorSelector.hasAttribute('color')) {
+            colorSelector.setAttribute('color', color);
+          }
+        }
+
+      }
+
+    }
+
+    setProcessed({name, html: svgElement.outerHTML});
+  }, [name, width, height, color]);
+
   return (
-    <img
-      src={Component}
-      onMouseEnter={() => {
-        if (onHover) onHover(name);
-      }}
-      onClick={() => onClick && onClick(name)}
-      width={width}
-      height={height}
+    <span
+      ref={svgRef}
       className={className}
-      style={{ aspectRatio, cursor: 'pointer', backgroundColor, borderRadius, padding }}
+      onMouseEnter={() => onHover?.(name)}
+      onClick={() => onClick?.(name)}
+      style={{display: 'inline-flex', aspectRatio, cursor: 'pointer', backgroundColor, borderRadius, padding}}
+      dangerouslySetInnerHTML={{__html: html}}
     />
   );
 }
