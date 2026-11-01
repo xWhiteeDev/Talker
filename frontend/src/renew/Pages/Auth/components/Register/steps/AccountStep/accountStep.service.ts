@@ -9,6 +9,8 @@ export const ACCOUNT_INPUTS = [
     placeholder: 'E-mail',
     minLength: ACCOUNT_CONFIG.EMAIL.MIN,
     maxLength: ACCOUNT_CONFIG.EMAIL.MAX,
+    iconHeight: '40',
+    iconWidth: '30',
     borderErrorCondition: (length: number) => length < ACCOUNT_CONFIG.EMAIL.MIN || length > ACCOUNT_CONFIG.EMAIL.MAX
   },
   {
@@ -16,6 +18,8 @@ export const ACCOUNT_INPUTS = [
     type: 'password',
     icon: 'password',
     placeholder: 'Password',
+    iconHeight: '40',
+    iconWidth: '30',
     minLength: ACCOUNT_CONFIG.PASSWORD.MIN,
     maxLength: ACCOUNT_CONFIG.PASSWORD.MAX,
     borderErrorCondition: (length: number) => length < ACCOUNT_CONFIG.PASSWORD.MIN || length > ACCOUNT_CONFIG.PASSWORD.MAX
@@ -25,6 +29,9 @@ export const ACCOUNT_INPUTS = [
     name: 'repassword',
     type: 'password',
     icon: 'password',
+    iconHeight: '40',
+    iconWidth: '30',
+
     placeholder: 'Re-type password',
     minLength: ACCOUNT_CONFIG.PASSWORD.MIN,
     maxLength: ACCOUNT_CONFIG.PASSWORD.MAX,
@@ -38,7 +45,7 @@ async function isEmailTaken(email: string) {
     const result = await emitServer<Record<string, unknown>>(`/api/auth?email=${email}`, 'GET');
     return result.data;
   } catch (error) {
-    throw error
+    throw error;
   }
 }
 export {isEmailTaken};
