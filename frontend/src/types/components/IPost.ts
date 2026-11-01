@@ -3,11 +3,14 @@ export interface IPost {
     created_at: string;
     author_id: number;
     text: string;
+    topic:string
     visible_for: TPostVisibility;
     pinned_place?: string;
     reactionCount: number;
     commentsCount: number;
-    userReaction: string;
+    userReaction: number;
+    userComment:number;
+    userSaved:number
     fullName: string;
     photo?: string;
     video?: string;
