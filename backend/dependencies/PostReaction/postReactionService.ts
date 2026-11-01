@@ -1,6 +1,6 @@
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
-import type {IPostReactionRepository, IPostReactionsService, PostReactionInsertDTO, PostReactionRow} from './types.js';
+import type {IModifiedReactionState, IPostReactionRepository, IPostReactionsService, PostReactionInsertDTO, PostReactionRow} from './types.js';
 
 export class PostReactionService implements IPostReactionsService {
   constructor(private PostReactionRepository: IPostReactionRepository) { }
@@ -32,17 +32,19 @@ export class PostReactionService implements IPostReactionsService {
     }
     return result;
   }
-  async insertPostReaction(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<boolean> {
+  async insertOrRemove(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<IModifiedReactionState> {
     const existingReaction = await this.PostReactionRepository.findByAuthorInPost(dto.authorId, dto.postId);
     if (existingReaction) {
       await this.PostReactionRepository.delete(dto.authorId, dto.postId);
-      if (existingReaction.type === dto.type) return true;
+      const currentReactionCount = await this.PostReactionRepository.findByPostId(dto.postId);
+      return {isReacting: false, reactionCount: currentReactionCount.length};
     }
     const result = await this.PostReactionRepository.insert(dto, executor);
     if (!result) {
       throw new ErrorHandler('Operation failed', 400);
     }
-    return result;
+    const currentReactionCount = await this.PostReactionRepository.findByPostId(dto.postId);
+    return {isReacting: true, reactionCount: currentReactionCount.length};
   }
   async updateReactionType(reactionId: number, newType: string, executor?: TExecutor): Promise<boolean> {
     const existingResult = await this.PostReactionRepository.findById(reactionId);
