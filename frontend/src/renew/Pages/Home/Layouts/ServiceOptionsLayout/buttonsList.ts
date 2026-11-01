@@ -5,7 +5,9 @@ export const buttonsList: (IButtonProps & {id: number;})[] = [
         id: 1,
         borderRadius: '50%',
         iconAspectRatio: '1/1',
-        iconWidth: '20vw',
+        iconWidth: '25',
+        iconHeight: '25',
+
         padding: '4%',
         withoutShadow: true,
         icon: 'moon',
@@ -15,7 +17,8 @@ export const buttonsList: (IButtonProps & {id: number;})[] = [
         id: 2,
         borderRadius: '50%',
         iconAspectRatio: '1/1',
-        iconWidth: '20vw',
+        iconWidth: '25',
+        iconHeight: '25',
         padding: '4%',
         withoutShadow: true,
         icon: 'help',
@@ -24,9 +27,10 @@ export const buttonsList: (IButtonProps & {id: number;})[] = [
     {
         id: 3,
         borderRadius: '50%',
-        iconAspectRatio: '1/1',
-        iconWidth: '20vw',
+        iconWidth: '25',
+        iconHeight: '25',
         padding: '4%',
+
         withoutShadow: true,
         icon: 'logout',
         backgroundColor: 'white',
