@@ -1,6 +1,7 @@
 import type {ReactNode} from "react";
 import type {TButtonType, TTextAlign, TFlexPosition} from "../../Interfaces/Unions";
 import type {IconName} from "../Icon";
+import type React from "react";
 
 export interface IButtonProps {
   width?: string;
@@ -27,5 +28,11 @@ export interface IButtonProps {
   withoutShadow?:boolean
   borderRadius?:string
   aspectRatio?:string
+  iconColor?:string;
+  position?:React.CSSProperties['position'];
+  top?:string
+  bottom?:string;
+  right?:string;
+  left?:string
   onClick?: () => void;
 }
