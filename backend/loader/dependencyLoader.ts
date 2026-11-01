@@ -45,12 +45,12 @@ const postReactionService = new PostReactionService(postReactionRepository);
 export const postReactionController = new PostReactionController(postReactionService, postService);
 
 const commentsRepository = new CommentsRepository(dbPool);
-const commentsService = new CommentsService(commentsRepository);
-export const commmentsController = new CommentsController(commentsService, postService);
+const commentsService = new CommentsService(commentsRepository, postService);
+export const commmentsController = new CommentsController(commentsService);
 
 const commentReactionRepository = new CommentReactionRepository(dbPool);
 const commentReactionService = new CommentReactionService(commentReactionRepository);
-export const commentReactionController = new CommentReactionController(commentReactionService, postService, commentsService);
+export const commentReactionController = new CommentReactionController(commentReactionService);
 
 const searchService = new SearchService(accountService);
 export const searchController = new SearchController(searchService);
