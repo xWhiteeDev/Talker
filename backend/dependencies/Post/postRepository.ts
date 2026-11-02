@@ -306,7 +306,6 @@ export class PostRepository implements IPostRepository {
   LIMIT 1
 `;
     const [result] = await this.pool.query<PostRow[]>(query, {userId, lastPostId});
-    console.log('Wykonanie z id: ', lastPostId);
     return result;
   }
   async canInteract(postId: number, userId: number): Promise<boolean> {
