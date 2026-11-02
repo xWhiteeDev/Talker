@@ -37,7 +37,7 @@ const friendsService = new friendshipService(friendsRepository);
 export const friendsController = new friendshipController(friendsService);
 
 const postRepository = new PostRepository(dbPool);
-const postService = new PostService(postRepository, friendsService, accountService);
+const postService = new PostService(postRepository, accountService);
 export const postController = new PostController(postService);
 
 const postReactionRepository = new PostReactionRepository(dbPool);
@@ -49,7 +49,7 @@ const commentsService = new CommentsService(commentsRepository, postService);
 export const commmentsController = new CommentsController(commentsService);
 
 const commentReactionRepository = new CommentReactionRepository(dbPool);
-const commentReactionService = new CommentReactionService(commentReactionRepository);
+const commentReactionService = new CommentReactionService(commentReactionRepository, postService, commentsService);
 export const commentReactionController = new CommentReactionController(commentReactionService);
 
 const searchService = new SearchService(accountService);
