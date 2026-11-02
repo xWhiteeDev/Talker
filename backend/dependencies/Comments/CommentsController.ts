@@ -41,19 +41,14 @@ export class CommentsController implements ICommentsController {
       if (!user) {
         throw new ErrorHandler('User not assigned', 403);
       }
-      let postId = req.params['postId'];
-      let lastViewedCommentId = req.query['lastViewedCommentId'];
-      let supplyCount = req.query['supplyCount'] ?? 6;
-
+      const postId = req.params['postId'];
+      const lastViewedCommentId = req.query['lastViewedCommentId'];
+      const supplyCount = req.query['supplyCount'];
+      
       if (!postId) {
-        throw new ErrorHandler('Comment id missing', 400);
+        throw new ErrorHandler('Comment id missing', 400); //TODO: Move it
       }
-      let result;
-      if (lastViewedCommentId && supplyCount) {
-        result = await this.CommentsService.findNextPostComments(+postId, user.id, +lastViewedCommentId, +supplyCount);
-      } else {
-        result = await this.CommentsService.findCommentsByPost(+postId, user.id);
-      }
+      const result = (lastViewedCommentId && supplyCount) ? await this.CommentsService.findNextPostComments(+postId, user.id, +lastViewedCommentId, +supplyCount) : await this.CommentsService.findCommentsByPost(+postId, user.id);
       if (!result) {
         throw new ErrorHandler('Failed to find comment', 400);
       }
