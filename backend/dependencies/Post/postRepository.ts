@@ -331,6 +331,6 @@ export class PostRepository implements IPostRepository {
     )
   `;
     const [[result]] = await this.pool.query<RowDataPacket[]>(query, {postId, userId});
-    return result !== null;
+    return result !== undefined;
   }
 }
