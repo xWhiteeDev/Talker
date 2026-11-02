@@ -1,79 +1,59 @@
-import type {ResultSetHeader, ExecuteValues, Pool} from 'mysql2/promise';
+import type {ResultSetHeader, ExecuteValues, Pool, RowDataPacket} from 'mysql2/promise';
 import type {IPostRepository, PostInsertDTO, PostRow, PostUpdateDTO} from './types.js';
 export class PostRepository implements IPostRepository {
-  constructor(private pool: Pool) { }
-  async findById(id: number, currentUserId: number, withDetails?: boolean): Promise<PostRow | undefined> {
-    let query: string = `WITH
-    post_reactions AS (
-        SELECT
-            post_id,
-            COUNT(*) AS reaction_count,
-            MAX(
-                CASE
-                    WHEN author_id = :currentUserId THEN TRUE
-                END
-            ) AS userReaction
-        FROM reactions_post
-        WHERE
-            post_id = :id
-        GROUP BY
-            post_id
-    ),
-    post_comments AS (
-        SELECT post_id, COUNT(*) AS comments_count
-        FROM comments
-        WHERE
-            post_id = :id
-        GROUP BY
-            post_id
-    )
-SELECT
-    p.id,
-    DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i') AS created_at,
-    p.author_id,
-    p.text,
-    p.topic,
-    p.visible_for,
-    p.photo,
-    p.video,
-    p.file,
-    p.gif,
-    p.tagged_users,
-    p.pinned_place,
-    COALESCE(pr.reaction_count, 0) AS reactionCount,
-    COALESCE(pc.comments_count, 0) AS commentsCount,
-    pr.userReaction,
-    CONCAT(
-        pers.first_name,
-        " ",
-        pers.last_name
-    ) AS fullName
-FROM
-    posts AS p
-    LEFT JOIN post_reactions AS pr ON p.id = pr.post_id
-    LEFT JOIN post_comments AS pc ON p.id = pc.post_id
-    LEFT JOIN personal AS pers ON pers.user_id = p.author_id
-WHERE
-    p.id = :id;`;
-    const [[result]] = await this.pool.query<PostRow[]>(query, {id, currentUserId});
+  constructor(private pool: Pool) {
+
+  }
+  async findById(id: number, userId: number): Promise<PostRow | undefined> {
+    const query = `
+    SELECT 
+      posts.id AS id,
+      DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
+      posts.author_id AS authorId,
+      posts.text AS text,
+      posts.topic,
+      posts.visible_for AS visible_for,
+      CONCAT(pers.first_name, " ", pers.last_name) as fullName,
+      MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=:id THEN TRUE END) AS userReaction,
+      MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=:id THEN TRUE END) AS userComment,
+      MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=:id THEN TRUE END) AS userSaved,
+      (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=:id) AS reactionCount,
+      (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=:id) AS commentsCount,
+      posts.photo AS photo,
+      posts.video AS video,
+      posts.file AS file,
+      posts.gif AS gif,
+      posts.tagged_users AS taggedUsers,
+      posts.pinned_place AS pinnedPlace
+    FROM posts 
+    JOIN personal as pers 
+      ON posts.author_id = pers.user_id 
+    LEFT JOIN reactions_post 
+      ON reactions_post.post_id = posts.id 
+    LEFT JOIN comments 
+      ON comments.post_id = posts.id 
+    LEFT JOIN Saved_posts as sp
+      ON sp.post_id = posts.id 
+    WHERE (
+      (posts.visible_for = 'public'  
+      OR (
+        posts.visible_for = 'friends' 
+        AND posts.author_id IN (
+          SELECT 
+          CASE WHEN user_id = :userId THEN friend_id ELSE user_id END 
+        FROM friendships 
+        WHERE (user_id = :userId OR friend_id = :userId) 
+          AND status = 'accepted'
+      ) OR posts.author_id=:userId
+    ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)) 
+  ) AND posts.id=:id
+  LIMIT 1
+`;
+    const [[result]] = await this.pool.query<PostRow[]>(query, {id, userId});
     return result;
   }
   async findByAuthor(userId: number, targetId: number): Promise<PostRow[]> {
-    const myProfileQuery = `WITH post_reactions AS (
-    SELECT 
-      post_id,
-      type,
-      COUNT(type) AS reactionCount 
-    FROM reactions_post 
-    GROUP BY post_id, type
-  ), 
-  agg_reactions AS (
-    SELECT 
-      post_id, 
-      JSON_OBJECTAGG(post_reactions.type, post_reactions.reactionCount) AS reactions 
-    FROM post_reactions 
-    GROUP BY post_id
-  )
+    const myProfileQuery = `
   SELECT 
     posts.id AS id,
     DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as createdAt, 
@@ -279,14 +259,7 @@ WHERE
     return result;
   }
   async getMorePosts(userId: number, lastPostId: number): Promise<PostRow[] | null> {
-    const query = `WITH post_reactions AS (
-    SELECT 
-      post_id,
-      COUNT(*) AS reactionCount,
-      MAX(CASE WHEN rp.author_id=:userId THEN TRUE END) as userReaction
-    FROM reactions_post 
-    GROUP BY post_id
-  )
+    const query = `
   SELECT 
     posts.id AS id,
     DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
@@ -333,7 +306,32 @@ WHERE
   LIMIT 1
 `;
     const [result] = await this.pool.query<PostRow[]>(query, {userId, lastPostId});
-    console.log('Wykonanie z id: ', lastPostId)
+    console.log('Wykonanie z id: ', lastPostId);
     return result;
+  }
+  async canInteract(postId: number, userId: number): Promise<boolean> {
+    const query: string = `
+      SELECT 1
+      FROM posts AS p
+      WHERE p.id = :postId
+      AND (
+      p.visible_for = 'public'
+      OR p.author_id = :userId
+      OR (
+        p.visible_for = 'friends'
+        AND EXISTS (
+          SELECT 1
+          FROM friendships AS f
+          WHERE (
+            (f.user_id = :userId AND f.friend_id = p.author_id)
+            OR (f.user_id = p.author_id AND f.friend_id = :userId)
+          )
+          AND f.status = 'accepted'
+        )
+      )
+    )
+  `;
+    const [[result]] = await this.pool.query<RowDataPacket[]>(query, {postId, userId});
+    return result !== null;
   }
 }

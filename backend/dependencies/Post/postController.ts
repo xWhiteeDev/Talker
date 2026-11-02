@@ -38,7 +38,7 @@ export class PostController {
                 next(new ErrorHandler('ID param not provided', 400));
                 return false;
             }
-            const result = await this.PostService.findById(user.id, parseInt(params['id']), true);
+            const result = await this.PostService.findById(user.id, parseInt(params['id']));
             if (result == null) {
                 next(new ErrorHandler('Failed to fetch posts', 404));
                 return false;
@@ -46,6 +46,7 @@ export class PostController {
             res.status(200).json({success: true, data: result});
             return result;
         } catch (error) {
+            console.error(error)
             next(error);
             return false;
         }
