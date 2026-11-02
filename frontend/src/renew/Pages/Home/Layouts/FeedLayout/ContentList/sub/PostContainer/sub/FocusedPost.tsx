@@ -1,5 +1,5 @@
 import {useState, useLayoutEffect, useEffect, useCallback} from "react";
-import {useNavigate, useParams} from "react-router-dom";
+import {useOutletContext, useParams} from "react-router-dom";
 import {usePost} from "../../../../../../../../../hooks/usePost";
 import {useReaction} from "../../../../../../../../../hooks/useReaction";
 import {debugAvatar} from "../../../../../../../../Assets/debug";
@@ -9,85 +9,94 @@ import FlexContainer from "../../../../../../../../Components/FlexContainer/Flex
 import {LoadingPage} from "../../../../../../../../Components/ProtectedRoute/page/LoadingPage";
 import {Icon} from "../../../../../../../../Components/Icon/Icon";
 import UserContent from "../../../../../../../../Components/User/UserContent/UserContent";
-import useComments from "../../../../../../../../../hooks/useComments";
 import Interaction from "../../../../../../../../Components/Interactions/Interaction";
-import useIntersectionObserver from "../../../../../../../../../hooks/useIntersectionObserver";
 import Button from "../../../../../../../../Components/Button/Button";
+import type {IChildOutletContext} from "../types";
+import type {IModifiedReactionState} from "../../../../../../../../../types/components/hooks/Interfaces";
+import useComments from "../../../../../../../../../hooks/useComments";
+import useIntersectionObserver from "../../../../../../../../../hooks/useIntersectionObserver";
 
 
 export default function FocusedPost() {
 
+    const {id} = useParams();
     const {get, isLoading, post} = usePost();
-    const getUserReactionColor = () => post && isReacting ? ('#b80d6b') : '#000000';
-    const params = useParams();
-    const {add} = useReaction();
-    const [isReacting, setIsReacting] = useState<boolean>(false);
-    const [reactionCount, setReactionCount] = useState<number>(0);
-    const {addToPost, comments, getNextComment} = useComments();
-    const nav = useNavigate();
+    const {setReactions, reactions, nav, addReaction} = useOutletContext<IChildOutletContext>();
+    const {comments, getNextComment, addToPost} = useComments();
+    if (!id) {
+        return false;
+    }
+    const getUserReactionColor = (): string => {
+        const currPost = reactions[+id];
+        return currPost && currPost.isReacting ? '#b80d6b' : 'rgba(0, 0, 0, 0.88)';
+    };
 
-    const callback = (entities: IntersectionObserverEntry[]) => {
-        const postId = params['id'];
-        if (!postId) {
-            console.error(`[FocusedPost]: PostId not provided`);
-            return;
+    useLayoutEffect(() => {
+        (async () => {
+            try {
+                await get(+id);
+                await getNextComment(+id);
+            } catch (error) {
+                console.error(error);
+            }
+        })();
+    }, []);
+
+    useEffect(() => {
+        if (!post) return;
+        setReactions((p) => {
+            const newPayload: IModifiedReactionState = {
+                isReacting: Boolean(post.userReaction),
+                reactionCount: post.reactionCount
+            };
+            if (!p[+id]) {
+                return {[+id]: newPayload};
+            }
+
+            return {...p, [+id]: newPayload};
+        });
+    }, [post]);
+
+    const handlePushReaction = useCallback(async () => {
+        if (!post) return;
+        try {
+            const result = await addReaction(post.id);
+
+            if (result) {
+                setReactions((prev) => ({...prev, [+id]: result}));
+
+            };
+        } catch (error) {
+            console.error(error);
         }
+    }, [post]);
+
+    const handlePushComment = useCallback(async (content: string) => {
+        if (!post) return;
+        try {
+            await addToPost(+id, content);
+        } catch (error) {
+            console.error(error);
+        }
+    }, [post]);
+    const callback = (entities: IntersectionObserverEntry[]) => {
+
         entities.forEach(async (e) => {
             if (e.isIntersecting) {
                 if (!comments) {
                     console.error('Not loaded');
                     return;
                 }
-                const res = await getNextComment(+postId, comments[comments.length - 1].id, 5);
+                const res = await getNextComment(+id, comments[comments.length - 1].id, 5);
                 if (!res) {
                     setIsListEmpty(true);
                 }
             }
         });
     };
-    const {observerReference, scrollReference, isNextListEmpty, setIsListEmpty} = useIntersectionObserver(callback, {threshold: 0.8});
-    useLayoutEffect(() => {
-        try {
-            (async () => {
-                if (!params['id']) return;
-                await get(+params['id']);
-            })();
-        } catch (error) {
-            console.error(error);
-        }
-    }, []);
-    useEffect(() => {
-        if (!post) return;
-        setIsReacting(Boolean(post.userReaction));
-        setReactionCount(post.reactionCount);
-    }, [post]);
-
-    const handlePushReaction = useCallback(async () => {
-        if (!post) return;
-        try {
-            const result = await add(post.id);
-            if (!result) {
-                return;
-            }
-            setIsReacting(result.isReacting);
-            setReactionCount(result.reactionCount);
-        } catch (error) {
-            console.error(error);
-        }
-    }, [post]);
-    const handlePushComment = useCallback(async (content: string) => {
-        if (!post) return;
-        try {
-            if (!params['id']) return;
-            console.log(`Content:${content}`);
-            const res = await addToPost(+params['id'], content);
-            console.log(res)
-        } catch (error) {
-            console.error(error);
-        }
-    }, [post]);
+    const {observerReference, scrollReference, setIsListEmpty, isNextListEmpty} = useIntersectionObserver(callback, {threshold: 1});
     return (
-        !isLoading && post ? <FlexContainer position="relative" boxShadow="1px 1px 3px 1px #0000006b" padding="1vh" width="95%" gap="0.35vh" height="auto" backgroundColor="#f5f5f5fa" margin="1vh" borderRadius="10px" direction="column">
+        !isLoading && reactions && post ? <FlexContainer position="relative" boxShadow="1px 1px 3px 1px #0000006b" padding="1vh" width="95%" gap="0.35vh" height="auto" backgroundColor="#f5f5f5fa" margin="1vh" borderRadius="10px" direction="column">
             <Button position="absolute" right="1rem" borderRadius="50px" backgroundColor="#00000013" withoutShadow text="X" fontSize="1.2rem" fontWeight="600" onClick={() => nav(-1, {replace: true, flushSync: true})} />
 
             <UserContent avatar={debugAvatar} fullName={post.fullName} createdAt={post.created_at} visibleFor={post.visible_for} contentType="post" />
@@ -98,8 +107,8 @@ export default function FocusedPost() {
                 <CustomText text={post.text} fontSize="1.2rem" />
             </FlexContainer>
             <FlexContainer gap="0.3vh" width="100%" alignItems="center" height="4.5vh" borderTop="1px solid #00000033" borderBottom="1px solid #00000033">
-                <Icon name="heart" width="25" height="25" color={getUserReactionColor()} onClick={handlePushReaction} />
-                <CustomText text={reactionCount} fontSize="1.4rem" fontWeight="600" color="#000000f1" />
+                <Icon name="heart" color={getUserReactionColor()} width="25" height="25" onClick={handlePushReaction} />
+                <CustomText text={reactions[+id] ? reactions[+id].reactionCount : 0} fontSize="1.4rem" fontWeight="600" color="#000000f1" />
             </FlexContainer>
             <FlexContainer justifyContent="flex-start" gap="1vh" alignItems="flex-start" direction="column" width="100%" minHeight="10vh" height="auto" >
                 <ContentCreator
@@ -120,8 +129,8 @@ export default function FocusedPost() {
 
             </FlexContainer>
             <FlexContainer width="100%" height="auto" maxHeight="30vh" overflowY="auto" direction="column" ref={scrollReference}>
-                {comments.map(comment => <Comment key={comment.id} id={comment.id} isInteractedWithComments={Boolean(comment.isUserCommented)} isInteractedWithReactions={Boolean(comment.isUserReacted)} isInteractedWithSave={false} avatar={debugAvatar} content={comment.content} fullName={comment.fullName} createdAt={comment.createdAt} reactionCount={comment.subReactionCount} subCommentsCount={comment.subCommentsCount} />)}
-                {!isNextListEmpty && comments.length > 0 && <div ref={observerReference}> aaa</div>}
+                {comments.map(comment => <Comment key={comment.id} postId={post.id} id={comment.id} isInteractedWithComments={Boolean(comment.isUserCommented)} isInteractedWithReactions={Boolean(comment.isUserReacted)} isInteractedWithSave={false} avatar={debugAvatar} content={comment.content} fullName={comment.fullName} createdAt={comment.createdAt} reactionCount={comment.subReactionCount} subCommentsCount={comment.subCommentsCount} />)}
+                {!isNextListEmpty && comments.length > 5 && <div ref={observerReference}></div>}
                 {isNextListEmpty && <FlexContainer width="100%" height="auto" alignItems="center" justifyContent="center">
                     <Icon name="comments" width="50" height="50" />
                     <CustomText text="Unable to load more comments." fontSize="1.2rem" fontWeight="600" />
@@ -136,6 +145,7 @@ export default function FocusedPost() {
 
 interface ICommentProps {
     id: number;
+    postId: number;
     fullName: string;
     createdAt: string;
     avatar: string;
@@ -154,9 +164,9 @@ function Comment(props: ICommentProps) {
 
     const {addToComment} = useReaction();
     const handlePushReaction = useCallback(async () => {
-        if (!props.id) return;
+        if (!props.id || !props.postId) return;
         try {
-            const result = await addToComment(props.id);
+            const result = await addToComment(props.id, props.postId);
             if (!result) {
                 return;
             }
