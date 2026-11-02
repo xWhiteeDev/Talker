@@ -1,9 +1,10 @@
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
+import {ErrorHandler} from '../../handlers/errorHandler.js';
 import type {IPost, IPostService} from '../Post/types.js';
 import type {CommentInsertDTO, CommentRow, IFoundComment, IComment, ICommentsRepository, ICommentsService} from './types.js';
 
 export class CommentsService implements ICommentsService {
-  constructor(private CommentsRepository: ICommentsRepository, private postService: IPostService) { }
+  constructor(private CommentsRepository: ICommentsRepository, private PostService: IPostService) { }
   async findCommentsByPost(postId: number, userId: number): Promise<CommentRow[]> {
     const result = await this.CommentsRepository.findByPost(postId, userId);
     if (!result) {
@@ -38,19 +39,20 @@ export class CommentsService implements ICommentsService {
     return result;
   }
   async insertComment(dto: CommentInsertDTO, executor?: TExecutor): Promise<IFoundComment | null> {
-    const targetPost: IPost | null = await this.postService.findById(dto.user_id, dto.post_id);
+    const targetPost: IPost | null = await this.PostService.findById(dto.user_id, dto.post_id);
     if (!targetPost) {
-      return null;
+      throw new ErrorHandler('Failed to get post', 400);
     }
     const createdCommentIdentifier: number = await this.CommentsRepository.insertDocument(dto, executor);
     if (createdCommentIdentifier == undefined) {
-      return null;
+      throw new ErrorHandler('Failed to insert comment', 400);
     }
     const createdComment: IFoundComment | null = await this.CommentsRepository.findById(dto.user_id, createdCommentIdentifier);
     return createdComment;
   }
   async updateCommentContent(commentId: number, newContent: string, executor?: TExecutor): Promise<boolean> {
     const result = await this.CommentsRepository.updateContent(commentId, newContent, executor);
+    //TODO: NOT COMPLETED
     if (!result) {
       return false;
     }
@@ -58,9 +60,15 @@ export class CommentsService implements ICommentsService {
   }
   async deleteComment(commentId: number, executor?: TExecutor): Promise<boolean> {
     const result = await this.CommentsRepository.deleteDocument(commentId, executor);
+    //TODO: NOT COMPLETED
+
     if (!result) {
       return false;
     }
+    return result;
+  }
+  async isCommentChildOf(postId: number, commentId: number): Promise<boolean> {
+    const result: boolean = await this.CommentsRepository.isChildOf(postId, commentId);
     return result;
   }
 }
