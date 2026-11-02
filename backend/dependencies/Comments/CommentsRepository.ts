@@ -1,4 +1,4 @@
-import type {ResultSetHeader, Pool} from 'mysql2/promise';
+import type {ResultSetHeader, Pool, RowDataPacket} from 'mysql2/promise';
 import type {AllowedInsertKeys, CommentInsertDTO, CommentRow, IFoundCommentRow, ICommentsRepository} from './types.js';
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 
@@ -83,10 +83,13 @@ export class CommentsRepository implements ICommentsRepository {
     ORDER BY c.id DESC
     LIMIT :supplyCount`;
     const [result] = await this.pool.query<CommentRow[]>(query, {postId, userId, lastViewedCommentId, supplyCount});
-    console.log(result);
     return result;
   }
-
+  async isChildOf(postId: number, commentId: number): Promise<boolean> {
+    const query: string = `SELECT 1 FROM comments WHERE post_id=:postId AND id=:commentId LIMIT 1`;
+    const [[result]] = await this.pool.query<RowDataPacket[]>(query, {postId, commentId});
+    return result !== null;
+  }
 
   async findByParentId(parentId: number): Promise<CommentRow[] | null> {
     const query: string = 'SELECT * FROM comments WHERE parent_id=:parentId';
