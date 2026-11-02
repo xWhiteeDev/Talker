@@ -22,7 +22,7 @@ export function useReaction() {
 
     }
   };
-  const addToComment = async (commentId: number) => {
+  const addToComment = async (commentId: number, postId: number) => {
     if (!commentId || isNaN(commentId) || typeof commentId === 'string') return;
     try {
       if (isPending) {
@@ -30,7 +30,11 @@ export function useReaction() {
         return;
       }
       setPending(true);
-      const result = await request<IModifiedReactionState>('/api/commentReactions/', 'POST', {comment_id:commentId});
+      const payload = {
+        comment_id: commentId,
+        post_id: postId
+      };
+      const result = await request<IModifiedReactionState>('/api/commentReactions/', 'POST', payload);
       return result.data;
     } catch (error) {
       return;
@@ -56,5 +60,5 @@ export function useReaction() {
       setPending(false);
     }
   };
-  return {isLoading, add, remove,addToComment};
+  return {isLoading, add, remove, addToComment};
 }
