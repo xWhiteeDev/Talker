@@ -1,13 +1,13 @@
-import type { NextFunction, Request, Response } from 'express';
-import type { CommentReactionService } from './CommentReactionService.js';
-import { ErrorHandler } from '../../handlers/errorHandler.js';
-import type { ICurrentUser } from '../Account/types.js';
-import type { CommentReactionInsertDTO } from './types.js';
+import type {NextFunction, Request, Response} from 'express';
+import type {CommentReactionService} from './CommentReactionService.js';
+import {ErrorHandler} from '../../handlers/errorHandler.js';
+import type {ICurrentUser} from '../Account/types.js';
+import type {CommentReactionInsertDTO} from './types.js';
 
 export class CommentReactionController {
   constructor(
     private commentReactionService: CommentReactionService,
-  ) {}
+  ) { }
   async createReaction(req: Request, res: Response, next: NextFunction) {
     try {
       const reactionBody = req.body;
@@ -18,15 +18,16 @@ export class CommentReactionController {
       const payload: CommentReactionInsertDTO = {
         author_id: user.id,
         comment_id: reactionBody.comment_id,
+        post_id: reactionBody.post_id
       };
       const result = await this.commentReactionService.insertOrRemove(payload);
       if (!result) {
-        next(new ErrorHandler('Failed to push reaction', 400));
-        return false;
+        throw new ErrorHandler('Failed to push reaction', 400);
       }
-      res.status(201).json({ success: true, data: result });
+      res.status(201).json({success: true, data: result});
       return result;
     } catch (error) {
+      console.error(error)
       next(error);
       return false;
     }
@@ -40,10 +41,9 @@ export class CommentReactionController {
     try {
       const result = await this.commentReactionService.deleteUserReactionInComment(user.id, reactionBody.commentId);
       if (!result) {
-        next(new ErrorHandler('Failed to delete reaction', 400));
-        return false;
+        throw new ErrorHandler('Failed to delete reaction', 400)
       }
-      res.status(201).json({ success: true, data: result });
+      res.status(201).json({success: true, data: result});
       return result;
     } catch (error) {
       next(error);
