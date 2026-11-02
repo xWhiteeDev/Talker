@@ -8,9 +8,7 @@ export interface ICommentReactionRepository {
     findByCommentId(commentId: number): Promise<CommentReactionRow[]>;
     findByType(type: string, postId: number): Promise<CommentReactionRow[]>;
     findByAuthorInComment(authorId: number, postId: number): Promise<CommentReactionRow | undefined>;
-
     insert(dto: CommentReactionInsertDTO, executor: TExecutor): Promise<boolean>;
-    updateType(reactionId: number, newType: string, executor: TExecutor): Promise<boolean>;
     delete(authorId: number, reactionId: number, executor: TExecutor): Promise<boolean>;
 }
 
@@ -20,7 +18,6 @@ export interface ICommentReactionsService {
     findAllUserReactions(userId: number): Promise<CommentReactionRow[] | undefined>;
     findUserReactionInComment(userId: number, commentId: number): Promise<CommentReactionRow | undefined>;
     insertOrRemove(dto: CommentReactionInsertDTO, executor?: TExecutor): Promise<IModifiedReactionState>;
-    updateReactionType(reactionId: number, newType: string, executor?: TExecutor): Promise<boolean>;
     deleteUserReactionInComment(userId: number, commentId: number, executor?: TExecutor): Promise<boolean>;
 }
 
@@ -33,4 +30,5 @@ export interface CommentReactionRow extends RowDataPacket {
 export interface CommentReactionInsertDTO {
     author_id: number;
     comment_id: number;
+    post_id:number
 }
