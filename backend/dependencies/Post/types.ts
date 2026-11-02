@@ -2,22 +2,24 @@ import type {RowDataPacket} from 'mysql2';
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 
 export interface IPostRepository {
-  findById(id: number, currentUserId: number, withDetails?: boolean): Promise<PostRow | undefined>;
+  findById(id: number, userId: number): Promise<PostRow | undefined>;
   findByAuthor(userId: number, targetId: number): Promise<PostRow[] | null>;
   insert(dto: PostInsertDTO, executor?: TExecutor): Promise<number>;
   update(id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean>;
   delete(id: number, executor?: TExecutor): Promise<boolean>;
   findAll(userId: number): Promise<PostRow[] | null>;
   getMorePosts(userId: number, lastPostId: number): Promise<PostRow[] | null>;
+  canInteract(postId: number, userId: number): Promise<boolean>;
 }
 export interface IPostService {
-  findById(userId: number, id: number, withDetails?: boolean): Promise<PostRow | null>;
+  findById(userId: number, id: number): Promise<PostRow | null>;
   findByAuthor(userId: number, authorId: number): Promise<PostRow[] | null>;
   insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<IPost>;
   updatePost(userId: number, id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean>;
   deletePost(userId: number, id: number, executor?: TExecutor): Promise<boolean>;
   findLatestPosts(userId: number): Promise<PostRow[] | null>;
   getMorePosts(userId: number, lastPostId: number): Promise<IPost[] | null>;
+  canUserInteract(postId: number, userId: number): Promise<boolean>;
 }
 
 export interface PostRow extends RowDataPacket {
