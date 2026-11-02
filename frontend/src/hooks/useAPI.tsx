@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from './useAuth';
 
 export function useAPI() {
-  const [isLoading, setLoading] = useState<boolean>(true);
+  const [isLoading, setLoading] = useState<boolean>(false);
   const { setLoginState, setUser } = useAuth();
   const navigate = useNavigate();
   const request = useCallback(
