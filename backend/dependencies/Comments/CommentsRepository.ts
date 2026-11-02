@@ -60,7 +60,7 @@ export class CommentsRepository implements ICommentsRepository {
     return result ?? null;
   }
 
-  async findNext(postId: number, userId: number, lastViewedCommentId: number, supplyCount = 10): Promise<CommentRow[]> {
+  async findNext(postId: number, userId: number, lastViewedCommentId: number, supplyCount = 5): Promise<CommentRow[]> {
     const query = `
     SELECT
     c.post_id as postId,
@@ -80,8 +80,8 @@ export class CommentsRepository implements ICommentsRepository {
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
     WHERE c.post_id = :postId AND c.parent_id IS NULL AND c.id < :lastViewedCommentId
-    ORDER BY c.id ASC
-    LIMIT 1`;
+    ORDER BY c.id DESC
+    LIMIT :supplyCount`;
     const [result] = await this.pool.query<CommentRow[]>(query, {postId, userId, lastViewedCommentId, supplyCount});
     console.log(result);
     return result;
