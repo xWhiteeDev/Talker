@@ -11,7 +11,8 @@ interface ICommentPayload {
 
 export default function useComments() {
     const {request} = useAPI();
-    const [isPending, setIsPending] = useState(false);
+    const [isAdding, setIsAdding] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [comments, setComments] = useState<IServerComment[]>([]);
 
     const addToPost = async (postId: number, content: string) => {
@@ -23,21 +24,20 @@ export default function useComments() {
             console.warn('[useComments]: Passed postId is not a string! Should be a number, script will convert it into number - But take care about it.');
             postId = Number(postId);
         }
+        if (isAdding) {
+            console.error('[useComments]: One task is actually working!');
+            return;
+        }
         try {
-            if (isPending) {
-                console.error('[useComments]: Script detected mult-request task.');
-                return;
-            }
+            setIsAdding(true);
             const payload: ICommentPayload = {
                 postId,
                 parentId: null,
                 content
             };
-            setIsPending(true);
             const result = await request<IServerComment>('/api/comments/', 'POST', payload);
             if (result.success && result.data) {
                 const passedComment: IServerComment | undefined = result.data;
-
                 setComments((existingComments) => {
                     if (!passedComment) {
                         return existingComments ?? [];
@@ -52,19 +52,21 @@ export default function useComments() {
             console.error(JSON.stringify(error));
             return;
         } finally {
-            setIsPending(false);
+            setIsAdding(false);
         }
     };
-    const getNextComment = async (postId: number, lastViewedCommentId: number, supplyCount = 5): Promise<boolean> => {
+    const getNextComment = async (postId: number, lastViewedCommentId?: number, supplyCount?: number): Promise<boolean> => {
         if (isNaN(postId)) {
             console.error(`[useComments]: Argument type invalid`);
             return false;
         }
+        if (isLoadingMore) {
+            console.error('[useComments]: One task is actually working!');
+            return false;
+        }
         try {
-            if (isPending) return false;
-            setIsPending(true);
-
-            const requestEndpoint: string = `/api/comments/${postId}?lastViewedCommentId=${lastViewedCommentId}&supplyCount=${supplyCount}`;
+            setIsLoadingMore(true);
+            const requestEndpoint: string = lastViewedCommentId && supplyCount ? `/api/comments/${postId}?lastViewedCommentId=${lastViewedCommentId}&supplyCount=${supplyCount}` : `/api/comments/${postId}`;
             const suppliedComments = await request<IServerComment[]>(requestEndpoint, 'GET');
             if (suppliedComments.success && suppliedComments.data) {
                 setComments((existingComments) => {
@@ -85,8 +87,9 @@ export default function useComments() {
             return false;
         }
         finally {
-            setIsPending(false);
+            setIsLoadingMore(false);
         }
+
 
     };
     return {addToPost, getNextComment, comments, setComments};
