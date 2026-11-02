@@ -11,6 +11,7 @@ export interface ICommentsRepository {
   updateContent(commentId: number, newContent: string, executor?: TExecutor): Promise<boolean>;
   deleteDocument(commentId: number, executor?: TExecutor): Promise<boolean>;
   findNext(postId: number, userId: number, lastViewedCommentId: number, supplyCount?: number): Promise<CommentRow[]>;
+  isChildOf(postId: number, commentId: number): Promise<boolean>;
 }
 
 export interface ICommentsService {
@@ -22,6 +23,8 @@ export interface ICommentsService {
   updateCommentContent(commentId: number, newContent: string, executor?: TExecutor): Promise<boolean>;
   deleteComment(commentId: number, executor?: TExecutor): Promise<boolean>;
   findNextPostComments(postId: number, userId: number, lastViewedCommentId: number, supplyCount?: number): Promise<IComment[] | null>;
+  isCommentChildOf(postId: number, commentId: number): Promise<boolean>;
+
 }
 
 export interface IFoundCommentRow extends RowDataPacket {
