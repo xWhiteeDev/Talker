@@ -88,7 +88,7 @@ export class CommentsRepository implements ICommentsRepository {
   async isChildOf(postId: number, commentId: number): Promise<boolean> {
     const query: string = `SELECT 1 FROM comments WHERE post_id=:postId AND id=:commentId LIMIT 1`;
     const [[result]] = await this.pool.query<RowDataPacket[]>(query, {postId, commentId});
-    return result !== null;
+    return result !== undefined;
   }
 
   async findByParentId(parentId: number): Promise<CommentRow[] | null> {
