@@ -83,7 +83,6 @@ export class PostController {
                 throw new ErrorHandler('Latest post id not provided', 400);
             }
             const result = await this.PostService.getMorePosts(user.id, +params['id']);
-            console.log(result)
             res.status(200).json({success: true, data: result});
 
             return true;
