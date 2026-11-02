@@ -23,7 +23,7 @@ export default function FocusedPost() {
     const {add} = useReaction();
     const [isReacting, setIsReacting] = useState<boolean>(false);
     const [reactionCount, setReactionCount] = useState<number>(0);
-    const {addToPost, begin, comments, getNextComment} = useComments();
+    const {addToPost, comments, getNextComment} = useComments();
     const nav = useNavigate();
 
     const callback = (entities: IntersectionObserverEntry[]) => {
@@ -51,7 +51,6 @@ export default function FocusedPost() {
             (async () => {
                 if (!params['id']) return;
                 await get(+params['id']);
-                await begin(+params['id']);
             })();
         } catch (error) {
             console.error(error);
