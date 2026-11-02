@@ -37,12 +37,6 @@ export class CommentReactionRepository implements ICommentReactionRepository {
         const [result] = await executor.execute<ResultSetHeader>(query, {...dto});
         return result.affectedRows > 0;
     }
-    async updateType(reactionId: number, newType: string, executor: TExecutor = this.pool): Promise<boolean> {
-        const query: string = 'UPDATE reactions_comment SET type=:newType WHERE id=:id';
-        const [result] = await executor.execute<ResultSetHeader>(query, {id: reactionId, newType});
-        return result.affectedRows > 0;
-
-    }
     async delete(authorId: number, commentId: number, executor: TExecutor = this.pool): Promise<boolean> {
         const query: string = 'DELETE FROM reactions_comment WHERE author_id=:authorId AND comment_id=:commentId';
         const [result] = await executor.execute<ResultSetHeader>(query, {authorId, commentId});
