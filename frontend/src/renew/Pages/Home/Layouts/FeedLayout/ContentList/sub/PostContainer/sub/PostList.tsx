@@ -1,33 +1,43 @@
-import {useOutletContext, type To} from "react-router-dom";
+import {useOutletContext} from "react-router-dom";
 import Post from "../../../../../../../../Components/Post/Post";
 import {debugAvatar} from "../../../../../../../../Assets/debug";
 import type {IPost} from "../../../../../../../../../types/components/IPost";
-import type {IModifiedReactionState} from "../../../../../../../../../types/components/hooks/Interfaces";
-import React, {useEffect, useState} from "react";
+import {useEffect, useState} from "react";
 import FlexContainer from "../../../../../../../../Components/FlexContainer/FlexContainer";
 import {Icon} from "../../../../../../../../Components/Icon/Icon";
 import CustomText from "../../../../../../../../Components/CustomText/CustomText";
+import type {IChildOutletContext} from "../types";
+import useIntersectionObserver from "../../../../../../../../../hooks/useIntersectionObserver";
 
-
-interface IChildOutletContext {
-    posts: IPost[];
-    addReaction: (postId: number) => Promise<IModifiedReactionState>;
-    changeState: (postId: number, key: keyof IPost, value: unknown) => void;
-    nav(to: To): void;
-    isLoading: boolean;
-    beginPosts: IPost[];
-    latestPosts: IPost[];
-    observerReference: React.Ref<HTMLDivElement> | undefined;
-    scrollReference: React.RefObject<HTMLDivElement | null> | undefined;
-    isNextListEmpty: boolean;
-    setReactions: any;
-    reactions: any;
-}
 
 export default function PostList() {
-    const {latestPosts, beginPosts, addReaction, nav, scrollReference, observerReference, isNextListEmpty, setReactions, reactions} = useOutletContext<IChildOutletContext>();
+    const {latestPosts, beginPosts, addReaction, nav, setReactions, reactions, loadMore} = useOutletContext<IChildOutletContext>();
     const [unified, setUnified] = useState<IPost[]>(beginPosts);
 
+    const callback = async (entities: IntersectionObserverEntry[]) => {
+        entities.forEach(async (e) => {
+            if (e.isIntersecting) {
+                if (!beginPosts) {
+                    return;
+                }
+                try {
+                    let result;
+                    if (!latestPosts) {
+                        result = await loadMore(beginPosts[beginPosts.length - 1].id);
+                    } else {
+                        result = await loadMore(latestPosts[latestPosts.length - 1].id);
+                    }
+                    if (!result) {
+                        setIsListEmpty(true);
+                    }
+                } catch (error) {
+                    console.error(error);
+                }
+
+            }
+        });
+    };
+    const {observerReference, scrollReference, setIsListEmpty, isNextListEmpty} = useIntersectionObserver(callback, {threshold: 0.9});
     useEffect(() => {
         setUnified((prev) => {
             if (!prev) {
@@ -71,7 +81,7 @@ export default function PostList() {
                 onFocus={() => nav(`/post/${p.id}`)}
             />);
         })}
-        { (!unified || unified.length == 0) && <FlexContainer width="100%" height="100%" alignItems="center" justifyContent="center" direction="column">
+        {(!unified || unified.length == 0) && <FlexContainer width="100%" height="100%" alignItems="center" justifyContent="center" direction="column">
             <Icon name="posts" width="128" height="128" />
             <CustomText text="No content" fontSize="1.7rem" fontWeight="600" />
         </FlexContainer>}

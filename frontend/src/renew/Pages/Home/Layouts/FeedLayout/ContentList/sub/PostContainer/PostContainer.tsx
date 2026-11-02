@@ -17,36 +17,11 @@ export default function PostContainer(props: IPostContainerProps) {
   const {add, isLoading} = useReaction();
   const nav = useNavigate();
   const posts = useLoaderData();
-
-
-  const callback = async (entities: IntersectionObserverEntry[]) => {
-    entities.forEach(async (e) => {
-      if (e.isIntersecting) {
-        if (!posts) {
-          return;
-        }
-        try {
-          let result;
-          if (!props.latestPosts) {
-            result = await props.loadMore(posts[posts.length - 1].id);
-          } else {
-            result = await props.loadMore(props.latestPosts[props.latestPosts.length - 1].id);
-          }
-          if (!result) {
-            setIsListEmpty(true);
-          }
-        } catch (error) {
-          console.error(error);
-        }
-
-      }
-    });
-  };
-  const {observerReference, scrollReference, setIsListEmpty, isNextListEmpty} = useIntersectionObserver(callback, {threshold: 0.9});
   const [reactions, setReactions] = useState<Record<number, IModifiedReactionState>>({});
+  
   return (
     <FlexContainer width="100%" height="100%" direction="column" alignItems='center' overflowY='hidden' >
-      <Outlet context={{addReaction: add, nav: nav, isLoading, beginPosts: posts ?? props.latestPosts, latestPosts:props.latestPosts, observerReference, scrollReference, isNextListEmpty, reactions, setReactions}} />
+      <Outlet context={{addReaction: add, nav: nav, loadMore: props.loadMore, isLoading, beginPosts: posts ?? props.latestPosts, latestPosts: props.latestPosts, reactions, setReactions}} />
     </FlexContainer>
   );
 }
