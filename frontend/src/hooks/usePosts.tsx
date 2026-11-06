@@ -7,10 +7,10 @@ export function usePosts() {
   const {request} = useAPI();
   const [latestPosts, setLatestPosts] = useState<IPost[] | undefined>(undefined);
   const [isLoading, setLoading] = useState<boolean>(false);
-  const refresh = async () => {
+  const refresh = async (abortSignal?: AbortSignal) => {
     try {
       if (isLoading) return;
-      const result = await request<IPost[]>('/api/posts/', 'GET');
+      const result = await request<IPost[]>('/api/posts/', 'GET', undefined, abortSignal);
       setLoading(true);
       if (!result.success || !result.data) {
         console.log('failed to get');
@@ -33,10 +33,10 @@ export function usePosts() {
     });
   };
 
-  const loadMore = async (lastPostId: number): Promise<boolean> => {
+  const loadMore = async (lastPostId: number, abortSignal?: AbortSignal): Promise<boolean> => {
     if (isLoading) return false;
     try {
-      const result = await request<IPost[]>(`/api/posts/more/${lastPostId}`, 'GET');
+      const result = await request<IPost[]>(`/api/posts/more/${lastPostId}`, 'GET', undefined, abortSignal);
       setLoading(true);
 
       if (result.success && result.data && result.data.length > 0) {

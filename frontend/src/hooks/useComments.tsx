@@ -55,7 +55,7 @@ export default function useComments() {
             setIsAdding(false);
         }
     };
-    const getNextComment = async (postId: number, lastViewedCommentId?: number, supplyCount?: number): Promise<boolean> => {
+    const getNextComment = async (postId: number, lastViewedCommentId?: number, supplyCount?: number, abortSignal?: AbortSignal): Promise<boolean> => {
         if (isNaN(postId)) {
             console.error(`[useComments]: Argument type invalid`);
             return false;
@@ -67,7 +67,7 @@ export default function useComments() {
         try {
             setIsLoadingMore(true);
             const requestEndpoint: string = lastViewedCommentId && supplyCount ? `/api/comments/${postId}?lastViewedCommentId=${lastViewedCommentId}&supplyCount=${supplyCount}` : `/api/comments/${postId}`;
-            const suppliedComments = await request<IServerComment[]>(requestEndpoint, 'GET');
+            const suppliedComments = await request<IServerComment[]>(requestEndpoint, 'GET', undefined, abortSignal);
             if (suppliedComments.success && suppliedComments.data) {
                 setComments((existingComments) => {
                     const newComments: IServerComment[] | undefined = suppliedComments.data;
@@ -82,7 +82,6 @@ export default function useComments() {
             }
 
         } catch (error) {
-            console.error('Script reached some error in useComments hook, more info below:');
             console.error(JSON.stringify(error));
             return false;
         }

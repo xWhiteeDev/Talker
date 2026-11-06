@@ -18,7 +18,7 @@ export default function PostContainer(props: IPostContainerProps) {
   const nav = useNavigate();
   const posts = useLoaderData();
   const [reactions, setReactions] = useState<Record<number, IModifiedReactionState>>({});
-  
+
   return (
     <FlexContainer width="100%" height="100%" direction="column" alignItems='center' overflowY='hidden' >
       <Outlet context={{addReaction: add, nav: nav, loadMore: props.loadMore, isLoading, beginPosts: posts ?? props.latestPosts, latestPosts: props.latestPosts, reactions, setReactions}} />

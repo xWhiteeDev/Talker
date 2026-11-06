@@ -4,7 +4,7 @@ import type {IPost} from "../../../../../../../../types/components/IPost";
 
 export interface IChildOutletContext {
     posts: IPost[];
-    addReaction: (postId: number) => Promise<IModifiedReactionState>;
+    addReaction: (postId: number, abortSignal?: AbortSignal | undefined) => Promise<IModifiedReactionState | undefined>;
     changeState: (postId: number, key: keyof IPost, value: unknown) => void;
     loadMore: (lastPostId: number) => Promise<boolean>;
     nav(to: To): void;

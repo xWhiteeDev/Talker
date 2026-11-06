@@ -5,14 +5,12 @@ export default function useIntersectionObserver(cb: IntersectionObserverCallback
     const scrollReference = useRef(null);
     const [isNextListEmpty, setIsListEmpty] = useState<boolean>(false);
     useEffect(() => {
-
         const observer = new IntersectionObserver(cb, {...options, root: scrollReference.current});
         if (isNextListEmpty && observerReference.current) {
             observer.unobserve(observerReference.current);
             return;
         }
         if (!observerReference.current) {
-            console.error('Couldnt find an observer element');
             return;
         }
 
