@@ -16,13 +16,14 @@ async function readErrorMessage(res: Response): Promise<string> {
     return res.statusText || 'Server error, try again later';
 }
 
-async function emitServer<T>(url: string, method: TAPIMethod, data?: unknown): Promise<IEmitResponse<T>> {
+async function emitServer<T>(url: string, method: TAPIMethod, data?: unknown, signalForController?: AbortSignal): Promise<IEmitResponse<T>> {
     const result = await fetch(import.meta.env.VITE_SERVER_ENDPOINT + url, {
         method,
         credentials: 'include',
+        signal: signalForController,
         headers: data !== undefined ? {'Content-Type': 'application/json'} : undefined,
         body: data !== undefined ? JSON.stringify(data) : undefined,
-    }); 
+    });
 
     if (!result.ok) {
         throw new EmitError(result.status, await readErrorMessage(result));

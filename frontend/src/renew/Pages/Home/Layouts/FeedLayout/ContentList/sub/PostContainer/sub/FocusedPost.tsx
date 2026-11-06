@@ -32,14 +32,18 @@ export default function FocusedPost() {
     };
 
     useLayoutEffect(() => {
+        const controller = new AbortController();
         (async () => {
             try {
-                await get(+id);
-                await getNextComment(+id);
+                await get(+id, controller.signal);
+                await getNextComment(+id, undefined, undefined, controller.signal);
             } catch (error) {
                 console.error(error);
             }
         })();
+        return () => {
+            controller.abort('Cleanup in useLayoutEffect');
+        };
     }, []);
 
     useEffect(() => {
@@ -97,7 +101,7 @@ export default function FocusedPost() {
     const {observerReference, scrollReference, setIsListEmpty, isNextListEmpty} = useIntersectionObserver(callback, {threshold: 1});
     return (
         !isLoading && reactions && post ? <FlexContainer position="relative" boxShadow="1px 1px 3px 1px #0000006b" padding="1vh" width="95%" gap="0.35vh" height="auto" backgroundColor="#f5f5f5fa" margin="1vh" borderRadius="10px" direction="column">
-            <Button position="absolute" right="1rem" borderRadius="50px" backgroundColor="#00000013" withoutShadow text="X" fontSize="1.2rem" fontWeight="600" onClick={() => nav(-1, {replace: true, flushSync: true})} />
+            <Button position="absolute" right="1rem" borderRadius="50px" backgroundColor="#00000013" withoutShadow text="X" fontSize="1.2rem" fontWeight="600" onClick={() => nav(-1)} />
 
             <UserContent avatar={debugAvatar} fullName={post.fullName} createdAt={post.created_at} visibleFor={post.visible_for} contentType="post" />
             <FlexContainer width="100%" height="auto" >

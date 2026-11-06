@@ -1,53 +1,57 @@
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
 import emitServer from '../../lib/API/emitServer';
-import { useNavigate } from 'react-router-dom';
-import { AuthContext } from './AuthContext';
-import type { IAuthLoginResponse, IAuthorizedUser, IAuthorizationResult } from './types';
+import {useNavigate} from 'react-router-dom';
+import {AuthContext} from './AuthContext';
+import type {IAuthLoginResponse, IAuthorizedUser, IAuthorizationResult} from './types';
 import {debugAvatar} from '../../renew/Assets/debug';
 
-export function AuthContextProvider({ children }: React.PropsWithChildren) {
+export function AuthContextProvider({children}: React.PropsWithChildren) {
   const [isLogin, setLoginState] = useState<boolean>(false);
   const [isLoading, setLoading] = useState<boolean>(true);
   const [user, setUser] = useState<IAuthorizedUser | undefined>(undefined);
   const nav = useNavigate();
 
   useEffect(() => {
+    const controller = new AbortController();
     (async () => {
       try {
-        const sessionResult = await emitServer<IAuthLoginResponse>('/api/auth/isAuth', 'GET');
-        console.log(sessionResult)
+        const sessionResult = await emitServer<IAuthLoginResponse>('/api/auth/isAuth', 'GET', undefined, controller.signal);
+        console.log(sessionResult);
         if (sessionResult.success && sessionResult.data) {
           setLoginState(true);
           setUser({
             firstName: sessionResult.data.firstName,
             lastName: sessionResult.data.lastName,
             welcomeSeen: sessionResult.data.welcomeSeen,
-            avatarUrl:debugAvatar
+            avatarUrl: debugAvatar
           });
         }
       } catch (error) {
-        console.error(error)
+        console.error(error);
       } finally {
         setLoading(false);
       }
     })();
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   async function setLogged(email: string, password: string): Promise<IAuthorizationResult> {
-    const result = await emitServer<IAuthLoginResponse>('/api/auth/signin', 'POST', { email, password });
+    const result = await emitServer<IAuthLoginResponse>('/api/auth/signin', 'POST', {email, password});
 
     if (!result.success || !result.data) {
-      return { status: 'error' };
+      return {status: 'error'};
     }
 
-    const { verified, firstName, lastName, welcomeSeen } = result.data;
+    const {verified, firstName, lastName, welcomeSeen} = result.data;
 
-    if (verified === 'unverified') return { status: 'unverified' };
-    if (verified === 'suspended') return { status: 'suspended' };
+    if (verified === 'unverified') return {status: 'unverified'};
+    if (verified === 'suspended') return {status: 'suspended'};
 
     setLoginState(true);
-    setUser({ firstName, lastName, welcomeSeen, avatarUrl:debugAvatar });
-    return { status: 'ok', welcomeSeen };
+    setUser({firstName, lastName, welcomeSeen, avatarUrl: debugAvatar});
+    return {status: 'ok', welcomeSeen};
   }
   async function logout(): Promise<boolean> {
     try {
