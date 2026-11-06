@@ -30,46 +30,67 @@ export function isDataValid(requirements: IObjectRequirements) {
 
 export function isRefreshTokenValid() {
   return async (req: Request, _res: Response, next: NextFunction) => {
-    const refreshToken: string | undefined = req.cookies['refreshToken'];
-    if (!refreshToken) {
-      throw new ErrorHandler('Unauthorised without refresh token', 401, true);
+    try {
+      const refreshToken: string | undefined = req.cookies['refreshToken'];
+      if (!refreshToken) {
+        throw new ErrorHandler('Unauthorised without refresh token', 401, true);
+      }
+      const decoded = jwt.verify(refreshToken, process.env['TALKER_SERVER_JWT_REFRESH_SECRET']!) as DecodedPayload;
+      if (decoded['tokenType'] !== 'refresh') {
+        throw new ErrorHandler('Unauthorised without refresh token', 401, true);
+      }
+      req.currentUser = {id: decoded.id};
+      next();
+      return true;
+    } catch (error) {
+      next(error);
+      return false;
     }
-    const decoded = jwt.verify(refreshToken, process.env['TALKER_SERVER_JWT_REFRESH_SECRET']!) as DecodedPayload;
-    if (decoded['tokenType'] !== 'refresh') {
-      throw new ErrorHandler('Unauthorised without refresh token', 401, true);
-    }
-    req.currentUser = {id: decoded.id};
-    next();
+
   };
 }
 
 export function isAccessTokenActive() {
   return async (req: Request, _res: Response, next: NextFunction) => {
-    const accessToken: string = req.cookies['accessToken'];
-    if (!accessToken) {
-      throw new ErrorHandler('Unauthorised', 401, true);
+    try {
+      const accessToken: string = req.cookies['accessToken'];
+      if (!accessToken) {
+        throw new ErrorHandler('Unauthorised', 401, true);
+      }
+
+      const decoded = jwt.verify(accessToken, process.env['TALKER_SERVER_JWT_ACCESS_SECRET']!) as DecodedPayload;
+      if (decoded['tokenType'] !== 'access') {
+        throw new ErrorHandler('Wrong token', 400, true);
+      }
+      req.currentUser = {id: decoded.id};
+      next();
+      return true
+    } catch (error) {
+      next(error);
+      return false;
     }
 
-    const decoded = jwt.verify(accessToken, process.env['TALKER_SERVER_JWT_ACCESS_SECRET']!) as DecodedPayload;
-    if (decoded['tokenType'] !== 'access') {
-      throw new ErrorHandler('Wrong token', 400, true);
-    }
-    req.currentUser = {id: decoded.id};
-    next();
   };
 }
 
 export function verifyConfirmationRequest(config: IObjectRequirements) {
   return async (req: Request, _res: Response, next: NextFunction) => {
-    const accessToken: string = req.cookies['accessToken'];
-    if (accessToken) {
-      throw new ErrorHandler('Forbidden', 403);
+    try {
+      const accessToken: string = req.cookies['accessToken'];
+      if (accessToken) {
+        throw new ErrorHandler('Forbidden', 403);
+      }
+      const confirmationContent: Record<string, unknown> = req.body;
+      const validationResult: boolean = ReqValid.validateObject(confirmationContent, config);
+      if (!validationResult) {
+        throw new ErrorHandler('Bad request', 400);
+      }
+      next();
+      return true
+    } catch (error) {
+      next(error);
+      return false
     }
-    const confirmationContent: Record<string, unknown> = req.body;
-    const validationResult: boolean = ReqValid.validateObject(confirmationContent, config);
-    if (!validationResult) {
-      throw new ErrorHandler('Bad request', 400);
-    }
-    next();
+
   };
 }
