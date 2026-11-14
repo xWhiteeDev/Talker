@@ -49,16 +49,16 @@ const corsOptions = {
   optionsSuccessStatus: 204,
 };
 
-const rateLimiter = rateLimit({
-  windowMs: Number(process.env['TALKER_SERVER_RATE_LIMITER_WINDOW_MS'] ?? 900000),
-  limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 100),
-  standardHeaders: true,
-  legacyHeaders: false,
-  ipv6Subnet: 56,
-});
+// const rateLimiter = rateLimit({
+//   windowMs: Number(process.env['TALKER_SERVER_RATE_LIMITER_WINDOW_MS'] ?? 900000),
+//   limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 100000000000000000000),
+//   standardHeaders: true,
+//   legacyHeaders: false,
+//   ipv6Subnet: 56,
+// });
 
 
-app.use(rateLimiter);
+// app.use(rateLimiter);
 app.use(cors(corsOptions));
 app.use(helmet());
 app.use(express.json());

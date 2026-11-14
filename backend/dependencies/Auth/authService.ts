@@ -3,13 +3,13 @@ import jwt from 'jsonwebtoken';
 import {configDotenv} from 'dotenv';
 import type {IAccountService} from '../Account/types.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
-import type {IAuthService, ILogin, IServerAccountRegisterData, ISessionPayload, ISignInPayload} from './types.js';
+import type {IAuthService, Login, ServerAccountRegisterData, SessionPayload, SignInPayload} from './types.js';
 import type {IPersonalService} from '../Personal/types.js';
-import type {ICodeInsertDTO, ICodeService} from '../Code/types.js';
+import type {CodeInsertDTO, ICodeService} from '../Code/types.js';
 import {generateRandomCode} from '../../helpers/char.js';
 import {ACCOUNT_CONFIG} from '../../configurations/account.config.js';
 import type {IResend} from '../../services/Resend/type.js';
-import {confirmationEmail} from '../../services/Resend/templates/email.template.js';
+import {accountExistsEmail, confirmationEmail} from '../../services/Resend/templates/email.template.js';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from './cfg/cookie.js';
 import type {ITransactionRunner} from '../../database/helper/types.js';
 
@@ -19,7 +19,7 @@ configDotenv();
 export class AuthService implements IAuthService {
   constructor(private accountService: IAccountService, private personalService: IPersonalService, private codeService: ICodeService, private Emailer: IResend, private transactionRunner: ITransactionRunner) {
   }
-  async signIn(document: ILogin): Promise<ISignInPayload | null> {
+  async signIn(document: Login): Promise<SignInPayload | null> {
     const existingUser = await this.accountService.findUserWithCredentials(document.email);
     if (!existingUser) {
       throw new ErrorHandler('Invalid data', 400);
@@ -44,30 +44,33 @@ export class AuthService implements IAuthService {
       process.env['TALKER_SERVER_JWT_REFRESH_SECRET']!,
       {expiresIn: Math.floor(REFRESH_TOKEN.maxAge / 1000)},
     );
-    const userPayload: ISignInPayload = {
+    const userPayload: SignInPayload = {
       personal: {
         id: existingPersonalRow.id,
-        userId: existingPersonalRow.userId,
-        firstName: existingPersonalRow.firstName,
-        lastName: existingPersonalRow.lastName,
-        birthDate: existingPersonalRow.birthDate,
+        user_id: existingPersonalRow.user_id,
+        first_name: existingPersonalRow.first_name,
+        last_name: existingPersonalRow.last_name,
+        birth_date: existingPersonalRow.birth_date,
         gender: existingPersonalRow.gender
       },
       account: {
         status: existingUser.status,
-        firstName: existingPersonalRow.firstName,
-        lastName: existingPersonalRow.lastName,
-        welcomeSeen: existingUser.welcome_seen
+        first_name: existingPersonalRow.first_name,
+        last_name: existingPersonalRow.last_name,
+        welcome_seen: existingUser.welcome_seen
       },
       refreshToken: refreshToken,
       accessToken: accessToken
     };
     return userPayload;
   }
-  async signUp(document: IServerAccountRegisterData): Promise<boolean> {
+  async signUp(document: ServerAccountRegisterData): Promise<boolean> {
     const existingEmail: boolean = await this.accountService.isUserExist(document.account.email);
     if (existingEmail) {
-      throw new ErrorHandler('Failed to create an account!', 400);
+      await bcrypt.hash(document.account.password, 12);
+      const notice = accountExistsEmail();
+      await this.Emailer.send(notice.subject, notice.html, notice.text, document.account.email.trim().toLowerCase());
+      return true;
     };
     await this.transactionRunner.run(async (connection) => {
       const insertId = await this.accountService.insertUser({email: document.account.email, password: document.account.password, status: 'unverified'}, connection);
@@ -77,10 +80,10 @@ export class AuthService implements IAuthService {
 
       const insertingPersonalities = await this.personalService.insertPersonal({
         user_id: insertId,
-        first_name: document.personal.firstName,
-        last_name: document.personal.lastName,
-        birth_date: document.personal.birthdayDate,
-        living_place: document.personal.livingPlace,
+        first_name: document.personal.first_name,
+        last_name: document.personal.last_name,
+        birth_date: document.personal.birth_date,
+        living_place: document.personal.living_place,
         gender: document.personal.gender
       }, connection);
 
@@ -91,7 +94,7 @@ export class AuthService implements IAuthService {
       if (!generatedCode) {
         throw new ErrorHandler('Failed to create code!', 400);
       }
-      const codeInsertPayload: ICodeInsertDTO = {
+      const codeInsertPayload: CodeInsertDTO = {
         email: document.account.email,
         type: 'verification',
         code: generatedCode,
@@ -113,16 +116,13 @@ export class AuthService implements IAuthService {
     const token = jwt.sign({id: userId, tokenType}, secret[tokenType].secret, {expiresIn: secret[tokenType].expiresIn});
     return token;
   }
-  async isEmailTaken(email: string) {
-    return (await this.accountService.isUserExist(email));
-  }
-  async isAuthorized(id: number): Promise<ISessionPayload | null> {
+  async isAuthorized(id: number): Promise<SessionPayload | null> {
     const existingUser = await this.accountService.findUserById(id);
     const personalData = await this.personalService.getPersonal(id);
     if (!existingUser || !personalData) return null;
-    const payload: ISessionPayload = {
-      firstName: personalData.firstName,
-      lastName: personalData.lastName,
+    const payload: SessionPayload = {
+      first_name: personalData.first_name,
+      last_name: personalData.last_name,
       id: existingUser.id
     };
     return payload;

@@ -1,28 +1,28 @@
 import type {Pool, ResultSetHeader} from "mysql2/promise";
-import type {ICode, ICodeInsertDTO, ICodeRepository, ICodeRow, ICodeUpdateDTO, TCodeType} from "./types.js";
+import type {Code, CodeInsertDTO, ICodeRepository, CodeRow, CodeUpdateDTO, TCodeType} from "./types.js";
 
 export class CodeRepository implements ICodeRepository {
     constructor(private dbPool: Pool) { }
-    async get(email: string, type: TCodeType): Promise<ICode | undefined> {
+    async get(email: string, type: TCodeType): Promise<Code | undefined> {
         const query: string = 'SELECT * FROM code WHERE email=:email AND type=:type LIMIT 1';
-        const [[result]] = await this.dbPool.query<ICodeRow[]>(query, {email, type});
+        const [[result]] = await this.dbPool.query<CodeRow[]>(query, {email, type});
         return result;
     }
-    async getAllFor(email: string): Promise<ICode[] | undefined> {
+    async getAllFor(email: string): Promise<Code[] | undefined> {
         const query: string = 'SELECT * FROM code WHERE email=:email';
-        const [result] = await this.dbPool.query<ICodeRow[]>(query, {email});
+        const [result] = await this.dbPool.query<CodeRow[]>(query, {email});
         return result.length === 0 ? undefined : result;
     }
-    async insert(document: ICodeInsertDTO, executor: Pool = this.dbPool) {
+    async insert(document: CodeInsertDTO, executor: Pool = this.dbPool) {
         const query: string = 'INSERT INTO code (email,type,code,expires_at) VALUES(:email,:type,:code,:expires_at)';
         const [result] = await executor.execute<ResultSetHeader>(query, {...document});
         return result.affectedRows > 0;
     }
-    async update(email: string, type: TCodeType, updateDocument: ICodeUpdateDTO, executor: Pool = this.dbPool): Promise<boolean> {
-        const allowedKeys: (keyof ICodeUpdateDTO)[] = ['attempts', 'code', 'expires_at'];
+    async update(email: string, type: TCodeType, updateDocument: CodeUpdateDTO, executor: Pool = this.dbPool): Promise<boolean> {
+        const allowedKeys: (keyof CodeUpdateDTO)[] = ['attempts', 'code', 'expires_at'];
         const queryKeys: string[] = [];
-        const queryParams: Partial<Record<keyof ICodeUpdateDTO, unknown>> = {};
-        let key: keyof ICodeUpdateDTO;
+        const queryParams: Partial<Record<keyof CodeUpdateDTO, unknown>> = {};
+        let key: keyof CodeUpdateDTO;
         for (key in updateDocument) {
             if (!allowedKeys.includes(key)) {
                 continue;
@@ -38,7 +38,7 @@ export class CodeRepository implements ICodeRepository {
     }
     async isAnyExist(email: string, type: TCodeType): Promise<boolean> {
         const query: string = 'SELECT 1 FROM code WHERE email=:email AND type=:type LIMIT 1';
-        const [[result]] = await this.dbPool.query<ICodeRow[]>(query, {email, type});
+        const [[result]] = await this.dbPool.query<CodeRow[]>(query, {email, type});
         return !!result;
     }
     async reserveAttempt(email: string, type: TCodeType, executor: Pool = this.dbPool): Promise<boolean> {

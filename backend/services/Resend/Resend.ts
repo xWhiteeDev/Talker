@@ -1,10 +1,10 @@
 import * as resend from 'resend';
-import type {IResend, IResendConfiguration} from './type.js';
+import type {IResend, ResendConfiguration} from './type.js';
 import {config} from 'dotenv';
 
 config();
 
-const resendConfig: IResendConfiguration = {
+const resendConfig: ResendConfiguration = {
     from: process.env['TALKER_RESEND_FROM'] ?? null,
     API_KEY: process.env['TALKER_RESEND_API_KEY'] ?? null
 };
@@ -14,7 +14,7 @@ class Resend implements IResend {
     private from: string | null;
     private apikey: string | null;
     private instance: resend.Resend | undefined;
-    constructor(configuration: IResendConfiguration) {
+    constructor(configuration: ResendConfiguration) {
         this.from = configuration.from;
         this.apikey = configuration.API_KEY;
         if (!this.from || !this.apikey) {

@@ -1,36 +1,40 @@
 import {type ResultSetHeader, type ExecuteValues, type Pool, type RowDataPacket} from 'mysql2/promise';
-import type {IAccountRepository, IAccountRow, IAccountInsertDTO, IAccountUpdateDTO} from './types.js';
+import type {IAccountRepository, AccountRow, AccountInsertDTO, AccountUpdateDTO} from './types.js';
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 
 export class AccountRepository implements IAccountRepository {
   constructor(private pool: Pool) {
   }
-  async findWithCredentials(email: string): Promise<IAccountRow | null> {
-    const [result] = await this.pool.query<IAccountRow[]>('SELECT * FROM accounts WHERE email=:email LIMIT 1', {email});
+  async findWithCredentials(email: string): Promise<AccountRow | null> {
+    const [result] = await this.pool.query<AccountRow[]>('SELECT * FROM accounts WHERE email=:email LIMIT 1', {email});
     if (result.length === 0) return null;
     return result[0] ?? null;
   }
-  async findById(id: number): Promise<IAccountRow | null> {
-    const [result] = await this.pool.query<IAccountRow[]>('SELECT * FROM accounts WHERE id=:id LIMIT 1', {id});
+  async findById(id: number): Promise<AccountRow | null> {
+    const [result] = await this.pool.query<AccountRow[]>('SELECT * FROM accounts WHERE id=:id LIMIT 1', {id});
     if (result.length === 0) return null;
     return result[0] ?? null;
   }
   async isExist(email: string): Promise<boolean> {
-    const [result] = await this.pool.query<RowDataPacket[]>('SELECT 1 FROM accounts WHERE email=:email', {email});
+    const [result] = await this.pool.query<RowDataPacket[]>('SELECT 1 FROM accounts WHERE email=:email LIMIT 1', {email});
     return result.length > 0;
   }
-  async insert(data: IAccountInsertDTO,executor:TExecutor = this.pool): Promise<number> {
+  async isVerified(email: string): Promise<boolean> {
+    const [result] = await this.pool.query<RowDataPacket[]>("SELECT 1 FROM accounts WHERE email=:email AND status='verified' LIMIT 1", {email});
+    return result.length > 0;
+  }
+  async insert(data: AccountInsertDTO,executor:TExecutor = this.pool): Promise<number> {
     const [result] = await executor.execute<ResultSetHeader>(
       'INSERT INTO accounts (email,password,status) VALUES (:email,:password,:status)', {...data},
     );
     return result.insertId;
   }
-  async update(data: IAccountUpdateDTO, executor:TExecutor = this.pool): Promise<boolean> {
-    const allowedKeys: (keyof IAccountUpdateDTO)[] = ['password', 'status', 'welcome_seen'];
+  async update(data: AccountUpdateDTO, executor:TExecutor = this.pool): Promise<boolean> {
+    const allowedKeys: (keyof AccountUpdateDTO)[] = ['password', 'status', 'welcome_seen'];
     const queries: string[] = [];
-    const queryValues = {} as Record<keyof IAccountUpdateDTO | 'email', unknown>;
+    const queryValues = {} as Record<keyof AccountUpdateDTO | 'email', unknown>;
 
-    let key: keyof IAccountUpdateDTO;
+    let key: keyof AccountUpdateDTO;
     for (key in data) {
       if (!allowedKeys.includes(key) || data[key] == null) continue;
       queries.push(`${key}=:${key}`);
@@ -41,7 +45,7 @@ export class AccountRepository implements IAccountRepository {
     const fullQueryPart = queries.join(',');
     const [result] = await executor.execute<ResultSetHeader>(
       `UPDATE accounts SET ${fullQueryPart} WHERE email=:email`,
-      queryValues as Record<keyof IAccountUpdateDTO | 'email', ExecuteValues>,
+      queryValues as Record<keyof AccountUpdateDTO | 'email', ExecuteValues>,
     );
     return result.affectedRows > 0;
   }

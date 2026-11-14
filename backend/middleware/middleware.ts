@@ -4,11 +4,11 @@ import {configDotenv} from 'dotenv';
 import {ErrorHandler} from '../handlers/errorHandler.js';
 import type {DecodedPayload} from './types.js';
 import {ReqValid} from '../services/Validation.js';
-import type {IObjectRequirements} from '../services/types.js';
+import type {ObjectRequirements} from '../services/types.js';
 
 configDotenv();
 
-export function isDataValid(requirements: IObjectRequirements) {
+export function isDataValid(requirements: ObjectRequirements) {
   return (req: Request, _res: Response, next: NextFunction) => {
     try {
       const data = req.body;
@@ -73,7 +73,7 @@ export function isAccessTokenActive() {
   };
 }
 
-export function verifyConfirmationRequest(config: IObjectRequirements) {
+export function verifyConfirmationRequest(config: ObjectRequirements) {
   return async (req: Request, _res: Response, next: NextFunction) => {
     try {
       const accessToken: string = req.cookies['accessToken'];

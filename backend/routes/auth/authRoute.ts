@@ -1,18 +1,20 @@
 import express, {type Request} from 'express';
 import {authController} from '../../loader/dependencyLoader.js';
 import {isDataValid, isRefreshTokenValid, isAccessTokenActive} from '../../middleware/middleware.js';
-import type {IObjectRequirements} from '../../services/types.js';
+import type {ObjectRequirements} from '../../services/types.js';
 import {ACCOUNT_CONFIG} from '../../configurations/account.config.js';
 import {PERSONAL_CONFIG} from '../../configurations/personal.config.js';
+import {ACCESS_TOKEN, REFRESH_TOKEN} from '../../dependencies/Auth/cfg/cookie.js';
+import {signInEmailLimiter, signInIpLimiter, signUpEmailLimiter, signUpIpLimiter} from '../../limiter/rateLimiters.js';
 import type {TGender} from '../../types/unions.js';
 
 export const authRouter = express.Router();
 
-const registerConfig: IObjectRequirements = {
+const registerConfig: ObjectRequirements = {
   personal: {
     type: 'object',
     requirements: {
-      firstName: {
+      first_name: {
         type: 'string',
         requirements: {
           minLength: PERSONAL_CONFIG.FIRST_NAME.MIN,
@@ -22,7 +24,7 @@ const registerConfig: IObjectRequirements = {
 
         }
       },
-      lastName: {
+      last_name: {
         type: 'string',
         requirements: {
           minLength: PERSONAL_CONFIG.LAST_NAME.MIN,
@@ -31,7 +33,7 @@ const registerConfig: IObjectRequirements = {
           canBeNull: false,
         }
       },
-      livingPlace: {
+      living_place: {
         type: 'string',
         requirements: {
           minLength: PERSONAL_CONFIG.LIVING_PLACE.MIN,
@@ -39,7 +41,7 @@ const registerConfig: IObjectRequirements = {
           canBeNull: true
         }
       },
-      birthdayDate: {
+      birth_date: {
         type: 'date',
         requirements: {
           minAge: 16,
@@ -51,7 +53,7 @@ const registerConfig: IObjectRequirements = {
         type: 'string',
         requirements: {
           canBeNull: true,
-          expectedValues: ['Prefer not to say', 'female', 'male'] as TGender[]
+          expectedValues: ['Prefer not to say', 'Female', 'Male'] as TGender[]
         }
       }
     }
@@ -81,7 +83,7 @@ const registerConfig: IObjectRequirements = {
   }
 };
 
-const loginConfig: IObjectRequirements = {
+const loginConfig: ObjectRequirements = {
   email: {
     type: 'string',
     requirements: {
@@ -102,20 +104,16 @@ const loginConfig: IObjectRequirements = {
 };
 
 
-authRouter.get('/', async (req, res, next) => {
-  await authController.isEmailTaken(req, res, next);
-});
-
-authRouter.post('/signup', isDataValid(registerConfig), async (req, res, next) => {
+authRouter.post('/signup', signUpIpLimiter, signUpEmailLimiter, isDataValid(registerConfig), async (req, res, next) => {
   await authController.createUser(req, res, next);
 });
 
-authRouter.post('/signin', isDataValid(loginConfig), async (req, res, next) => {
+authRouter.post('/signin', signInIpLimiter, signInEmailLimiter, isDataValid(loginConfig), async (req, res, next) => {
   await authController.signIn(req, res, next);
 });
 authRouter.post('/logout', isAccessTokenActive(), async (_req, res, _next) => {
-  res.clearCookie('accessToken');
-  res.clearCookie('refreshToken');
+  res.clearCookie('accessToken', ACCESS_TOKEN);
+  res.clearCookie('refreshToken', REFRESH_TOKEN);
 
   res.status(200).json({success: true});
 });

@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import type {ICode, ICodeInsertDTO, ICodeRepository, ICodeService, ICodeUpdateDTO, TCodeType} from "./types.js";
+import type {Code, CodeInsertDTO, ICodeRepository, ICodeService, CodeUpdateDTO, TCodeType} from "./types.js";
 import {config} from "dotenv";
 import type {IResend} from "../../services/Resend/type.js";
 import {generateRandomCode} from "../../helpers/char.js";
@@ -13,15 +13,15 @@ export class CodeService implements ICodeService {
 
     }
 
-    async getCodeRow(email: string, type: TCodeType): Promise<ICode | undefined> {
+    async getCodeRow(email: string, type: TCodeType): Promise<Code | undefined> {
         const result = await this.codeRepository.get(email, type);
         return result;
     }
-    async getAllCodesFor(email: string): Promise<ICode[] | undefined> {
+    async getAllCodesFor(email: string): Promise<Code[] | undefined> {
         const result = await this.codeRepository.getAllFor(email);
         return result;
     }
-    async insertCode(document: ICodeInsertDTO, executor?: TExecutor): Promise<boolean> {
+    async insertCode(document: CodeInsertDTO, executor?: TExecutor): Promise<boolean> {
         const existingCode: boolean = await this.codeRepository.isAnyExist(document.email, document.type);
         if (existingCode) {
             await this.updateCode(document.email, document.type, {
@@ -52,7 +52,7 @@ export class CodeService implements ICodeService {
         }
         return await this.codeRepository.delete(email, type);
     }
-    async updateCode(email: string, type: TCodeType, updateDocument: ICodeUpdateDTO, executor?: TExecutor): Promise<boolean> {
+    async updateCode(email: string, type: TCodeType, updateDocument: CodeUpdateDTO, executor?: TExecutor): Promise<boolean> {
         const existingCode: boolean = await this.codeRepository.isAnyExist(email, type);
         if (!existingCode || !updateDocument.code) {
             return false;
@@ -71,6 +71,10 @@ export class CodeService implements ICodeService {
         return result;
     }
     async resendCode(email: string, type: TCodeType): Promise<boolean> {
+        const accountExists = await this.accountService.isUserExist(email);
+        if (!accountExists) return false;
+        const alreadyVerified = await this.accountService.isVerified(email);
+        if (alreadyVerified) return false;
         const isCodeExist = await this.getCodeRow(email, type);
         if (isCodeExist) {
             await this.deleteCode(email, type);

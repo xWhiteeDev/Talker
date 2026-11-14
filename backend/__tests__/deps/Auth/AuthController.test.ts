@@ -1,189 +1,102 @@
-import {describe, expect, it, vi} from "vitest";
-import {AuthController} from "../../../dependencies/Auth/authController.js";
-import type {IUser} from "../../../dependencies/Account/types.js";
+import {describe, expect, it, vi} from 'vitest';
+import {AuthController} from '../../../dependencies/Auth/authController.js';
+import {ACCESS_TOKEN, REFRESH_TOKEN} from '../../../dependencies/Auth/cfg/cookie.js';
+import {ErrorHandler} from '../../../handlers/errorHandler.js';
 
-function createHttpMock(overrides: {}) {
-    return {
-        req: {...overrides},
-        res: {
-            status: vi.fn().mockReturnThis(),
-            json: vi.fn(),
-            cookie: vi.fn()
-        },
-        next: vi.fn()
-    };
-}
-describe('createUser', () => {
-    it('should throw an error when body data is empty', async () => {
-        const http = createHttpMock({
-            body: {
-                data: {}
-            }
+const makeRes = () => {
+  const res: any = {cookie: vi.fn(), json: vi.fn()};
+  res.status = vi.fn().mockReturnValue(res);
+  return res;
+};
 
-        }) as any;
-        const controller = new AuthController({} as any);
-        await controller.createUser(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to create account'}));
-    });
-
-    it('should throw an error when insert user goes failed', async () => {
-        const http = createHttpMock({
-            body: {
-                data: {
-                    password: 'typepassword',
-                    email: 'typeemail1234@proton.me',
-                    birthdayDate: '11/09/2001',
-                    firstName: 'typeFirstName',
-                    lastName: 'typeLastName'
-                }
-            }
-
-        }) as any;
-        const authService = {
-            signUp: vi.fn().mockResolvedValue(false)
-        };
-        const controller = new AuthController(authService as any);
-        await controller.createUser(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to create account'}));
-    });
-
-    it('should return status code 200 and success true', async () => {
-        const http = createHttpMock({
-            body: {
-                data: {
-                    password: 'typepassword',
-                    email: 'typeemail1234@proton.me',
-                    birthdayDate: '11/09/2001',
-                    firstName: 'typeFirstName',
-                    lastName: 'typeLastName'
-                }
-            }
-
-        }) as any;
-        const authService = {
-            signUp: vi.fn().mockResolvedValue(true)
-        };
-        const controller = new AuthController(authService as any);
-        await controller.createUser(http.req, http.res, http.next);
-        expect(http.res.status).toHaveBeenCalledWith(200);
-        expect(http.res.json).toHaveBeenCalledWith(expect.objectContaining({success: true}));
-    });
-
+describe('AuthController.signIn', () => {
+  const signInResult = {
+    accessToken: 'access-jwt',
+    refreshToken: 'refresh-jwt',
+    account: {status: 'verified', welcome_seen: true, first_name: 'Jan', last_name: 'Kowalski'},
+  };
+  it('sets both cookies with the shared options and returns only public data', async () => {
+    const service = {signIn: vi.fn().mockResolvedValue(signInResult)};
+    const res = makeRes();
+    const next = vi.fn();
+    await expect(new AuthController(service as any).signIn({body: {email: 'a@b.com', password: 'secret123'}} as any, res, next)).resolves.toBe(true);
+    expect(service.signIn).toHaveBeenCalledWith({email: 'a@b.com', password: 'secret123'});
+    expect(res.cookie).toHaveBeenCalledWith('accessToken', 'access-jwt', ACCESS_TOKEN);
+    expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'refresh-jwt', REFRESH_TOKEN);
+    expect(res.status).toHaveBeenCalledWith(200);
+    const body = res.json.mock.calls[0][0];
+    expect(body.success).toBe(true);
+    expect(body.data).toEqual({verified: 'verified', welcome_seen: true, first_name: 'Jan', last_name: 'Kowalski'});
+    expect(JSON.stringify(body)).not.toContain('access-jwt');
+    expect(JSON.stringify(body)).not.toContain('refresh-jwt');
+    expect(next).not.toHaveBeenCalled();
+  });
+  it('forwards service errors to next and sets no cookies', async () => {
+    const error = new ErrorHandler('Invalid data', 400);
+    const service = {signIn: vi.fn().mockRejectedValue(error)};
+    const res = makeRes();
+    const next = vi.fn();
+    await expect(new AuthController(service as any).signIn({body: {email: 'a@b.com', password: 'x'}} as any, res, next)).resolves.toBe(false);
+    expect(next).toHaveBeenCalledWith(error);
+    expect(res.cookie).not.toHaveBeenCalled();
+  });
+  it('passes a 400 to next when the service returns null', async () => {
+    const service = {signIn: vi.fn().mockResolvedValue(null)};
+    const next = vi.fn();
+    await new AuthController(service as any).signIn({body: {email: 'a@b.com', password: 'x'}} as any, makeRes(), next);
+    expect(next.mock.calls[0][0]).toMatchObject({message: 'Failed to sign in', code: 400});
+  });
 });
 
-describe('signIn', () => {
-    it('should throw an error when body.data is empty', async () => {
-        const http = createHttpMock({
-            body: {
-                data: {}
-            }
-        }) as any;
-        const controller = new AuthController({} as any);
-        await controller.signIn(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to sign in'}));
-    });
-    it('should throw an error when operation failed', async () => {
-        const http = createHttpMock({
-            body: {
-                data: {email: 'extraEmail@proton.me', password: 'password'}
-
-            }
-        }) as any;
-        const fakeAuthService = {
-            signIn: vi.fn().mockResolvedValue(false)
-        };
-        const controller = new AuthController(fakeAuthService as any);
-        await controller.signIn(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to sign in'}));
-    });
-    it('should return code 200 and success true when everything ok', async () => {
-        const http = createHttpMock({
-            body: {
-                data: {email: 'extraEmail@proton.me', password: 'password'}
-            }
-        }) as any;
-        const fakeUser: IUser = {
-            username: "username",
-            birthDate: "01/01/2000",
-            joinedAt: "12/01/2026",
-            email: "extraEmail@proton.me",
-            id: 1,
-            access: "fake-access-token",
-            refresh: "fake-refresh-token"
-        };
-        const fakeAuthService = {
-            signIn: vi.fn().mockResolvedValue(fakeUser)
-        };
-
-        const controller = new AuthController(fakeAuthService as any);
-        await controller.signIn(http.req, http.res, http.next);
-        expect(http.res.status).toHaveBeenCalledWith(200);
-        expect(http.res.cookie).toHaveBeenCalledWith('accessToken', 'fake-access-token', expect.objectContaining({httpOnly: true}));
-        expect(http.res.cookie).toHaveBeenCalledWith('refreshToken', 'fake-refresh-token', expect.objectContaining({httpOnly: true}));
-
-        expect(http.res.json).toHaveBeenCalledWith(expect.objectContaining({success: true}));
-    });
-
+describe('AuthController.createUser', () => {
+  it('responds 200 on success', async () => {
+    const service = {signUp: vi.fn().mockResolvedValue(true)};
+    const res = makeRes();
+    await expect(new AuthController(service as any).createUser({body: {a: 1}} as any, res, vi.fn())).resolves.toBe(true);
+    expect(service.signUp).toHaveBeenCalledWith({a: 1});
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
+  it('forwards errors to next', async () => {
+    const error = new Error('boom');
+    const service = {signUp: vi.fn().mockRejectedValue(error)};
+    const next = vi.fn();
+    await expect(new AuthController(service as any).createUser({body: {}} as any, makeRes(), next)).resolves.toBe(false);
+    expect(next).toHaveBeenCalledWith(error);
+  });
 });
 
-describe('createNewToken', () => {
-    it('should throw an error when user is not authorized', () => {
-        const http = createHttpMock({
-            body: {}
-        }) as any;
-        const controller = new AuthController({} as any);
-        controller.createNewToken(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: "Unauthorized"}));
-    });
-    it('should return status 200 and success true as json when everything ok', () => {
-        const http = createHttpMock({
-            body: {},
-            currentUser: {id: 1}
-        }) as any;
-        const fakeAuthService = {
-            signNewToken: vi.fn().mockReturnValue('token')
-        };
-        const controller = new AuthController(fakeAuthService as any);
-        controller.createNewToken(http.req, http.res, http.next);
-        expect(http.res.status).toHaveBeenCalledWith(200);
-        expect(fakeAuthService.signNewToken).toHaveBeenCalledWith(1, 'access');
-        expect(http.res.cookie).toHaveBeenCalledWith('accessToken', 'token', expect.objectContaining({httpOnly: true}));
-        expect(http.res.json).toHaveBeenCalledWith(expect.objectContaining({success: true}));
-    });
+describe('AuthController.createNewToken', () => {
+  it('throws 401 when there is no current user', () => {
+    const controller = new AuthController({} as any);
+    expect(() => controller.createNewToken({} as any, makeRes(), vi.fn())).toThrowError(expect.objectContaining({message: 'Unauthorized', code: 401}));
+  });
+  it('sets a new access cookie with the shared options', () => {
+    const service = {signNewToken: vi.fn().mockReturnValue('new-access')};
+    const res = makeRes();
+    const result = new AuthController(service as any).createNewToken({currentUser: {id: 9}} as any, res, vi.fn());
+    expect(result).toBe(true);
+    expect(service.signNewToken).toHaveBeenCalledWith(9, 'access');
+    expect(res.cookie).toHaveBeenCalledWith('accessToken', 'new-access', ACCESS_TOKEN);
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
 });
 
-describe('isAuthorized', () => {
-    it('should throw an error when user is not authorized', () => {
-        const http = createHttpMock({
-            body: {}
-        }) as any;
-        const controller = new AuthController({} as any);
-        controller.isAuthorized(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: "Unauthorized"}));
-    });
-    it('should throw an error when user is not authorized', async () => {
-        const http = createHttpMock({
-            body: {},
-            currentUser: {id: 1}
-        }) as any;
-        const fakeAuthService = {
-            isAuthorized: vi.fn().mockResolvedValue(null)
-        };
-        const controller = new AuthController(fakeAuthService as any);
-        await controller.isAuthorized(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'User is not authorized'}));
-    });
-    it('should return status 200 and success true as json when everything ok', async () => {
-        const http = createHttpMock({
-            body: {},
-            currentUser: {id: 1}
-        }) as any;
-        const fakeAuthService = {
-            isAuthorized: vi.fn().mockResolvedValue(true)
-        };
-        const controller = new AuthController(fakeAuthService as any);
-        await controller.isAuthorized(http.req, http.res, http.next);
-        expect(http.res.status).toHaveBeenCalledWith(200);
-        expect(http.res.json).toHaveBeenCalledWith(expect.objectContaining({success: true}));
-    });
+describe('AuthController.isAuthorized', () => {
+  it('forwards a 401 to next when there is no current user', async () => {
+    const next = vi.fn();
+    await expect(new AuthController({} as any).isAuthorized({} as any, makeRes(), next)).resolves.toBe(false);
+    expect(next.mock.calls[0][0]).toMatchObject({code: 401});
+  });
+  it('forwards a 401 when the service returns null', async () => {
+    const service = {isAuthorized: vi.fn().mockResolvedValue(null)};
+    const next = vi.fn();
+    await new AuthController(service as any).isAuthorized({currentUser: {id: 1}} as any, makeRes(), next);
+    expect(next.mock.calls[0][0]).toMatchObject({message: 'User is not authorized', code: 401});
+  });
+  it('returns the session payload', async () => {
+    const service = {isAuthorized: vi.fn().mockResolvedValue({id: 1, first_name: 'Jan', last_name: 'K', extra: 'x'})};
+    const res = makeRes();
+    await new AuthController(service as any).isAuthorized({currentUser: {id: 1}} as any, res, vi.fn());
+    expect(res.json).toHaveBeenCalledWith({success: true, data: {id: 1, first_name: 'Jan', last_name: 'K'}});
+  });
 });
