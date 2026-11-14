@@ -1,13 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
 import type { IProfileController, IProfileService } from './types.js';
-import type {  ICurrentUser } from '../Account/types.js';
+import type {  CurrentUser } from '../Account/types.js';
 import { ErrorHandler } from '../../handlers/errorHandler.js';
 
 class ProfileController implements IProfileController {
   constructor(private profileService: IProfileService) {}
   async getUser(req: Request, res: Response, next: NextFunction): Promise<boolean> {
     try {
-      const user: ICurrentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
@@ -30,7 +30,7 @@ class ProfileController implements IProfileController {
   }
   async getMe(req: Request, res: Response, next: NextFunction): Promise<boolean> {
     try {
-      const user: ICurrentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }

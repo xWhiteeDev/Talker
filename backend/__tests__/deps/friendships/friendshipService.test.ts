@@ -14,8 +14,8 @@ describe('findRelationBetween', () => {
   it('should return relation', async () => {
     const payload: FriendsRelation = {
       id: 3,
-      userId: 1,
-      friendId: 2,
+      user_id: 1,
+      friend_id: 2,
       status: 'accepted',
       created_at: 0,
     } as FriendsRelation;
@@ -47,12 +47,12 @@ describe('findRelationBetween', () => {
 describe('insertRelation', () => {
   it('should throw an error when relation with that user exists', async () => {
     const payload: FriendsRelationInsertDTO = {
-      userId: 1,
-      friendId: 2,
+      user_id: 1,
+      friend_id: 2,
       status: 'accepted',
     };
     const fakeRepo = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 1, friendId: 2, status: 'accepted'}),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 1, friend_id: 2, status: 'accepted'}),
       insert: vi.fn(),
     };
     const service = new friendshipService(fakeRepo as any);
@@ -62,8 +62,8 @@ describe('insertRelation', () => {
 
   it('should return true when record inserted', async () => {
     const payload: FriendsRelationInsertDTO = {
-      userId: 1,
-      friendId: 2,
+      user_id: 1,
+      friend_id: 2,
       status: 'accepted',
     };
     const fakeRepo = {
@@ -72,13 +72,13 @@ describe('insertRelation', () => {
     };
     const service = new friendshipService(fakeRepo as any);
     await expect(service.insertRelation(payload)).resolves.toBe(true);
-    expect(fakeRepo.insert).toHaveBeenCalledWith(payload);
+    expect(fakeRepo.insert).toHaveBeenCalledWith(payload, undefined);
   });
 
   it('should throw an error when trying to add yourself', async () => {
     const payload: FriendsRelationInsertDTO = {
-      userId: 1,
-      friendId: 1,
+      user_id: 1,
+      friend_id: 1,
       status: 'accepted',
     };
     const fakeRepo = {};
@@ -98,7 +98,7 @@ describe('updateRelation', () => {
 
   it('should return true when update succeed', async () => {
     const fakeRepo = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 2, friendId: 1} as FriendsRelationRow),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 2, friend_id: 1} as FriendsRelationRow),
       update: vi.fn().mockResolvedValue(true),
     };
     const service = new friendshipService(fakeRepo as any);
@@ -108,7 +108,7 @@ describe('updateRelation', () => {
 
   it('should throw an error when initiator trying to accept sent request', async () => {
     const fakeRepo = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 1, friendId: 2} as FriendsRelationRow),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 1, friend_id: 2} as FriendsRelationRow),
       update: vi.fn(),
     };
     const service = new friendshipService(fakeRepo as any);
@@ -134,7 +134,7 @@ describe('acceptRelation', () => {
 
   it('should return true when relation accepted', async () => {
     const fakeRepo = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 2, friendId: 1} as FriendsRelationRow),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 2, friend_id: 1} as FriendsRelationRow),
       update: vi.fn().mockResolvedValue(true),
     };
     const service = new friendshipService(fakeRepo as any);
@@ -144,7 +144,7 @@ describe('acceptRelation', () => {
 
   it('should throw an error when initiator trying to accept sent request', async () => {
     const fakeRepo = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 1, friendId: 2} as FriendsRelationRow),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 1, friend_id: 2} as FriendsRelationRow),
       update: vi.fn(),
     };
     const service = new friendshipService(fakeRepo as any);
@@ -166,7 +166,7 @@ describe('removeRelation', () => {
 
   it('should return true when relation removed', async () => {
     const fakeRepo = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 1, friendId: 2}),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 1, friend_id: 2}),
       delete: vi.fn().mockResolvedValue(true),
     };
     const service = new friendshipService(fakeRepo as any);
@@ -185,7 +185,7 @@ describe('findRelationById', () => {
   });
 
   it('should return relation when found', async () => {
-    const relation = {id: 3, userId: 1, friendId: 2, status: 'accepted'};
+    const relation = {id: 3, user_id: 1, friend_id: 2, status: 'accepted'};
     const fakeRepo = {
       findById: vi.fn().mockResolvedValue(relation),
     };
@@ -225,7 +225,7 @@ describe('findAllAcceptedRelations', () => {
   });
 
   it('should return accepted relations when found', async () => {
-    const relations = [{otherUserId: 2, fullName: 'Max Harris'}];
+    const relations = [{other_user_id: 2, full_name: 'Max Harris'}];
     const fakeRepo = {
       findAllAcceptedRelations: vi.fn().mockResolvedValue(relations),
     };

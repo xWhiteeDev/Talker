@@ -18,8 +18,8 @@ import {CommentsController} from '../dependencies/Comments/CommentsController.js
 import {CommentReactionRepository} from '../dependencies/CommentReaction/CommentReactionRepository.js';
 import {CommentReactionService} from '../dependencies/CommentReaction/CommentReactionService.js';
 import {CommentReactionController} from '../dependencies/CommentReaction/CommentReactionController.js';
-import {SearchService} from '../dependencies/Search/searchService.js';
-import {SearchController} from '../dependencies/Search/searchController.js';
+import {SearchService} from '../dependencies/Search/SearchService.js';
+import {SearchController} from '../dependencies/Search/SearchController.js';
 import {CodeRepository} from '../dependencies/Code/codeRepository.js';
 import {CodeService} from '../dependencies/Code/codeService.js';
 import {CodeController} from '../dependencies/Code/codeController.js';
@@ -27,6 +27,7 @@ import {Emailer} from '../services/Resend/Resend.js';
 import {PersonalRepository} from '../dependencies/Personal/PersonalRepository.js';
 import {PersonalService} from '../dependencies/Personal/PersonalService.js';
 import {TransactionRunner} from '../database/helper/transactionRunner.js';
+import {SearchRepository} from '../dependencies/Search/SearchRepository.js';
 
 export const dbPool = createPool();
 const accountRepository = new AccountRepository(dbPool);
@@ -52,7 +53,8 @@ const commentReactionRepository = new CommentReactionRepository(dbPool);
 const commentReactionService = new CommentReactionService(commentReactionRepository, postService, commentsService);
 export const commentReactionController = new CommentReactionController(commentReactionService);
 
-const searchService = new SearchService(accountService);
+const searchRepository = new SearchRepository(dbPool);
+const searchService = new SearchService(searchRepository);
 export const searchController = new SearchController(searchService);
 
 const personalRepository = new PersonalRepository(dbPool);

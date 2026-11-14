@@ -1,7 +1,7 @@
 import type {NextFunction, Request, Response} from 'express';
 import type {CommentReactionService} from './CommentReactionService.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
-import type {ICurrentUser} from '../Account/types.js';
+import type {CurrentUser} from '../Account/types.js';
 import type {CommentReactionInsertDTO} from './types.js';
 
 export class CommentReactionController {
@@ -11,7 +11,7 @@ export class CommentReactionController {
   async createReaction(req: Request, res: Response, next: NextFunction) {
     try {
       const reactionBody = req.body;
-      const user: ICurrentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
@@ -34,12 +34,12 @@ export class CommentReactionController {
   }
   async deleteReaction(req: Request, res: Response, next: NextFunction) {
     const reactionBody = req.body.data;
-    const user: ICurrentUser | undefined = req.currentUser;
+    const user: CurrentUser | undefined = req.currentUser;
     if (!user) {
       throw new ErrorHandler('Unauthorised', 401);
     }
     try {
-      const result = await this.commentReactionService.deleteUserReactionInComment(user.id, reactionBody.commentId);
+      const result = await this.commentReactionService.deleteUserReactionInComment(user.id, reactionBody.comment_id);
       if (!result) {
         throw new ErrorHandler('Failed to delete reaction', 400)
       }

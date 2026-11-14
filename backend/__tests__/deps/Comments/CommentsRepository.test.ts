@@ -8,8 +8,8 @@ describe('findByPost', () => {
             query: vi.fn().mockResolvedValue([[]])
         };
         const repo = new CommentsRepository(fakePool as any);
-        await repo.findByPost(4);
-        expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining('WHERE post_id=:postId'), {postId: 4});
+        await repo.findByPost(4, 2);
+        expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining('WHERE c.post_id = :postId'), {postId: 4, userId: 2});
     });
 
     it('Should return null when comments not found', async () => {
@@ -17,7 +17,7 @@ describe('findByPost', () => {
             query: vi.fn().mockResolvedValue([[]])
         };
         const repo = new CommentsRepository(fakePool as any);
-        await expect(repo.findByPost(4)).resolves.toBe(null);
+        await expect(repo.findByPost(4, 2)).resolves.toBe(null);
     });
 
     it('Should return comments when found', async () => {
@@ -26,7 +26,7 @@ describe('findByPost', () => {
             query: vi.fn().mockResolvedValue([rows])
         };
         const repo = new CommentsRepository(fakePool as any);
-        await expect(repo.findByPost(4)).resolves.toBe(rows);
+        await expect(repo.findByPost(4, 2)).resolves.toBe(rows);
     });
 });
 
@@ -68,12 +68,12 @@ describe('findById', () => {
         expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining('WHERE c.id = :commentId'), {userId: 2, commentId: 9});
     });
 
-    it('Should return undefined when comment not found', async () => {
+    it('Should return null when comment not found', async () => {
         const fakePool = {
             query: vi.fn().mockResolvedValue([[]])
         };
         const repo = new CommentsRepository(fakePool as any);
-        await expect(repo.findById(2, 9)).resolves.toBeUndefined();
+        await expect(repo.findById(2, 9)).resolves.toBeNull();
     });
 
     it('Should return comment when found', async () => {
@@ -154,20 +154,24 @@ describe('insertDocument', () => {
         expect(fakePool.execute).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({parent_id: null}));
     });
 
-    it('Should return true when comment inserted', async () => {
+    it('Should return the id of the inserted comment', async () => {
         const fakePool = {
-            execute: vi.fn().mockResolvedValue([{affectedRows: 1}])
+            execute: vi.fn().mockResolvedValue([{insertId: 15}])
         };
         const repo = new CommentsRepository(fakePool as any);
-        await expect(repo.insertDocument(dto)).resolves.toBe(true);
+        await expect(repo.insertDocument(dto)).resolves.toBe(15);
     });
 
-    it('Should return false when comment not inserted', async () => {
+    it('Should use the provided executor instead of the pool', async () => {
         const fakePool = {
-            execute: vi.fn().mockResolvedValue([{affectedRows: 0}])
+            execute: vi.fn()
+        };
+        const executor = {
+            execute: vi.fn().mockResolvedValue([{insertId: 3}])
         };
         const repo = new CommentsRepository(fakePool as any);
-        await expect(repo.insertDocument(dto)).resolves.toBe(false);
+        await expect(repo.insertDocument(dto, executor as any)).resolves.toBe(3);
+        expect(fakePool.execute).not.toHaveBeenCalled();
     });
 });
 
@@ -222,5 +226,61 @@ describe('deleteDocument', () => {
         };
         const repo = new CommentsRepository(fakePool as any);
         await expect(repo.deleteDocument(9)).resolves.toBe(false);
+    });
+});
+
+describe('findCommentsForPostWithUser', () => {
+    it('Should count all comments of the post (not only the ones of the user) and flag the interaction of the user', async () => {
+        const fakePool = {
+            query: vi.fn().mockResolvedValue([[{comments: 7, is_user_interacted: 1}]])
+        };
+        const repo = new CommentsRepository(fakePool as any);
+        await expect(repo.findCommentsForPostWithUser(4, 2)).resolves.toEqual({comments: 7, is_user_interacted: 1});
+        const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
+        expect(query).toContain('(SELECT COUNT(*) FROM comments WHERE post_id=:postId) AS comments');
+        expect(query).toContain('EXISTS(SELECT 1 FROM comments WHERE post_id=:postId AND user_id=:userId) AS is_user_interacted');
+        expect(params).toEqual({postId: 4, userId: 2});
+    });
+    it('Should return null when the query returns no row', async () => {
+        const fakePool = {
+            query: vi.fn().mockResolvedValue([[]])
+        };
+        const repo = new CommentsRepository(fakePool as any);
+        await expect(repo.findCommentsForPostWithUser(4, 2)).resolves.toBeNull();
+    });
+});
+
+describe('findNext', () => {
+    it('Should page by id (c.id < cursor), newest first, and pass the cursor and the limit', async () => {
+        const rows = [{id: 4}];
+        const fakePool = {
+            query: vi.fn().mockResolvedValue([rows])
+        };
+        const repo = new CommentsRepository(fakePool as any);
+        await expect(repo.findNext(4, 2, 5, 3)).resolves.toBe(rows);
+        const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
+        expect(query).toContain('c.id < :lastViewedCommentId');
+        expect(query).toContain('ORDER BY c.id DESC');
+        expect(query).toContain('LIMIT :supplyCount');
+        expect(params).toEqual({postId: 4, userId: 2, lastViewedCommentId: 5, supplyCount: 3});
+    });
+    it('Should treat a null cursor as the first page', async () => {
+        const fakePool = {
+            query: vi.fn().mockResolvedValue([[]])
+        };
+        const repo = new CommentsRepository(fakePool as any);
+        await repo.findNext(4, 2, null, 5);
+        const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
+        expect(query).toContain(':lastViewedCommentId IS NULL OR');
+        expect(params['lastViewedCommentId']).toBeNull();
+    });
+    it('Should return only top level comments of the post', async () => {
+        const fakePool = {
+            query: vi.fn().mockResolvedValue([[]])
+        };
+        const repo = new CommentsRepository(fakePool as any);
+        await repo.findNext(4, 2, null, 5);
+        const [query] = fakePool.query.mock.calls[0] as [string];
+        expect(query).toContain('c.post_id = :postId AND c.parent_id IS NULL');
     });
 });

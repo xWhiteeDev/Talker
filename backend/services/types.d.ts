@@ -1,11 +1,11 @@
 export type TValidationType = 'string' | 'number' | 'object' | 'array' | 'date';
 
 export type TRequirementsMap = {
-  string: IStringRequirements;
-  number: INumberRequirements;
-  array: IArrayRequirements;
-  object: IObjectRequirements;
-  date:IDateRequirements
+  string: StringRequirements;
+  number: NumberRequirements;
+  array: ArrayRequirements;
+  object: ObjectRequirements;
+  date:DateRequirements
 };
 
 export type TValueMap = {
@@ -27,12 +27,12 @@ export type TValidationHandler = {
   [K in TValidationType]: (toValidate: TValueMap[K], requirement: TRequirementsMap[K]) => boolean;
 };
 
-export interface INumberRequirements {
+export interface NumberRequirements {
   min?: number;
   max?: number;
   canBeNull?: boolean;
 }
-export interface IStringRequirements {
+export interface StringRequirements {
   minLength?: number;
   maxLength?: number;
   trimmed?: boolean;
@@ -41,17 +41,17 @@ export interface IStringRequirements {
   canBeNull?: boolean;
   maxBytes?:number
 }
-export interface IArrayRequirements {
+export interface ArrayRequirements {
   minElements?: number;
   maxElements?: number;
   canBeNull?: boolean;
 }
 
-export interface IDateRequirements {
+export interface DateRequirements {
   minAge:number;
   maxAge:number;
   canBeNull?:boolean
 }
-export interface IObjectRequirements {
+export interface ObjectRequirements {
   [key: string]: TRequirements;
 }

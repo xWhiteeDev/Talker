@@ -1,10 +1,10 @@
 import { ErrorHandler } from '../../handlers/errorHandler.js';
-import type { IAccountRow, IAccountService } from '../Account/types.js';
+import type { AccountRow, IAccountService } from '../Account/types.js';
 import type { friendshipService } from '../Friendship/friendshipService.js';
-import type { FriendsRelation, IAcceptedRelationRow } from '../Friendship/types.js';
+import type { FriendsRelation, AcceptedRelationRow } from '../Friendship/types.js';
 import type { PostService } from '../Post/postService.js';
 import type { PostRow } from '../Post/types.js';
-import type { IProfile, IProfileService } from './types.js';
+import type { Profile, IProfileService } from './types.js';
 
 class ProfileService implements IProfileService {
   constructor(
@@ -13,7 +13,7 @@ class ProfileService implements IProfileService {
     private friendshipsService: friendshipService,
   ) {}
 
-  async get(userId: number, requestedId: number): Promise<IProfile> {
+  async get(userId: number, requestedId: number): Promise<Profile> {
     try {
       if (userId == undefined) {
         throw new ErrorHandler('User ID not provided', 400);
@@ -25,10 +25,10 @@ class ProfileService implements IProfileService {
         throw new ErrorHandler('RequestId cannot be a value which is not a number!', 400);
       }
 
-      let accountProfileProperties: IAccountRow | null;
+      let accountProfileProperties: AccountRow | null;
       let content: PostRow[] | null = null;
       let friendshipRelation: FriendsRelation | null;
-      let friends: IAcceptedRelationRow[] | null;
+      let friends: AcceptedRelationRow[] | null;
       if (userId === requestedId) {
         content = await this.postService.findByAuthor(userId, userId);
         accountProfileProperties = await this.accountService.findUserById(requestedId);
@@ -47,15 +47,15 @@ class ProfileService implements IProfileService {
       }
       console.log('Profile Service get TODO')
       return {
-        fullName: 'TODO' + ' ' + 'TODO',
-        birthdayDate: 'todo',
-        joinDate: accountProfileProperties.created_at,
+        full_name: 'TODO' + ' ' + 'TODO',
+        birth_date: 'todo',
+        created_at: accountProfileProperties.created_at,
         description: 'My hardcoded description',
         content: content,
         relation: friendshipRelation
           ? {
               status: friendshipRelation.status,
-              creator: friendshipRelation.userId,
+              creator: friendshipRelation.user_id,
             }
           : null,
         friends: friends,

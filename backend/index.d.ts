@@ -1,9 +1,9 @@
-import type {ICurrentUser} from "./dependencies/Account/types.ts";
+import type {CurrentUser} from "./dependencies/Account/types.ts";
 
 
 
 
-interface IResponseJSONDeclaration {
+interface ResponseJSONDeclaration {
     success: boolean;
     data?: unknown;
     message?:string
@@ -12,11 +12,11 @@ interface IResponseJSONDeclaration {
 
 declare module 'express' {
     interface Request {
-        currentUser?: ICurrentUser;
+        currentUser?: CurrentUser;
         otherUserId?: number;
     }
     interface Response {
-        json(declaration: IResponseJSONDeclaration);
+        json(declaration: ResponseJSONDeclaration);
     }
 }
 

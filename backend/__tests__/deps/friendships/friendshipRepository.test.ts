@@ -20,7 +20,7 @@ describe('findById', () => {
   });
 
   it('should return relation when found', async () => {
-    const row = {id: 3, userId: 1, friendId: 2, status: 'accepted'};
+    const row = {id: 3, user_id: 1, friend_id: 2, status: 'accepted'};
     const fakePool = {
       query: vi.fn().mockResolvedValue([[row]]),
     };
@@ -36,7 +36,7 @@ describe('findByUserId', () => {
     };
     const repo = new friendshipRepository(fakePool as any);
     await repo.findByUserId(1);
-    expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining('WHERE userId=:userId OR friendId=:userId'), {userId: 1});
+    expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining('WHERE user_id=:userId OR friend_id=:userId'), {userId: 1});
   });
 
   it('should return all found relations', async () => {
@@ -57,7 +57,7 @@ describe('findRelationBetween', () => {
     const repo = new friendshipRepository(fakePool as any);
     await repo.findRelationBetween(1, 2, 'accepted');
     expect(fakePool.query).toHaveBeenCalledWith(
-      expect.stringContaining('(userId=:userId AND friendId=:otherId AND status=:status)'),
+      expect.stringContaining('(user_id=:userId AND friend_id=:otherId AND status=:status)'),
       {userId: 1, otherId: 2, status: 'accepted'},
     );
   });
@@ -69,7 +69,7 @@ describe('findRelationBetween', () => {
     const repo = new friendshipRepository(fakePool as any);
     await repo.findRelationBetween(1, 2);
     const [query, params] = fakePool.query.mock.calls[0]!;
-    expect(query).toContain('(userId=:userId AND friendId=:otherId) OR (userId=:otherId AND friendId=:userId)');
+    expect(query).toContain('(user_id=:userId AND friend_id=:otherId) OR (user_id=:otherId AND friend_id=:userId)');
     expect(query).not.toContain('status=:status');
     expect(params).toEqual({userId: 1, otherId: 2, status: undefined});
   });
@@ -83,7 +83,7 @@ describe('findRelationBetween', () => {
   });
 
   it('should return relation when found', async () => {
-    const row = {id: 3, userId: 1, friendId: 2, status: 'pending'};
+    const row = {id: 3, user_id: 1, friend_id: 2, status: 'pending'};
     const fakePool = {
       query: vi.fn().mockResolvedValue([[row]]),
     };
@@ -99,11 +99,11 @@ describe('findAllAcceptedRelations', () => {
     };
     const repo = new friendshipRepository(fakePool as any);
     await repo.findAllAcceptedRelations(1);
-    expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining("STATUS='accepted'"), {userId: 1});
+    expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining("status='accepted'"), {userId: 1});
   });
 
   it('should return found relations', async () => {
-    const rows = [{otherUserId: 2, fullName: 'Max Harris', id: 1}];
+    const rows = [{other_user_id: 2, full_name: 'Max Harris', id: 1}];
     const fakePool = {
       query: vi.fn().mockResolvedValue([rows]),
     };
@@ -113,7 +113,7 @@ describe('findAllAcceptedRelations', () => {
 });
 
 describe('insert', () => {
-  const dto = {userId: 1, friendId: 2, status: 'pending' as const};
+  const dto = {user_id: 1, friend_id: 2, status: 'pending' as const};
 
   it('should pass dto values to query', async () => {
     const fakePool = {
@@ -122,7 +122,7 @@ describe('insert', () => {
     const repo = new friendshipRepository(fakePool as any);
     await repo.insert(dto);
     expect(fakePool.execute).toHaveBeenCalledWith(
-      expect.stringContaining('(userId,friendId,status) VALUES (:userId,:friendId,:status)'),
+      expect.stringContaining('(user_id,friend_id,status) VALUES (:user_id,:friend_id,:status)'),
       dto,
     );
   });

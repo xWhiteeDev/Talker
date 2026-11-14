@@ -1,21 +1,21 @@
 import type {
-  IArrayRequirements,
-  IDateRequirements,
-  INumberRequirements,
-  IObjectRequirements,
-  IStringRequirements,
+  ArrayRequirements,
+  DateRequirements,
+  NumberRequirements,
+  ObjectRequirements,
+  StringRequirements,
   TValidationHandler,
 } from './types.js';
 
 export class ReqValid {
   static validationMethods: TValidationHandler = {
-    string: (toValidate: string, requirements: IStringRequirements) => ReqValid.validateString(toValidate, requirements),
-    number: (toValidate: number, requirements: INumberRequirements) => ReqValid.validateNumber(toValidate, requirements),
-    array: (toValidate: any[], requirements: IArrayRequirements) => ReqValid.validateArray(toValidate, requirements),
-    object: (toValidate: Record<string, unknown>, requirements: IObjectRequirements) => ReqValid.validateObject(toValidate, requirements),
-    date: (toValidate: string, requirements: IDateRequirements) => ReqValid.validateDate(toValidate, requirements)
+    string: (toValidate: string, requirements: StringRequirements) => ReqValid.validateString(toValidate, requirements),
+    number: (toValidate: number, requirements: NumberRequirements) => ReqValid.validateNumber(toValidate, requirements),
+    array: (toValidate: any[], requirements: ArrayRequirements) => ReqValid.validateArray(toValidate, requirements),
+    object: (toValidate: Record<string, unknown>, requirements: ObjectRequirements) => ReqValid.validateObject(toValidate, requirements),
+    date: (toValidate: string, requirements: DateRequirements) => ReqValid.validateDate(toValidate, requirements)
   };
-  static validateObject(toValidate: Record<string, unknown>, requirements: IObjectRequirements) {
+  static validateObject(toValidate: Record<string, unknown>, requirements: ObjectRequirements) {
     if (typeof toValidate !== 'object' || toValidate === null) return false;
     if (Object.keys(requirements).length !== 0) {
       for (const requirementKey in requirements) {
@@ -39,7 +39,7 @@ export class ReqValid {
 
     return true;
   }
-  static validateNumber(toValidate: number, requirements: INumberRequirements): boolean {
+  static validateNumber(toValidate: number, requirements: NumberRequirements): boolean {
     if (toValidate == null) return requirements.canBeNull === true;
     if (typeof toValidate !== 'number') return false;
     if (isNaN(toValidate)) return false;
@@ -48,7 +48,7 @@ export class ReqValid {
 
     return true;
   }
-  static validateString(toValidate: string, requirements: IStringRequirements): boolean {
+  static validateString(toValidate: string, requirements: StringRequirements): boolean {
     if (toValidate == null) return requirements.canBeNull === true;
     if (typeof toValidate !== 'string') return false;
 
@@ -63,14 +63,14 @@ export class ReqValid {
 
     return true;
   }
-  static validateArray(toValidate: any[], requirements: IArrayRequirements): boolean {
+  static validateArray(toValidate: any[], requirements: ArrayRequirements): boolean {
     if (toValidate == null) return requirements.canBeNull === true;
     if (!Array.isArray(toValidate)) return false;
     if (requirements.minElements !== undefined && toValidate.length < requirements.minElements) return false;
     if (requirements.maxElements !== undefined && toValidate.length > requirements.maxElements) return false;
     return true;
   }
-  static validateDate(toValidate: string, requirements: IDateRequirements): boolean {
+  static validateDate(toValidate: string, requirements: DateRequirements): boolean {
     if (toValidate == null) return requirements.canBeNull === true;
     if (typeof toValidate !== 'string') return false;
     if (toValidate.trim().length === 0) return false

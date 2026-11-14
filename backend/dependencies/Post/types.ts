@@ -8,64 +8,47 @@ export interface IPostRepository {
   update(id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean>;
   delete(id: number, executor?: TExecutor): Promise<boolean>;
   findAll(userId: number): Promise<PostRow[] | null>;
-  getMorePosts(userId: number, lastPostId: number): Promise<PostRow[] | null>;
+  getMorePosts(userId: number, lastPostId: number | null): Promise<PostRow[] | null>;
   canInteract(postId: number, userId: number): Promise<boolean>;
 }
 export interface IPostService {
   findById(userId: number, id: number): Promise<PostRow | null>;
   findByAuthor(userId: number, authorId: number): Promise<PostRow[] | null>;
-  insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<IPost>;
+  insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<Post>;
   updatePost(userId: number, id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean>;
   deletePost(userId: number, id: number, executor?: TExecutor): Promise<boolean>;
   findLatestPosts(userId: number): Promise<PostRow[] | null>;
-  getMorePosts(userId: number, lastPostId: number): Promise<IPost[] | null>;
+  getMorePosts(userId: number, lastPostId: number | null): Promise<Post[] | null>;
   canUserInteract(postId: number, userId: number): Promise<boolean>;
 }
 
-export interface PostRow extends RowDataPacket {
+
+export interface Post {
   id: number;
   created_at: string;
   author_id: number;
   text: string;
-  topic: string;
-
+  topic: string | null;
   visible_for: TPostVisibility;
-  fullName: string;
-  reactions: number;
-  isUserReacted: boolean;
-  commentsCount: number;
+  full_name: string;
+  user_reaction: number | boolean | null;
+  user_comment: number | boolean | null;
+  user_saved: number | boolean | null;
+  reaction_count: number;
+  comments_count: number;
   photo: string | null;
   video: string | null;
   file: string | null;
   gif: string | null;
-  tagged_users: string[] | null;
+  tagged_users: number[] | null;
   pinned_place: string | null;
 }
-
-export interface IPost {
-  id: number;
-  created_at: string;
-  author_id: number;
-  text: string;
-  topic: string;
-
-  visible_for: TPostVisibility;
-  fullName: string;
-  reactions: number;
-  isUserReacted: boolean;
-  commentsCount: number;
-  photo: string | null;
-  video: string | null;
-  file: string | null;
-  gif: string | null;
-  tagged_users: string[] | null;
-  pinned_place: string | null;
-}
+export interface PostRow extends Post, RowDataPacket {}
 
 export type PostInsertDTO = {
-  authorId: number;
+  author_id: number;
   text: string;
-  topic: string;
+  topic?: string | null;
   visible_for: TPostVisibility;
   photo?: string[];
   video?: string[];
@@ -74,7 +57,7 @@ export type PostInsertDTO = {
   tagged_users?: number[];
   pinned_place?: string;
 };
-export interface PostUpdateDTO extends Omit<PostInsertDTO, 'author' | 'authorId'> {
+export interface PostUpdateDTO extends Partial<Omit<PostInsertDTO, 'author_id'>> {
 }
 
 type TPostVisibility = 'public' | 'friends' | 'private';

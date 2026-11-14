@@ -1,25 +1,26 @@
 import type {TExecutor} from "../../database/helper/transactionRunner.js";
-import type {IPersonal, IPersonalInsertDTO, IPersonalRepository, IPersonalService, IPersonalUpdateDTO} from "./types.js";
+import type {Personal, PersonalInsertDTO, IPersonalRepository, IPersonalService, PersonalUpdateDTO} from "./types.js";
 
 export class PersonalService implements IPersonalService {
     constructor(private repository: IPersonalRepository) {
 
     }
-    async getPersonal(userId: number): Promise<IPersonal | null> {
+    async getPersonal(userId: number): Promise<Personal | null> {
         const result = await this.repository.getByUserId(userId);
         if (!result) return null;
-        const convertedPayload: IPersonal = {
+        const personal: Personal = {
             id: result.id,
-            userId: result.user_id,
-            firstName: result.first_name,
-            lastName: result.last_name,
-            birthDate: result.birth_date,
-            livingPlace: result.living_place,
-            gender: result.gender
+            user_id: result.user_id,
+            first_name: result.first_name,
+            last_name: result.last_name,
+            birth_date: result.birth_date,
+            living_place: result.living_place,
+            gender: result.gender,
+            avatar: result.avatar
         };
-        return convertedPayload;
+        return personal;
     }
-    async insertPersonal(document: IPersonalInsertDTO, executor?: TExecutor): Promise<boolean> {
+    async insertPersonal(document: PersonalInsertDTO, executor?: TExecutor): Promise<boolean> {
         const isPersonalExist = await this.repository.isAnyExist(document.user_id);
         if (isPersonalExist) {
             return false;
@@ -27,7 +28,7 @@ export class PersonalService implements IPersonalService {
         const insertingResult = await this.repository.insert(document, executor);
         return insertingResult;
     }
-    async updatePersonal(userId: number, updateDocument: IPersonalUpdateDTO, executor?: TExecutor): Promise<boolean> {
+    async updatePersonal(userId: number, updateDocument: PersonalUpdateDTO, executor?: TExecutor): Promise<boolean> {
         const isPersonalExist = await this.repository.isAnyExist(userId);
         if (!isPersonalExist) {
             return false;

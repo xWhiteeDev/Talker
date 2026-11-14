@@ -1,26 +1,26 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { IAcceptedRelationRow } from '../Friendship/types.js';
+import type { AcceptedRelationRow } from '../Friendship/types.js';
 interface IProfileService {
-  get(userId: number, requestedId: number): Promise<IProfile>;
+  get(userId: number, requestedId: number): Promise<Profile>;
 }
 interface IProfileController {
   getUser(req: Request, res: Response, next: NextFunction): Promise<boolean>;
 }
-interface IProfile {
-  fullName: string;
-  birthdayDate: string;
-  joinDate: string;
+interface Profile {
+  full_name: string;
+  birth_date: string;
+  created_at: string;
   description: string;
   content: any; //ANY REMOVE
-  relation?: IProfileRelation | null;
-  friends: IAcceptedRelationRow[] | null;
+  relation?: ProfileRelation | null;
+  friends: AcceptedRelationRow[] | null;
 }
-interface IProfileBody {
+interface ProfileBody {
   id: number;
 }
 
-interface IProfileRelation {
+interface ProfileRelation {
   status: null | 'pending' | 'accepted';
   creator: number;
 }
-export type { IProfileService, IProfileController, IProfile, IProfileBody };
+export type { IProfileService, IProfileController, Profile, ProfileBody };

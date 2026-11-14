@@ -22,26 +22,6 @@ describe('findPostReactions', () => {
     });
 });
 
-describe('findPostReactionsByType', () => {
-    it('Should throw an error when reactions not found', async () => {
-        const fakeRepo = {
-            findByType: vi.fn().mockResolvedValue([])
-        };
-        const service = new PostReactionService(fakeRepo as any);
-        await expect(service.findPostReactionsByType(4, 'like')).rejects.toThrow('Field not found');
-    });
-
-    it('Should pass arguments in repository order and return reactions', async () => {
-        const rows = [{id: 7, type: 'like'}];
-        const fakeRepo = {
-            findByType: vi.fn().mockResolvedValue(rows)
-        };
-        const service = new PostReactionService(fakeRepo as any);
-        await expect(service.findPostReactionsByType(4, 'like')).resolves.toBe(rows);
-        expect(fakeRepo.findByType).toHaveBeenCalledWith('like', 4);
-    });
-});
-
 describe('findAllUserReactions', () => {
     it('Should throw an error when reactions not found', async () => {
         const fakeRepo = {
@@ -82,83 +62,56 @@ describe('findUserReactionInPost', () => {
     });
 });
 
-describe('insertPostReaction', () => {
-    const dto: PostReactionInsertDTO = {authorId: 2, type: 'like', postId: 4};
+describe('insertOrRemove', () => {
+    const dto: PostReactionInsertDTO = {author_id: 2, post_id: 4};
 
-    it('Should insert reaction when user has not reacted yet', async () => {
+    it('Should insert reaction when user has not reacted yet and return the new state', async () => {
         const fakeRepo = {
             findByAuthorInPost: vi.fn().mockResolvedValue(undefined),
             delete: vi.fn(),
-            insert: vi.fn().mockResolvedValue(true)
+            insert: vi.fn().mockResolvedValue(true),
+            findByPostId: vi.fn().mockResolvedValue([{id: 1}, {id: 2}])
         };
         const service = new PostReactionService(fakeRepo as any);
-        await expect(service.insertPostReaction(dto)).resolves.toBe(true);
+        await expect(service.insertOrRemove(dto)).resolves.toEqual({is_reacting: true, reaction_count: 2});
         expect(fakeRepo.delete).not.toHaveBeenCalled();
-        expect(fakeRepo.insert).toHaveBeenCalledWith(dto);
+        expect(fakeRepo.insert).toHaveBeenCalledWith(dto, undefined);
     });
 
-    it('Should remove reaction without inserting when the same type is sent again', async () => {
+    it('Should remove the reaction without inserting when it already exists', async () => {
         const fakeRepo = {
-            findByAuthorInPost: vi.fn().mockResolvedValue({id: 7, type: 'like'}),
+            findByAuthorInPost: vi.fn().mockResolvedValue({id: 7}),
             delete: vi.fn().mockResolvedValue(true),
-            insert: vi.fn()
+            insert: vi.fn(),
+            findByPostId: vi.fn().mockResolvedValue([{id: 1}])
         };
         const service = new PostReactionService(fakeRepo as any);
-        await expect(service.insertPostReaction(dto)).resolves.toBe(true);
+        await expect(service.insertOrRemove(dto)).resolves.toEqual({is_reacting: false, reaction_count: 1});
         expect(fakeRepo.delete).toHaveBeenCalledWith(2, 4);
         expect(fakeRepo.insert).not.toHaveBeenCalled();
     });
 
-    it('Should replace reaction when a different type is sent', async () => {
+    it('Should look up the existing reaction by author and post', async () => {
         const fakeRepo = {
-            findByAuthorInPost: vi.fn().mockResolvedValue({id: 7, type: 'wow'}),
-            delete: vi.fn().mockResolvedValue(true),
-            insert: vi.fn().mockResolvedValue(true)
+            findByAuthorInPost: vi.fn().mockResolvedValue(undefined),
+            insert: vi.fn().mockResolvedValue(true),
+            findByPostId: vi.fn().mockResolvedValue([])
         };
         const service = new PostReactionService(fakeRepo as any);
-        await expect(service.insertPostReaction(dto)).resolves.toBe(true);
-        expect(fakeRepo.delete).toHaveBeenCalledWith(2, 4);
-        expect(fakeRepo.insert).toHaveBeenCalledWith(dto);
+        await service.insertOrRemove(dto);
+        expect(fakeRepo.findByAuthorInPost).toHaveBeenCalledWith(2, 4);
+        expect(fakeRepo.findByPostId).toHaveBeenCalledWith(4);
     });
 
     it('Should throw an error when insert failed', async () => {
         const fakeRepo = {
             findByAuthorInPost: vi.fn().mockResolvedValue(undefined),
-            insert: vi.fn().mockResolvedValue(false)
+            insert: vi.fn().mockResolvedValue(false),
+            findByPostId: vi.fn()
         };
         const service = new PostReactionService(fakeRepo as any);
-        await expect(service.insertPostReaction(dto)).rejects.toThrow('Operation failed');
-    });
-});
-
-describe('updateReactionType', () => {
-    it('Should throw an error when reaction not found', async () => {
-        const fakeRepo = {
-            findById: vi.fn().mockResolvedValue(undefined),
-            updateType: vi.fn()
-        };
-        const service = new PostReactionService(fakeRepo as any);
-        await expect(service.updateReactionType(7, 'wow')).rejects.toThrow('Field not found');
-        expect(fakeRepo.updateType).not.toHaveBeenCalled();
-    });
-
-    it('Should throw an error when update failed', async () => {
-        const fakeRepo = {
-            findById: vi.fn().mockResolvedValue({id: 7}),
-            updateType: vi.fn().mockResolvedValue(false)
-        };
-        const service = new PostReactionService(fakeRepo as any);
-        await expect(service.updateReactionType(7, 'wow')).rejects.toThrow('Operation failed');
-    });
-
-    it('Should return true when reaction updated', async () => {
-        const fakeRepo = {
-            findById: vi.fn().mockResolvedValue({id: 7}),
-            updateType: vi.fn().mockResolvedValue(true)
-        };
-        const service = new PostReactionService(fakeRepo as any);
-        await expect(service.updateReactionType(7, 'wow')).resolves.toBe(true);
-        expect(fakeRepo.updateType).toHaveBeenCalledWith(7, 'wow');
+        await expect(service.insertOrRemove(dto)).rejects.toThrow('Operation failed');
+        expect(fakeRepo.findByPostId).not.toHaveBeenCalled();
     });
 });
 
@@ -189,6 +142,6 @@ describe('deleteUserReactionInPost', () => {
         };
         const service = new PostReactionService(fakeRepo as any);
         await expect(service.deleteUserReactionInPost(2, 4)).resolves.toBe(true);
-        expect(fakeRepo.delete).toHaveBeenCalledWith(2, 4);
+        expect(fakeRepo.delete).toHaveBeenCalledWith(2, 4, undefined);
     });
 });

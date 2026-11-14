@@ -3,9 +3,9 @@ import {ErrorHandler} from '../../handlers/errorHandler.js';
 
 export function validateOtherUser() {
     return async (req: Request, _res: Response, next: NextFunction) => {
-        const otherId: number = Number(req.body.data.otherId);
+        const otherId: number = Number(req.body.data.other_id);
         if (isNaN(otherId)) {
-            next(new ErrorHandler('The otherId param is not a number!', 400));
+            next(new ErrorHandler('The other_id param is not a number!', 400));
             return ;
         }
         next();

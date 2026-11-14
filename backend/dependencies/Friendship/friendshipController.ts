@@ -1,5 +1,5 @@
 import { ErrorHandler } from '../../handlers/errorHandler.js';
-import type { currentUser } from '../Account/types.js';
+import type { CurrentUser } from '../Account/types.js';
 import type { IFriendshipController, IFriendshipService } from './types.js';
 import type { Request, Response, NextFunction } from 'express';
 
@@ -7,11 +7,11 @@ export class friendshipController implements IFriendshipController {
   constructor(private friendshipService: IFriendshipService) {}
   async areInRelation(req: Request, res: Response, next: NextFunction) {
     try {
-      const user: currentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
-      const otherId = req.body.data.otherId;
+      const otherId = req.body.data.other_id;
       if (!otherId || isNaN(otherId) || typeof otherId == 'string' || otherId < 0) {
         res.status(400).json({ success: false });
         return false;
@@ -26,11 +26,11 @@ export class friendshipController implements IFriendshipController {
   }
   async setRelation(req: Request, res: Response, next: NextFunction) {
     try {
-      const user: currentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
-      const otherId = req.body.data.otherId;
+      const otherId = req.body.data.other_id;
       if (!otherId || isNaN(otherId) || typeof otherId == 'string' || otherId < 0) {
         res.status(400).json({ success: false });
         return false;
@@ -41,8 +41,8 @@ export class friendshipController implements IFriendshipController {
         return false;
       }
       const result = await this.friendshipService.insertRelation({
-        userId: user.id,
-        friendId: otherId,
+        user_id: user.id,
+        friend_id: otherId,
         status: 'pending',
       });
       if (!result) {
@@ -58,11 +58,11 @@ export class friendshipController implements IFriendshipController {
   }
   async removeRelation(req: Request, res: Response, next: NextFunction) {
     try {
-      const user: currentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
-      const otherId = req.body.data.otherId;
+      const otherId = req.body.data.other_id;
       if (!otherId || isNaN(otherId)  || typeof otherId === 'string' || otherId < 0) {
         res.status(400).json({ success: false });
         return false;
@@ -77,11 +77,11 @@ export class friendshipController implements IFriendshipController {
   }
   async acceptRelation(req: Request, res: Response, next: NextFunction) {
     try {
-      const user: currentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
-      const otherId = req.body.data.otherId;
+      const otherId = req.body.data.other_id;
       if (!otherId || isNaN(otherId) || otherId < 0) {
         res.status(400).json({ success: false });
         return false;

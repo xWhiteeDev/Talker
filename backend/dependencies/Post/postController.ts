@@ -1,24 +1,25 @@
 
 import {ErrorHandler} from "../../handlers/errorHandler.js";
-import type {ICurrentUser} from "../Account/types.js";
+import type {CurrentUser} from "../Account/types.js";
 import type {IPostService, PostInsertDTO} from "./types.js";
 import type {Request, Response, NextFunction} from 'express';
 export class PostController {
     constructor(private PostService: IPostService) { }
 
-    async fetchLatestPosts(req: Request, res: Response, next: NextFunction) {
+    async fetchPosts(req: Request, res: Response, next: NextFunction) {
         try {
-            const user: ICurrentUser | undefined = req.currentUser;
+            const user: CurrentUser | undefined = req.currentUser;
+            const query = req.query;
+            console.log('Request')
             if (!user) {
                 next(new ErrorHandler('User does not have their identifier', 400));
                 return false;
             }
-            const result = await this.PostService.findLatestPosts(user.id);
-            if (result == null) {
-                next(new ErrorHandler('Failed to fetch posts', 404));
-                return false;
-            }
-            res.status(200).json({success: true, data: result});
+            let cursor = query['cursor'] ? +query['cursor'] : null;
+            const result = await this.PostService.getMorePosts(user.id, cursor);
+            const lastPostElement = result && result[result.length - 1];
+            const id = lastPostElement && lastPostElement.id;
+            res.status(200).json({success: true, data: {posts: result, next_cursor: id}});
             return result;
         } catch (error) {
             next(error);
@@ -28,7 +29,7 @@ export class PostController {
     }
     async getSpecifiedPost(req: Request, res: Response, next: NextFunction) {
         try {
-            const user: ICurrentUser | undefined = req.currentUser;
+            const user: CurrentUser | undefined = req.currentUser;
             const params = req.params;
             if (!user) {
                 next(new ErrorHandler('User does not have their identifier', 400));
@@ -46,23 +47,23 @@ export class PostController {
             res.status(200).json({success: true, data: result});
             return result;
         } catch (error) {
-            console.error(error)
+            console.error(error);
             next(error);
             return false;
         }
     }
     async insertNewPost(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
-            const user: ICurrentUser | undefined = req.currentUser;
+            const user: CurrentUser | undefined = req.currentUser;
             if (!user) {
                 throw new ErrorHandler('User does not have their identifier', 400);
             }
             const data = req.body;
             const payload: PostInsertDTO = {
-                authorId: user.id,
+                author_id: user.id,
                 text: data.text,
-                topic:data.topic,
-                visible_for: data.visibleFor,
+                topic: data.topic,
+                visible_for: data.visible_for,
             };
             const newPostPayload = await this.PostService.insertPost(payload, user.id);
             res.status(200).json({success: true, data: newPostPayload});
@@ -75,7 +76,7 @@ export class PostController {
     }
     async getMorePosts(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
-            const user: ICurrentUser | undefined = req.currentUser;
+            const user: CurrentUser | undefined = req.currentUser;
             const params = req.params;
             if (!user) {
                 throw new ErrorHandler('User does not have their identifier', 400);
