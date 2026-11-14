@@ -22,5 +22,5 @@
     "noFallthroughCasesInSwitch": true,
     
   },
-  "include": ["src", "src/renew/Components/Post"]
+  "include": ["src", "src/Components/Post"]
 }
