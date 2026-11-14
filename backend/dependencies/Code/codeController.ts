@@ -1,5 +1,5 @@
 import type {Request, Response, NextFunction} from "express";
-import type {ICodeController, ICodeService,  IServerConfirmationCodeData, IServerResendData} from "./types.js";
+import type {ICodeController, ICodeService,  ServerConfirmationCodeData, ServerResendData} from "./types.js";
 import {config} from "dotenv";
 import {ErrorHandler} from "../../handlers/errorHandler.js";
 
@@ -9,7 +9,7 @@ export class CodeController implements ICodeController {
     constructor(private codeService: ICodeService) { }
     async resendVerificationCode(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
-            const data: IServerResendData = req.body;
+            const data: ServerResendData = req.body;
             //validation in route as middleware
             const resentResult = await this.codeService.resendCode(data.email, 'verification');
             if (resentResult) {
@@ -19,18 +19,13 @@ export class CodeController implements ICodeController {
                 throw new ErrorHandler('Failed to sent new confirmation e-mail', 500);
             }
         } catch (error) {
-            if (error instanceof ErrorHandler) {
-                res.status(error.code).json({success: false, message: error.message});
-            } else {
-                res.status(500).json({success: false, message: 'Unknown server error'});
-            }
             next(error);
             return false;
         }
     }
     async confirmCode(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
-            const data: IServerConfirmationCodeData = req.body;
+            const data: ServerConfirmationCodeData = req.body;
             const email = data.email.trim().toLowerCase();
             const result = await this.codeService.confirmCode(email, 'verification', data.code);
             if (result) {

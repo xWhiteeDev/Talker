@@ -1,12 +1,13 @@
 import {Router} from "express";
+import {resendCodeEmailLimiter, resendCodeIpLimiter} from "../../limiter/rateLimiters.js";
 import {codeController} from "../../loader/dependencyLoader.js";
 import {verifyConfirmationRequest} from "../../middleware/middleware.js";
-import type {IObjectRequirements} from "../../services/types.js";
+import type {ObjectRequirements} from "../../services/types.js";
 import {ACCOUNT_CONFIG} from "../../configurations/account.config.js";
 
 export const codeRouter = Router();
 
-const confirmationObjectRequirements: IObjectRequirements = {
+const confirmationObjectRequirements: ObjectRequirements = {
     email: {
         type: 'string',
         requirements: {
@@ -29,7 +30,7 @@ const confirmationObjectRequirements: IObjectRequirements = {
 
 };
 
-const resendCodeObjectRequirements: IObjectRequirements = {
+const resendCodeObjectRequirements: ObjectRequirements = {
     email: {
         type: 'string',
         requirements: {
@@ -42,7 +43,7 @@ const resendCodeObjectRequirements: IObjectRequirements = {
     }
 };
 
-codeRouter.post('/resendCode', verifyConfirmationRequest(resendCodeObjectRequirements), async (req, res, next) => {
+codeRouter.post('/resendCode', resendCodeIpLimiter, resendCodeEmailLimiter, verifyConfirmationRequest(resendCodeObjectRequirements), async (req, res, next) => {
     await codeController.resendVerificationCode(req, res, next);
 });
 

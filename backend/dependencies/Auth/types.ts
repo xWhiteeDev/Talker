@@ -1,63 +1,62 @@
 import type {NextFunction, Response, Request} from 'express';
 import type {TAccountStatus, TGender} from '../../types/unions.js';
-import type {IPersonal} from '../Personal/types.js';
+import type {Personal} from '../Personal/types.js';
 
-export interface ILogin {
+export interface Login {
   email: string;
   password: string;
 }
-interface IAccount {
+interface Account {
   email: string;
   id: number;
   status: TAccountStatus;
-  welcomeSeen:boolean
+  welcome_seen: boolean
 }
 
-export interface ISessionPayload {
-  firstName:string;
-  lastName:string;
-  id:number
+export interface SessionPayload {
+  first_name: string;
+  last_name: string;
+  id: number;
 }
 
-export interface IServerPersonalData {
-  firstName: string;
-  lastName: string;
-  livingPlace: string | null;
+export interface ServerPersonalData {
+  first_name: string;
+  last_name: string;
+  living_place: string | null;
   gender: TGender;
-  birthdayDate: string;
+  birth_date: string;
 }
 
-export interface IServerAccountData {
+export interface ServerAccountData {
   email: string;
   password: string;
   repassword: string;
 }
 
-export interface IServerAccountRegisterData {
-  personal: IServerPersonalData;
-  account: IServerAccountData;
+export interface ServerAccountRegisterData {
+  personal: ServerPersonalData;
+  account: ServerAccountData;
 }
 
-export interface IUserAuthorizationPassport {
-  personal: IServerPersonalData;
-  account: IAccount;
+export interface UserAuthorizationPassport {
+  personal: ServerPersonalData;
+  account: Account;
 }
 
-export interface ISignInPayload {
-  personal: Omit<IPersonal, 'birthdayDate' | 'livingPlace'>;
-  account: Pick<IAccount & IServerPersonalData, 'status' | 'firstName' | 'lastName'  | 'welcomeSeen'>;
+export interface SignInPayload {
+  personal: Pick<Personal, 'id' | 'user_id' | 'first_name' | 'last_name' | 'birth_date' | 'gender'>;
+  account: {status: TAccountStatus; first_name: string; last_name: string; welcome_seen: boolean};
   refreshToken: string; 
   accessToken: string;
 }
 
 
 export interface IAuthService {
-  signUp(document: IServerAccountRegisterData): Promise<boolean | null>;
+  signUp(document: ServerAccountRegisterData): Promise<boolean | null>;
 
-  signIn(document: ILogin): Promise<ISignInPayload| null>;
+  signIn(document: Login): Promise<SignInPayload| null>;
   signNewToken(userId: number, tokenType: 'access' | 'refresh'): string;
-  isAuthorized(id: number): Promise<ISessionPayload | null>;
-  isEmailTaken(email: string): Promise<boolean>;
+  isAuthorized(id: number): Promise<SessionPayload | null>;
 }
 export interface IAuthController {
   createUser(req: Request, res: Response, next: NextFunction): Promise<boolean>;

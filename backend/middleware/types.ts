@@ -4,11 +4,11 @@ export interface DecodedPayload extends JwtPayload {
     id:number;
     tokenType:string;
 }
-export interface IRequirement {
-    [key: string]: IRequirementOptions
+export interface Requirement {
+    [key: string]: RequirementOptions
 }
 
-export interface IRequirementOptions {
+export interface RequirementOptions {
     minLength: number;
     maxLength: number;
     type: AllowedRequirementType;

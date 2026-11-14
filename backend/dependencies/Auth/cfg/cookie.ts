@@ -9,4 +9,5 @@ export const REFRESH_TOKEN = {
     sameSite: 'lax',
     secure: true,
     maxAge: 60000 * 60 * 24 * 7,
+    path: '/api/auth/refresh',
 } as const

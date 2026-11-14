@@ -59,3 +59,45 @@ export function confirmationEmail(code: string, expiresInMinutes = 5) {
 
     return {subject, html, text};
 }
+
+export function accountExistsEmail() {
+    const subject = 'Someone tried to create a Talker account with your e-mail';
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Talker account already exists</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f4f6f8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f8; padding:24px 0;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0"
+                 style="max-width:480px; width:100%; background-color:#ffffff; border-radius:8px; font-family:Arial, Helvetica, sans-serif; color:#1f2933;">
+            <tr>
+              <td style="padding:32px 32px 8px 32px; font-size:24px; font-weight:bold;">
+                Talker
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 32px 32px 32px; font-size:16px; line-height:24px;">
+                <p style="margin:0 0 16px 0;">Someone tried to create a Talker account using this e-mail address, but an account already exists.</p>
+                <p style="margin:0;">If it was you, just sign in. If it wasn't you, you can ignore this message.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+    const text =
+        `Someone tried to create a Talker account using this e-mail address, ` +
+        `but an account already exists.\n\n` +
+        `If it was you, just sign in. If it wasn't you, you can ignore this message.`;
+
+    return {subject, html, text};
+}
