@@ -1,8 +1,8 @@
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
 import type {ICommentsService} from '../Comments/types.js';
-import type {IPost, IPostService} from '../Post/types.js';
-import type {IModifiedReactionState} from '../PostReaction/types.js';
+import type {IPostService} from '../Post/types.js';
+import type {ModifiedReactionState} from '../PostReaction/types.js';
 import type {CommentReactionRepository} from './CommentReactionRepository.js';
 import type {CommentReactionInsertDTO, CommentReactionRow, ICommentReactionsService} from './types.js';
 
@@ -10,13 +10,6 @@ export class CommentReactionService implements ICommentReactionsService {
   constructor(private CommentReactionRepository: CommentReactionRepository, private PostService: IPostService, private CommentsService: ICommentsService) { }
   async findCommentReactions(commentId: number): Promise<CommentReactionRow[]> {
     const result = await this.CommentReactionRepository.findByCommentId(commentId);
-    if (result.length === 0) {
-      throw new ErrorHandler('Field not found', 400);
-    }
-    return result;
-  }
-  async findCommentReactionsByType(commentId: number, type: string): Promise<CommentReactionRow[]> {
-    const result = await this.CommentReactionRepository.findByType(type, commentId);
     if (result.length === 0) {
       throw new ErrorHandler('Field not found', 400);
     }
@@ -36,7 +29,7 @@ export class CommentReactionService implements ICommentReactionsService {
     }
     return result;
   }
-  async insertOrRemove(dto: CommentReactionInsertDTO, executor?: TExecutor): Promise<IModifiedReactionState> {
+  async insertOrRemove(dto: CommentReactionInsertDTO, executor?: TExecutor): Promise<ModifiedReactionState> {
     const canUserInteractWithParentPost: boolean = await this.PostService.canUserInteract(dto.post_id, dto.author_id);
     if (!canUserInteractWithParentPost) {
       throw new ErrorHandler('Forbidden', 403);
@@ -50,14 +43,14 @@ export class CommentReactionService implements ICommentReactionsService {
     if (existingReaction) {
       await this.CommentReactionRepository.delete(dto.author_id, dto.comment_id);
       const currentReactionCount = await this.CommentReactionRepository.findByCommentId(dto.comment_id);
-      return {isReacting: false, reactionCount: currentReactionCount.length};
+      return {is_reacting: false, reaction_count: currentReactionCount.length};
     }
     const result = await this.CommentReactionRepository.insert(dto, executor);
     if (!result) {
       throw new ErrorHandler('Operation failed', 400);
     }
     const currentReactionCount = await this.CommentReactionRepository.findByCommentId(dto.comment_id);
-    return {isReacting: true, reactionCount: currentReactionCount.length};
+    return {is_reacting: true, reaction_count: currentReactionCount.length};
   }
   async deleteUserReactionInComment(userId: number, commentId: number, executor?: TExecutor): Promise<boolean> {
     const existingResult = await this.CommentReactionRepository.findByAuthorInComment(userId, commentId);

@@ -4,27 +4,28 @@ export class PostRepository implements IPostRepository {
   constructor(private pool: Pool) {
 
   }
+
   async findById(id: number, userId: number): Promise<PostRow | undefined> {
     const query = `
     SELECT 
       posts.id AS id,
       DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
-      posts.author_id AS authorId,
-      posts.text AS text,
+      posts.author_id,
+      posts.text,
       posts.topic,
-      posts.visible_for AS visible_for,
-      CONCAT(pers.first_name, " ", pers.last_name) as fullName,
-      MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=:id THEN TRUE END) AS userReaction,
-      MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=:id THEN TRUE END) AS userComment,
-      MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=:id THEN TRUE END) AS userSaved,
-      (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=:id) AS reactionCount,
-      (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=:id) AS commentsCount,
-      posts.photo AS photo,
-      posts.video AS video,
-      posts.file AS file,
-      posts.gif AS gif,
-      posts.tagged_users AS taggedUsers,
-      posts.pinned_place AS pinnedPlace
+      posts.visible_for,
+      CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+      MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=:id THEN TRUE END) AS user_reaction,
+      MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=:id THEN TRUE END) AS user_comment,
+      MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=:id THEN TRUE END) AS user_saved,
+      (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=:id) AS reaction_count,
+      (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=:id) AS comments_count,
+      posts.photo,
+      posts.video,
+      posts.file,
+      posts.gif,
+      posts.tagged_users,
+      posts.pinned_place
     FROM posts 
     JOIN personal as pers 
       ON posts.author_id = pers.user_id 
@@ -47,111 +48,62 @@ export class PostRepository implements IPostRepository {
       ) OR posts.author_id=:userId
     ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)) 
   ) AND posts.id=:id
+  GROUP BY posts.id
   LIMIT 1
 `;
     const [[result]] = await this.pool.query<PostRow[]>(query, {id, userId});
     return result;
   }
   async findByAuthor(userId: number, targetId: number): Promise<PostRow[]> {
-    const myProfileQuery = `
+    const query: string = `
   SELECT 
     posts.id AS id,
-    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as createdAt, 
-    posts.author_id AS authorId,
-    posts.text AS text,
-    posts.visible_for AS visibleFor,
-    CONCAT(accounts.firstName, " ", accounts.lastName) as fullName,
-    agg_reactions.reactions AS reactions, 
-    MAX(CASE WHEN reactions_post.author_id = :userId THEN reactions_post.type END) AS myReaction,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS commentsCount,
-    posts.photo AS photo,
-    posts.video AS video,
-    posts.file AS file,
-    posts.gif AS gif,
-    posts.tagged_users AS taggedUsers,
-    posts.pinned_place AS pinnedPlace
+    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
+    posts.author_id,
+    posts.text,
+    posts.topic,
+    posts.visible_for,
+    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+    EXISTS(SELECT 1 FROM reactions_post AS r WHERE r.post_id=posts.id AND r.author_id=:userId) AS user_reaction,
+    EXISTS(SELECT 1 FROM comments AS c WHERE c.post_id=posts.id AND c.user_id=:userId) AS user_comment,
+    EXISTS(SELECT 1 FROM Saved_posts AS sp WHERE sp.post_id=posts.id AND sp.user_id=:userId) AS user_saved,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
+    posts.photo,
+    posts.video,
+    posts.file,
+    posts.gif,
+    posts.tagged_users,
+    posts.pinned_place
   FROM posts 
-  JOIN accounts 
-    ON posts.author_id = accounts.id 
-  LEFT JOIN reactions_post 
-    ON reactions_post.post_id = posts.id 
-  LEFT JOIN agg_reactions 
-    ON agg_reactions.post_id = posts.id 
-  WHERE posts.author_id =:userId
-  GROUP BY posts.id 
+  JOIN personal AS pers 
+    ON posts.author_id = pers.user_id 
+  WHERE posts.author_id = :targetId
+    AND (
+      posts.author_id = :userId
+      OR posts.visible_for = 'public'
+      OR (
+        posts.visible_for = 'friends'
+        AND EXISTS(
+          SELECT 1 FROM friendships AS f
+          WHERE f.status = 'accepted'
+            AND ((f.user_id = :userId AND f.friend_id = :targetId) OR (f.user_id = :targetId AND f.friend_id = :userId))
+        )
+      )
+    )
   ORDER BY posts.id DESC
  `;
-
-    const someoneProfileQuery: string = `WITH post_reactions AS (
-    SELECT 
-      post_id,
-      type,
-      COUNT(type) AS reactionCount 
-    FROM reactions_post 
-    GROUP BY post_id, type
-  ), 
-  agg_reactions AS (
-    SELECT 
-      post_id, 
-      JSON_OBJECTAGG(post_reactions.type, post_reactions.reactionCount) AS reactions 
-    FROM post_reactions 
-    GROUP BY post_id
-  )
-  SELECT 
-    posts.id AS id,
-    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as createdAt, 
-    posts.author_id AS authorId,
-    posts.text AS text,
-    posts.visible_for AS visibleFor,
-    CONCAT(accounts.firstName, " ", accounts.lastName) as fullName,
-    agg_reactions.reactions AS reactions, 
-    MAX(CASE WHEN reactions_post.author_id = :userId THEN reactions_post.type END) AS myReaction,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS commentsCount,
-    posts.photo AS photo,
-    posts.video AS video,
-    posts.file AS file,
-    posts.gif AS gif,
-    posts.tagged_users AS taggedUsers,
-    posts.pinned_place AS pinnedPlace
-  FROM posts 
-  JOIN accounts 
-    ON posts.author_id = accounts.id 
-  LEFT JOIN reactions_post 
-    ON reactions_post.post_id = posts.id 
-  LEFT JOIN agg_reactions 
-    ON agg_reactions.post_id = posts.id 
-  WHERE (
-   ( posts.visible_for = 'Public' AND posts.author_id=:targetId) OR (posts.visible_for = 'Friends' AND posts.author_id=:targetId AND EXISTS(
-    SELECT 1 FROM friendships WHERE ((userId=:userId AND friendId=:targetId AND status='accepted') OR (userId=:targetId AND friendId=:userId AND status='accepted'))
-    ))
-  ) 
-  GROUP BY posts.id 
-  ORDER BY posts.id DESC
- `;
-    const queryParams = {
-      queries: {
-        someone: someoneProfileQuery,
-        my: myProfileQuery,
-      },
-      params: {
-        someone: {userId, targetId},
-        my: {userId},
-      },
-    };
-
-    const type = userId === targetId ? 'my' : 'someone';
-
-    const [result] = await this.pool.query<PostRow[]>(queryParams.queries[type], queryParams.params[type]);
+    const [result] = await this.pool.query<PostRow[]>(query, {userId, targetId});
     return result;
   }
   async insert(dto: PostInsertDTO, executor: Pool = this.pool): Promise<number> {
     const query: string =
-      'INSERT INTO posts (author_Id, text,topic, visible_for,photo,video,file,gif,tagged_users,pinned_place) VALUES (:authorId, :text,:topic ,:visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place)';
+      'INSERT INTO posts (author_id, text, topic, visible_for,photo,video,file,gif,tagged_users,pinned_place) VALUES (:author_id, :text, :topic, :visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place)';
     const [result] = await executor.execute<ResultSetHeader>(query, {
-      authorId: dto.authorId,
+      author_id: dto.author_id,
       text: dto.text,
       visible_for: dto.visible_for,
-      topic: dto.topic,
+      topic: dto.topic ?? null,
       photo: dto.photo && dto.photo?.length > 0 ? JSON.stringify(dto.photo) : null,
       video: dto.video && dto.video?.length > 0 ? JSON.stringify(dto.video) : null,
       file: dto.file && dto.file?.length > 0 ? JSON.stringify(dto.file) : null,
@@ -200,33 +152,25 @@ export class PostRepository implements IPostRepository {
   }
   async findAll(userId: number): Promise<PostRow[] | null> {
     const query: string = `
-  WITH post_reactions AS (
-    SELECT 
-      post_id,
-      COUNT(*) AS reactionCount,
-      MAX(CASE WHEN rp.author_id=:userId THEN TRUE END) as userReaction
-    FROM reactions_post 
-    GROUP BY post_id
-  )
   SELECT 
     posts.id AS id,
     DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
-    posts.author_id AS authorId,
-    posts.text AS text,
+    posts.author_id,
+    posts.text,
     posts.topic,
-    posts.visible_for AS visible_for,
-    CONCAT(pers.first_name, " ", pers.last_name) as fullName,
-    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS userReaction,
-    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS userComment,
-    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS userSaved,
-    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reactionCount,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS commentsCount,
-    posts.photo AS photo,
-    posts.video AS video,
-    posts.file AS file,
-    posts.gif AS gif,
-    posts.tagged_users AS taggedUsers,
-    posts.pinned_place AS pinnedPlace
+    posts.visible_for,
+    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS user_reaction,
+    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS user_comment,
+    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS user_saved,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
+    posts.photo,
+    posts.video,
+    posts.file,
+    posts.gif,
+    posts.tagged_users,
+    posts.pinned_place
   FROM posts 
   JOIN personal as pers 
     ON posts.author_id = pers.user_id 
@@ -258,37 +202,37 @@ export class PostRepository implements IPostRepository {
     if (result.length === 0) return null;
     return result;
   }
-  async getMorePosts(userId: number, lastPostId: number): Promise<PostRow[] | null> {
+  async getMorePosts(userId: number, lastPostId: number | null): Promise<PostRow[] | null> {
     const query = `
-  SELECT 
+    SELECT 
     posts.id AS id,
     DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
-    posts.author_id AS authorId,
-    posts.text AS text,
+    posts.author_id,
+    posts.text,
     posts.topic,
-    posts.visible_for AS visible_for,
-    CONCAT(pers.first_name, " ", pers.last_name) as fullName,
-    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS userReaction,
-    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS userComment,
-    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS userSaved,
-    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reactionCount,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS commentsCount,
-    posts.photo AS photo,
-    posts.video AS video,
-    posts.file AS file,
-    posts.gif AS gif,
-    posts.tagged_users AS taggedUsers,
-    posts.pinned_place AS pinnedPlace
-  FROM posts 
-  JOIN personal as pers 
+    posts.visible_for,
+    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS user_reaction,
+    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS user_comment,
+    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS user_saved,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
+    posts.photo,
+    posts.video,
+    posts.file,
+    posts.gif,
+    posts.tagged_users,
+    posts.pinned_place
+    FROM posts 
+    JOIN personal as pers 
     ON posts.author_id = pers.user_id 
-  LEFT JOIN reactions_post 
+    LEFT JOIN reactions_post 
     ON reactions_post.post_id = posts.id 
-  LEFT JOIN comments 
+    LEFT JOIN comments 
     ON comments.post_id = posts.id 
       LEFT JOIN Saved_posts as sp
     ON sp.post_id = posts.id 
-  WHERE (
+    WHERE (
     (posts.visible_for = 'public'  
     OR (
       posts.visible_for = 'friends' 
@@ -300,11 +244,11 @@ export class PostRepository implements IPostRepository {
           AND status = 'accepted'
       ) OR posts.author_id=:userId
     ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)) 
-  ) AND posts.id < :lastPostId
-  GROUP BY posts.id 
-  ORDER BY posts.id DESC
-  LIMIT 1
-`;
+    ) AND (:lastPostId IS NULL OR posts.id < :lastPostId)
+    GROUP BY posts.id 
+    ORDER BY posts.id DESC
+    LIMIT 3
+    `;
     const [result] = await this.pool.query<PostRow[]>(query, {userId, lastPostId});
     return result;
   }

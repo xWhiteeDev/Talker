@@ -1,5 +1,5 @@
 import type {ResultSetHeader, Pool, RowDataPacket} from 'mysql2/promise';
-import type {AllowedInsertKeys, CommentInsertDTO, CommentRow, IFoundCommentRow, ICommentsRepository} from './types.js';
+import type {AllowedInsertKeys, CommentInsertDTO, CommentRow, FoundCommentRow, ICommentsRepository, ShortCommentInfoRow} from './types.js';
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 
 export class CommentsRepository implements ICommentsRepository {
@@ -7,25 +7,25 @@ export class CommentsRepository implements ICommentsRepository {
   async findByPost(postId: number, userId: number): Promise<CommentRow[] | null> {
     const query: string = `
     SELECT
-    c.post_id as postId,
+    c.post_id,
     c.id,
-    c.user_id as userId,
-    c.parent_id as parentId,
+    c.user_id,
+    c.parent_id,
     c.content,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as createdAt,
-    CONCAT(pers.first_name, " ", pers.last_name) as fullName,
+    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
+    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
-    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as isUserReacted,
-    (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as isUserCommented,
+    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
+    (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as is_user_commented,
 
-    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id) as subCommentsCount,
-    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as subReactionCount
+    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id) as sub_comments_count,
+    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as sub_reactions_count
     
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
     WHERE c.post_id = :postId AND c.parent_id IS NULL
     ORDER BY c.id DESC
-    LIMIT 2`;
+    LIMIT 5`;
     const [result] = await this.pool.query<CommentRow[]>(query, {postId, userId});
     return result.length > 0 ? result : null;
   }
@@ -34,57 +34,58 @@ export class CommentsRepository implements ICommentsRepository {
     const [result] = await this.pool.query<CommentRow[]>(query, {userId, postId});
     return result.length > 0 ? result : null;
   }
-  async findById(userId: number, commentId: number): Promise<IFoundCommentRow | null> {
+  async findById(userId: number, commentId: number): Promise<FoundCommentRow | null> {
     const query: string = `
     SELECT
-    c.post_id as postId,
+    c.post_id,
     c.id,
-    c.user_id as userId,
-    c.parent_id as parentId,
+    c.user_id,
+    c.parent_id,
     c.content,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as createdAt,
-    CONCAT(pers.first_name, " ", pers.last_name) as fullName,
+    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
+    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
-    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as isUserReacted,
-    (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as isUserCommented,
+    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
+    (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as is_user_commented,
 
-    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id) as subCommentsCount,
-    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as subReactionCount
+    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id) as sub_comments_count,
+    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as sub_reactions_count
     
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
     WHERE c.id = :commentId AND c.parent_id IS NULL
     ORDER BY c.id DESC
     LIMIT 1`;
-    const [[result]] = await this.pool.query<IFoundCommentRow[]>(query, {userId, commentId});
+    const [[result]] = await this.pool.query<FoundCommentRow[]>(query, {userId, commentId});
     return result ?? null;
   }
 
-  async findNext(postId: number, userId: number, lastViewedCommentId: number, supplyCount = 5): Promise<CommentRow[]> {
+  async findNext(postId: number, userId: number, lastViewedCommentId: number | null, supplyCount = 5): Promise<CommentRow[]> {
     const query = `
     SELECT
-    c.post_id as postId,
+    c.post_id,
     c.id,
-    c.user_id as userId,
-    c.parent_id as parentId,
+    c.user_id,
+    c.parent_id,
     c.content,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as createdAt,
-    CONCAT(pers.first_name, " ", pers.last_name) as fullName,
+    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
+    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
-    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as isUserReacted,
-    (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as isUserCommented,
+    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
+    (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as is_user_commented,
 
-    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id) as subCommentsCount,
-    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as subReactionCount
+    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id AND sub.post_id=:postId) as sub_comments_count,
+    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as sub_reactions_count
     
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
-    WHERE c.post_id = :postId AND c.parent_id IS NULL AND c.id < :lastViewedCommentId
+    WHERE c.post_id = :postId AND c.parent_id IS NULL AND (:lastViewedCommentId IS NULL OR c.id < :lastViewedCommentId)
     ORDER BY c.id DESC
     LIMIT :supplyCount`;
     const [result] = await this.pool.query<CommentRow[]>(query, {postId, userId, lastViewedCommentId, supplyCount});
     return result;
   }
+
   async isChildOf(postId: number, commentId: number): Promise<boolean> {
     const query: string = `SELECT 1 FROM comments WHERE post_id=:postId AND id=:commentId LIMIT 1`;
     const [[result]] = await this.pool.query<RowDataPacket[]>(query, {postId, commentId});
@@ -122,5 +123,11 @@ export class CommentsRepository implements ICommentsRepository {
     const query: string = 'DELETE FROM comments WHERE id=:commentId';
     const [result] = await executor.execute<ResultSetHeader>(query, {commentId});
     return result.affectedRows > 0;
+  }
+  async findCommentsForPostWithUser(postId: number, userId: number): Promise<ShortCommentInfoRow | null> {
+    const query: string = 'SELECT (SELECT COUNT(*) FROM comments WHERE post_id=:postId) AS comments, EXISTS(SELECT 1 FROM comments WHERE post_id=:postId AND user_id=:userId) AS is_user_interacted';
+    const [[result]] = await this.pool.query<ShortCommentInfoRow[]>(query, {postId, userId});
+    console.log(`FindCommentsForPostWithUser: ${JSON.stringify(result)}`);
+    return result ?? null;
   }
 }

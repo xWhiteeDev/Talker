@@ -56,19 +56,6 @@ describe('findByPostId', () => {
     });
 });
 
-describe('findByType', () => {
-    it('Should pass type and postId to WHERE clause and return rows', async () => {
-        const rows = [{id: 7, type: 'love'}];
-        const fakePool = {
-            query: vi.fn().mockResolvedValue([rows])
-        };
-        const repo = new PostReactionRepository(fakePool as any);
-        const result = await repo.findByType('love', 4);
-        expect(fakePool.query).toHaveBeenCalledWith(expect.stringContaining('WHERE type=:type AND post_id=:postId'), {type: 'love', postId: 4});
-        expect(result).toBe(rows);
-    });
-});
-
 describe('findByAuthorInPost', () => {
     it('Should pass authorId and postId to WHERE clause', async () => {
         const fakePool = {
@@ -98,7 +85,7 @@ describe('findByAuthorInPost', () => {
 });
 
 describe('insert', () => {
-    const dto: PostReactionInsertDTO = {authorId: 2, type: 'like', postId: 4};
+    const dto: PostReactionInsertDTO = {author_id: 2, post_id: 4};
 
     it('Should pass dto values to query', async () => {
         const fakePool = {
@@ -106,7 +93,7 @@ describe('insert', () => {
         };
         const repo = new PostReactionRepository(fakePool as any);
         await repo.insert(dto);
-        expect(fakePool.execute).toHaveBeenCalledWith(expect.stringContaining('VALUES(:authorId,:type,:postId)'), dto);
+        expect(fakePool.execute).toHaveBeenCalledWith(expect.stringContaining('VALUES(:author_id,:post_id)'), {author_id: 2, post_id: 4});
     });
 
     it('Should return true when reaction inserted', async () => {
@@ -123,33 +110,6 @@ describe('insert', () => {
         };
         const repo = new PostReactionRepository(fakePool as any);
         await expect(repo.insert(dto)).resolves.toBe(false);
-    });
-});
-
-describe('updateType', () => {
-    it('Should pass reaction id and new type to query', async () => {
-        const fakePool = {
-            execute: vi.fn().mockResolvedValue([{affectedRows: 1}])
-        };
-        const repo = new PostReactionRepository(fakePool as any);
-        await repo.updateType(7, 'wow');
-        expect(fakePool.execute).toHaveBeenCalledWith(expect.stringContaining('SET type=:newType WHERE id=:id'), {id: 7, newType: 'wow'});
-    });
-
-    it('Should return true when reaction updated', async () => {
-        const fakePool = {
-            execute: vi.fn().mockResolvedValue([{affectedRows: 1}])
-        };
-        const repo = new PostReactionRepository(fakePool as any);
-        await expect(repo.updateType(7, 'wow')).resolves.toBe(true);
-    });
-
-    it('Should return false when reaction not updated', async () => {
-        const fakePool = {
-            execute: vi.fn().mockResolvedValue([{affectedRows: 0}])
-        };
-        const repo = new PostReactionRepository(fakePool as any);
-        await expect(repo.updateType(7, 'wow')).resolves.toBe(false);
     });
 });
 

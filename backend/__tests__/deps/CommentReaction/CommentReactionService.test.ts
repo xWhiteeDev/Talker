@@ -7,7 +7,7 @@ describe('findCommentReactions', () => {
         const fakeRepo = {
             findByCommentId: vi.fn().mockResolvedValue([])
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.findCommentReactions(9)).rejects.toThrow('Field not found');
     });
 
@@ -16,29 +16,9 @@ describe('findCommentReactions', () => {
         const fakeRepo = {
             findByCommentId: vi.fn().mockResolvedValue(rows)
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.findCommentReactions(9)).resolves.toBe(rows);
         expect(fakeRepo.findByCommentId).toHaveBeenCalledWith(9);
-    });
-});
-
-describe('findCommentReactionsByType', () => {
-    it('Should throw an error when reactions not found', async () => {
-        const fakeRepo = {
-            findByType: vi.fn().mockResolvedValue([])
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.findCommentReactionsByType(9, 'like')).rejects.toThrow('Field not found');
-    });
-
-    it('Should pass arguments in repository order and return reactions', async () => {
-        const rows = [{id: 7, type: 'like'}];
-        const fakeRepo = {
-            findByType: vi.fn().mockResolvedValue(rows)
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.findCommentReactionsByType(9, 'like')).resolves.toBe(rows);
-        expect(fakeRepo.findByType).toHaveBeenCalledWith('like', 9);
     });
 });
 
@@ -47,7 +27,7 @@ describe('findAllUserReactions', () => {
         const fakeRepo = {
             findByAuthor: vi.fn().mockResolvedValue([])
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.findAllUserReactions(2)).rejects.toThrow('Field not found');
     });
 
@@ -56,7 +36,7 @@ describe('findAllUserReactions', () => {
         const fakeRepo = {
             findByAuthor: vi.fn().mockResolvedValue(rows)
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.findAllUserReactions(2)).resolves.toBe(rows);
         expect(fakeRepo.findByAuthor).toHaveBeenCalledWith(2);
     });
@@ -67,7 +47,7 @@ describe('findUserReactionInComment', () => {
         const fakeRepo = {
             findByAuthorInComment: vi.fn().mockResolvedValue(undefined)
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.findUserReactionInComment(2, 9)).rejects.toThrow('Field not found');
     });
 
@@ -76,89 +56,73 @@ describe('findUserReactionInComment', () => {
         const fakeRepo = {
             findByAuthorInComment: vi.fn().mockResolvedValue(row)
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.findUserReactionInComment(2, 9)).resolves.toBe(row);
         expect(fakeRepo.findByAuthorInComment).toHaveBeenCalledWith(2, 9);
     });
 });
 
-describe('insertCommentReaction', () => {
-    const dto: CommentReactionInsertDTO = {author_id: 2, type: 'like', comment_id: 9};
+describe('insertOrRemove', () => {
+    const dto: CommentReactionInsertDTO = {author_id: 2, comment_id: 9, post_id: 4};
 
-    it('Should insert reaction when user has not reacted yet', async () => {
-        const fakeRepo = {
-            findByAuthorInComment: vi.fn().mockResolvedValue(undefined),
-            delete: vi.fn(),
-            insert: vi.fn().mockResolvedValue(true)
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.insertCommentReaction(dto)).resolves.toBe(true);
-        expect(fakeRepo.delete).not.toHaveBeenCalled();
-        expect(fakeRepo.insert).toHaveBeenCalledWith(dto);
-    });
+    const make = (repo: Record<string, unknown>, post: Record<string, unknown> = {}, comments: Record<string, unknown> = {}) => {
+        const postService = {canUserInteract: vi.fn().mockResolvedValue(true), ...post};
+        const commentsService = {isCommentChildOf: vi.fn().mockResolvedValue(true), ...comments};
+        return {service: new CommentReactionService(repo as any, postService as any, commentsService as any), postService, commentsService};
+    };
 
-    it('Should remove reaction without inserting when the same type is sent again', async () => {
-        const fakeRepo = {
-            findByAuthorInComment: vi.fn().mockResolvedValue({id: 7, type: 'like'}),
-            delete: vi.fn().mockResolvedValue(true),
-            insert: vi.fn()
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.insertCommentReaction(dto)).resolves.toBe(true);
-        expect(fakeRepo.delete).toHaveBeenCalledWith(2, 9);
+    it('Should throw Forbidden and touch nothing when the user cannot interact with the post', async () => {
+        const fakeRepo = {findByAuthorInComment: vi.fn(), insert: vi.fn(), delete: vi.fn()};
+        const {service, postService, commentsService} = make(fakeRepo, {canUserInteract: vi.fn().mockResolvedValue(false)});
+        await expect(service.insertOrRemove(dto)).rejects.toMatchObject({message: 'Forbidden', code: 403});
+        expect(postService.canUserInteract).toHaveBeenCalledWith(4, 2);
+        expect(commentsService.isCommentChildOf).not.toHaveBeenCalled();
         expect(fakeRepo.insert).not.toHaveBeenCalled();
     });
 
-    it('Should replace reaction when a different type is sent', async () => {
+    it('Should throw when the comment does not belong to the post', async () => {
+        const fakeRepo = {findByAuthorInComment: vi.fn(), insert: vi.fn(), delete: vi.fn()};
+        const {service, commentsService} = make(fakeRepo, {}, {isCommentChildOf: vi.fn().mockResolvedValue(false)});
+        await expect(service.insertOrRemove(dto)).rejects.toMatchObject({message: 'Not exist', code: 400});
+        expect(commentsService.isCommentChildOf).toHaveBeenCalledWith(4, 9);
+        expect(fakeRepo.insert).not.toHaveBeenCalled();
+    });
+
+    it('Should insert reaction when user has not reacted yet and return the new state', async () => {
         const fakeRepo = {
-            findByAuthorInComment: vi.fn().mockResolvedValue({id: 7, type: 'wow'}),
-            delete: vi.fn().mockResolvedValue(true),
-            insert: vi.fn().mockResolvedValue(true)
+            findByAuthorInComment: vi.fn().mockResolvedValue(undefined),
+            delete: vi.fn(),
+            insert: vi.fn().mockResolvedValue(true),
+            findByCommentId: vi.fn().mockResolvedValue([{id: 1}, {id: 2}, {id: 3}])
         };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.insertCommentReaction(dto)).resolves.toBe(true);
+        const {service} = make(fakeRepo);
+        await expect(service.insertOrRemove(dto)).resolves.toEqual({is_reacting: true, reaction_count: 3});
+        expect(fakeRepo.delete).not.toHaveBeenCalled();
+        expect(fakeRepo.insert).toHaveBeenCalledWith(dto, undefined);
+    });
+
+    it('Should remove reaction without inserting when it already exists', async () => {
+        const fakeRepo = {
+            findByAuthorInComment: vi.fn().mockResolvedValue({id: 7}),
+            delete: vi.fn().mockResolvedValue(true),
+            insert: vi.fn(),
+            findByCommentId: vi.fn().mockResolvedValue([])
+        };
+        const {service} = make(fakeRepo);
+        await expect(service.insertOrRemove(dto)).resolves.toEqual({is_reacting: false, reaction_count: 0});
         expect(fakeRepo.delete).toHaveBeenCalledWith(2, 9);
-        expect(fakeRepo.insert).toHaveBeenCalledWith(dto);
+        expect(fakeRepo.insert).not.toHaveBeenCalled();
     });
 
     it('Should throw an error when insert failed', async () => {
         const fakeRepo = {
             findByAuthorInComment: vi.fn().mockResolvedValue(undefined),
-            insert: vi.fn().mockResolvedValue(false)
+            insert: vi.fn().mockResolvedValue(false),
+            findByCommentId: vi.fn()
         };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.insertCommentReaction(dto)).rejects.toThrow('Operation failed');
-    });
-});
-
-describe('updateReactionType', () => {
-    it('Should throw an error when reaction not found', async () => {
-        const fakeRepo = {
-            findById: vi.fn().mockResolvedValue(undefined),
-            updateType: vi.fn()
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.updateReactionType(7, 'wow')).rejects.toThrow('Field not found');
-        expect(fakeRepo.updateType).not.toHaveBeenCalled();
-    });
-
-    it('Should throw an error when update failed', async () => {
-        const fakeRepo = {
-            findById: vi.fn().mockResolvedValue({id: 7}),
-            updateType: vi.fn().mockResolvedValue(false)
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.updateReactionType(7, 'wow')).rejects.toThrow('Operation failed');
-    });
-
-    it('Should return true when reaction updated', async () => {
-        const fakeRepo = {
-            findById: vi.fn().mockResolvedValue({id: 7}),
-            updateType: vi.fn().mockResolvedValue(true)
-        };
-        const service = new CommentReactionService(fakeRepo as any);
-        await expect(service.updateReactionType(7, 'wow')).resolves.toBe(true);
-        expect(fakeRepo.updateType).toHaveBeenCalledWith(7, 'wow');
+        const {service} = make(fakeRepo);
+        await expect(service.insertOrRemove(dto)).rejects.toThrow('Operation failed');
+        expect(fakeRepo.findByCommentId).not.toHaveBeenCalled();
     });
 });
 
@@ -168,7 +132,7 @@ describe('deleteUserReactionInComment', () => {
             findByAuthorInComment: vi.fn().mockResolvedValue(undefined),
             delete: vi.fn()
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.deleteUserReactionInComment(2, 9)).rejects.toThrow('Field not found');
         expect(fakeRepo.delete).not.toHaveBeenCalled();
     });
@@ -178,7 +142,7 @@ describe('deleteUserReactionInComment', () => {
             findByAuthorInComment: vi.fn().mockResolvedValue({id: 7}),
             delete: vi.fn().mockResolvedValue(false)
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.deleteUserReactionInComment(2, 9)).rejects.toThrow('Operation failed');
     });
 
@@ -187,8 +151,8 @@ describe('deleteUserReactionInComment', () => {
             findByAuthorInComment: vi.fn().mockResolvedValue({id: 7}),
             delete: vi.fn().mockResolvedValue(true)
         };
-        const service = new CommentReactionService(fakeRepo as any);
+        const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
         await expect(service.deleteUserReactionInComment(2, 9)).resolves.toBe(true);
-        expect(fakeRepo.delete).toHaveBeenCalledWith(2, 9);
+        expect(fakeRepo.delete).toHaveBeenCalledWith(2, 9, undefined);
     });
 });

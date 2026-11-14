@@ -22,49 +22,49 @@ describe('areInRelation', () => {
     expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised'}));
   });
 
-  it('should call findRelationBetween with currentUser id and otherId', async () => {
+  it('should call findRelationBetween with currentUser id and other_id', async () => {
     const fakeService = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 4, friendId: 1})
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 4, friend_id: 1})
     };
     const controller = new friendshipController(fakeService as any);
     const http = createHttpMock({
       currentUser: {id: 4},
-      body: {data: {otherId: 1}}
+      body: {data: {other_id: 1}}
     }) as any;
     await controller.areInRelation(http.req, http.res, http.next);
     expect(fakeService.findRelationBetween).toHaveBeenCalledWith(4, 1);
   });
 
-  it('should return status 400 when otherId is not a number', async () => {
+  it('should return status 400 when other_id is not a number', async () => {
     const fakeService = {
       findRelationBetween: vi.fn(),
     };
     const controller = new friendshipController(fakeService as any);
-    const http = createHttpMock({currentUser: {id: 4}, body: {data: {otherId: '5'}}}) as any;
+    const http = createHttpMock({currentUser: {id: 4}, body: {data: {other_id: '5'}}}) as any;
     await controller.areInRelation(http.req, http.res, http.next);
     expect(http.res.status).toHaveBeenCalledWith(400);
     expect(http.res.json).toHaveBeenCalledWith({success: false});
     expect(fakeService.findRelationBetween).not.toHaveBeenCalled();
   });
 
-  it('should return status 400 when otherId is negative', async () => {
+  it('should return status 400 when other_id is negative', async () => {
     const fakeService = {
       findRelationBetween: vi.fn(),
     };
     const controller = new friendshipController(fakeService as any);
-    const http = createHttpMock({currentUser: {id: 4}, body: {data: {otherId: -2}}}) as any;
+    const http = createHttpMock({currentUser: {id: 4}, body: {data: {other_id: -2}}}) as any;
     await controller.areInRelation(http.req, http.res, http.next);
     expect(http.res.status).toHaveBeenCalledWith(400);
     expect(http.res.json).toHaveBeenCalledWith({success: false});
     expect(fakeService.findRelationBetween).not.toHaveBeenCalled();
   });
 
-  it('should return status 400 when otherId is not passed', async () => {
+  it('should return status 400 when other_id is not passed', async () => {
     const fakeService = {
       findRelationBetween: vi.fn(),
     };
     const controller = new friendshipController(fakeService as any);
-    const http = createHttpMock({currentUser: {id: 4}, body: {data: {otherId: undefined}}}) as any;
+    const http = createHttpMock({currentUser: {id: 4}, body: {data: {other_id: undefined}}}) as any;
     await controller.areInRelation(http.req, http.res, http.next);
     expect(http.res.status).toHaveBeenCalledWith(400);
     expect(http.res.json).toHaveBeenCalledWith({success: false});
@@ -76,7 +76,7 @@ describe('areInRelation', () => {
       findRelationBetween: vi.fn(),
     };
     const controller = new friendshipController(fakeService as any);
-    const http = createHttpMock({currentUser: {id: 1}, body: {data: {otherId: 4}}}) as any;
+    const http = createHttpMock({currentUser: {id: 1}, body: {data: {other_id: 4}}}) as any;
     await controller.areInRelation(http.req, http.res, http.next);
     expect(http.res.status).toHaveBeenCalledWith(200);
     expect(http.res.json).toHaveBeenCalledWith({success: true});
@@ -92,11 +92,11 @@ describe('setRelation', () => {
     expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised'}));
   });
 
-  it('should return status code 400 and json with success false when otherId is not a number', async () => {
+  it('should return status code 400 and json with success false when other_id is not a number', async () => {
     const fakeService = {};
     const http = createHttpMock({
       currentUser: {id: 1},
-      body: {data: {otherId: '5'}}
+      body: {data: {other_id: '5'}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.setRelation(http.req, http.res, http.next);
@@ -104,11 +104,11 @@ describe('setRelation', () => {
     expect(http.res.json).toHaveBeenCalledWith({success: false});
   });
 
-  it('should return status code 400 and json with success false when otherId is negative', async () => {
+  it('should return status code 400 and json with success false when other_id is negative', async () => {
     const fakeService = {};
     const http = createHttpMock({
       currentUser: {id: 1},
-      body: {data: {otherId: -2}}
+      body: {data: {other_id: -2}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.setRelation(http.req, http.res, http.next);
@@ -116,11 +116,11 @@ describe('setRelation', () => {
     expect(http.res.json).toHaveBeenCalledWith({success: false});
   });
 
-  it('should return status code 400 and json with success false when otherId is not passed', async () => {
+  it('should return status code 400 and json with success false when other_id is not passed', async () => {
     const fakeService = {};
     const http = createHttpMock({
       currentUser: {id: 1},
-      body: {data: {otherId: undefined}}
+      body: {data: {other_id: undefined}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.setRelation(http.req, http.res, http.next);
@@ -131,10 +131,10 @@ describe('setRelation', () => {
   it('should return status code 400 and json with success false when user is actually in relation with that user', async () => {
     const http = createHttpMock({
       currentUser: {id: 1},
-      body: {data: {otherId: 2}}
+      body: {data: {other_id: 2}}
     }) as any;
     const fakeService = {
-      findRelationBetween: vi.fn().mockResolvedValue({userId: 1, friendId: 2}),
+      findRelationBetween: vi.fn().mockResolvedValue({user_id: 1, friend_id: 2}),
       insertRelation: vi.fn(),
     };
     const controller = new friendshipController(fakeService as any);
@@ -147,7 +147,7 @@ describe('setRelation', () => {
   it('should return status code 201 and json with success true when succeed', async () => {
     const http = createHttpMock({
       currentUser: {id: 1},
-      body: {data: {otherId: 2}}
+      body: {data: {other_id: 2}}
     }) as any;
     const fakeService = {
       findRelationBetween: vi.fn().mockResolvedValue(null),
@@ -170,11 +170,11 @@ describe('removeRelation', () => {
     expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised'}));
   });
 
-  it('should return status 400 and success false when otherId is not a number', async () => {
+  it('should return status 400 and success false when other_id is not a number', async () => {
     const fakeService = {};
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: '5'}}
+      body: {data: {other_id: '5'}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.removeRelation(http.req, http.res, http.next);
@@ -182,11 +182,11 @@ describe('removeRelation', () => {
     expect(http.res.json).toHaveBeenCalledWith({success: false});
   });
 
-  it('should return status 400 and success false when otherId is negative', async () => {
+  it('should return status 400 and success false when other_id is negative', async () => {
     const fakeService = {};
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: -5}}
+      body: {data: {other_id: -5}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.removeRelation(http.req, http.res, http.next);
@@ -200,7 +200,7 @@ describe('removeRelation', () => {
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: 4}}
+      body: {data: {other_id: 4}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.removeRelation(http.req, http.res, http.next);
@@ -218,13 +218,13 @@ describe('acceptRelation', () => {
     expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised'}));
   });
 
-  it('should return status 400 and success false when otherId is not passed', async () => {
+  it('should return status 400 and success false when other_id is not passed', async () => {
     const fakeService = {
       acceptRelation: vi.fn(),
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: undefined}}
+      body: {data: {other_id: undefined}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.acceptRelation(http.req, http.res, http.next);
@@ -233,13 +233,13 @@ describe('acceptRelation', () => {
     expect(fakeService.acceptRelation).not.toHaveBeenCalled();
   });
 
-  it('should return status 400 and success false when otherId is negative', async () => {
+  it('should return status 400 and success false when other_id is negative', async () => {
     const fakeService = {
       acceptRelation: vi.fn(),
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: -3}}
+      body: {data: {other_id: -3}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.acceptRelation(http.req, http.res, http.next);
@@ -248,13 +248,13 @@ describe('acceptRelation', () => {
     expect(fakeService.acceptRelation).not.toHaveBeenCalled();
   });
 
-  it('should return status 400 and success false when otherId is not a number', async () => {
+  it('should return status 400 and success false when other_id is not a number', async () => {
     const fakeService = {
       acceptRelation: vi.fn(),
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: 'abc'}}
+      body: {data: {other_id: 'abc'}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.acceptRelation(http.req, http.res, http.next);
@@ -268,7 +268,7 @@ describe('acceptRelation', () => {
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: 4}}
+      body: {data: {other_id: 4}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.acceptRelation(http.req, http.res, http.next);
@@ -282,7 +282,7 @@ describe('acceptRelation', () => {
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: 4}}
+      body: {data: {other_id: 4}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.acceptRelation(http.req, http.res, http.next);
@@ -295,7 +295,7 @@ describe('acceptRelation', () => {
     };
     const http = createHttpMock({
       currentUser: {id: 5},
-      body: {data: {otherId: 4}}
+      body: {data: {other_id: 4}}
     }) as any;
     const controller = new friendshipController(fakeService as any);
     await controller.acceptRelation(http.req, http.res, http.next);

@@ -8,14 +8,14 @@ export interface IFriendshipRepository {
   insert(dto: FriendsRelationInsertDTO, executor?:TExecutor): Promise<boolean>;
   update(userId: number, otherId: number, dto: FriendsRelationUpdateDTO, executor?:TExecutor): Promise<boolean>;
   delete(userId: number, otherId: number, executor?:TExecutor): Promise<boolean>;
-  findRelationBetween(userId: number, otherId: number, status?: string): Promise<FriendsRelationRow | undefined>;
-  findAllAcceptedRelations(requestedId: number): Promise<IAcceptedRelationRow[] | undefined>;
+  findRelationBetween(userId: number, otherId: number, status?: string): Promise<FriendsRelation | undefined>;
+  findAllAcceptedRelations(requestedId: number): Promise<AcceptedRelationRow[] | undefined>;
 }
 export interface IFriendshipService {
   findRelationById(id: number): Promise<FriendsRelation  | null>;
   findRelationByUserId(id: number): Promise<FriendsRelation[]  | null>;
   findRelationBetween(userId: number, otherId: number, status?: string): Promise<FriendsRelation | null>;
-  findAllAcceptedRelations(userId: number): Promise<IAcceptedRelationRow[] | null>;
+  findAllAcceptedRelations(userId: number): Promise<AcceptedRelationRow[] | null>;
   insertRelation(dto: FriendsRelationInsertDTO, executor:TExecutor): Promise<boolean>;
   updateRelation(userId: number, otherId: number, dto: FriendsRelationUpdateDTO, executor:TExecutor): Promise<boolean>;
   removeRelation(userId: number, otherId: number): Promise<boolean>;
@@ -29,26 +29,26 @@ export interface IFriendshipController {
   acceptRelation(req: Request, res: Response, next: NextFunction): Promise<boolean>;
 }
 
-export interface FriendsRelationRow extends RowDataPacket {
+export interface FriendsRelation {
   id: number;
-  userId: number;
-  friendId: number;
+  user_id: number;
+  friend_id: number;
   status: FriendsRelationStatus;
-  created_at: number;
+  created_at: string;
 }
-
-export interface FriendsRelation extends Exclude<FriendsRelationRow, 'constructor'> {}
+export interface FriendsRelationRow extends FriendsRelation, RowDataPacket {}
 
 export interface FriendsRelationInsertDTO {
-  userId: number;
-  friendId: number;
+  user_id: number;
+  friend_id: number;
   status: FriendsRelationStatus;
 }
 
 export interface FriendsRelationUpdateDTO extends Pick<FriendsRelationInsertDTO, 'status'> {}
 
 export type FriendsRelationStatus = 'pending' | 'accepted';
-export interface IAcceptedRelationRow extends RowDataPacket {
-  otherUserId: number;
-  fullName: string;
+export interface AcceptedRelationRow extends RowDataPacket {
+  other_user_id: number;
+  full_name: string;
+  id: number;
 }

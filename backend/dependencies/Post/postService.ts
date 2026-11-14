@@ -1,8 +1,7 @@
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
 import type {IAccountService} from '../Account/types.js';
-import type {IFriendshipService} from '../Friendship/types.js';
-import type {PostRow, PostInsertDTO, PostUpdateDTO, IPostService, IPostRepository, IPost} from './types.js';
+import type {PostRow, PostInsertDTO, PostUpdateDTO, IPostService, IPostRepository, Post} from './types.js';
 
 export class PostService implements IPostService {
   constructor(
@@ -26,8 +25,8 @@ export class PostService implements IPostService {
     const existingPost = await this.PostRepository.findByAuthor(userId, authorId);
     return existingPost;
   }
-  async insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<IPost> {
-    const authorAccount = await this.accountService.findUserById(dto.authorId);
+  async insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<Post> {
+    const authorAccount = await this.accountService.findUserById(dto.author_id);
     if (!authorAccount) {
       throw new ErrorHandler('User not exist', 400);
     }
@@ -61,7 +60,7 @@ export class PostService implements IPostService {
     }
     return result;
   }
-  async getMorePosts(userId: number, lastPostId: number): Promise<IPost[] | null> {
+  async getMorePosts(userId: number, lastPostId: number | null): Promise<Post[] | null> {
     const result = await this.PostRepository.getMorePosts(userId, lastPostId);
     if (!result) {
       throw new ErrorHandler('Failed to get new posts', 400);

@@ -13,104 +13,60 @@ function createHttpMock(overrides: {}) {
 }
 
 describe('createReaction', () => {
-    const body = {data: {type: 'like', postId: 4, commentId: 9}};
+    const body = {post_id: 4, comment_id: 9};
 
     it('Should call next with unauthorised when currentUser is missing', async () => {
         const http = createHttpMock({currentUser: undefined, body}) as any;
-        const controller = new CommentReactionController({} as any, {} as any, {} as any);
+        const controller = new CommentReactionController({} as any);
         const result = await controller.createReaction(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised'}));
+        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised', code: 401}));
         expect(result).toBe(false);
     });
 
-    it('Should call next with access denied when user cannot see the post', async () => {
-        const fakePostService = {
-            findById: vi.fn().mockResolvedValue(null)
-        };
-        const fakeCommentsService = {
-            findCommentByCommentId: vi.fn()
-        };
-        const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController({} as any, fakePostService as any, fakeCommentsService as any);
-        await controller.createReaction(http.req, http.res, http.next);
-        expect(fakePostService.findById).toHaveBeenCalledWith(2, 4);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Access denied'}));
-        expect(fakeCommentsService.findCommentByCommentId).not.toHaveBeenCalled();
-    });
-
-    it('Should call next with an error when comment does not exist', async () => {
-        const fakePostService = {
-            findById: vi.fn().mockResolvedValue({id: 4})
-        };
-        const fakeCommentsService = {
-            findCommentByCommentId: vi.fn().mockResolvedValue(null)
-        };
-        const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController({} as any, fakePostService as any, fakeCommentsService as any);
-        await controller.createReaction(http.req, http.res, http.next);
-        expect(fakeCommentsService.findCommentByCommentId).toHaveBeenCalledWith(2, 9);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Comment not exist!'}));
-    });
-
-    it('Should call next with an error when comment belongs to another post', async () => {
+    it('Should pass the author from the token and ids from the body to the service', async () => {
+        const state = {is_reacting: true, reaction_count: 2};
         const fakeReactionService = {
-            insertCommentReaction: vi.fn()
+            insertOrRemove: vi.fn().mockResolvedValue(state)
         };
-        const fakePostService = {
-            findById: vi.fn().mockResolvedValue({id: 4})
-        };
-        const fakeCommentsService = {
-            findCommentByCommentId: vi.fn().mockResolvedValue({id: 9, postId: 5})
-        };
-        const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController(fakeReactionService as any, fakePostService as any, fakeCommentsService as any);
-        await controller.createReaction(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Comment is not part of that post!'}));
-        expect(fakeReactionService.insertCommentReaction).not.toHaveBeenCalled();
+        const http = createHttpMock({currentUser: {id: 2}, body: {...body, author_id: 99}}) as any;
+        const controller = new CommentReactionController(fakeReactionService as any);
+        const result = await controller.createReaction(http.req, http.res, http.next);
+        expect(fakeReactionService.insertOrRemove).toHaveBeenCalledWith({author_id: 2, comment_id: 9, post_id: 4});
+        expect(http.res.status).toHaveBeenCalledWith(201);
+        expect(http.res.json).toHaveBeenCalledWith({success: true, data: state});
+        expect(result).toBe(state);
     });
 
-    it('Should call next with an error when insert failed', async () => {
+    it('Should call next with an error when the service returns nothing', async () => {
         const fakeReactionService = {
-            insertCommentReaction: vi.fn().mockResolvedValue(false)
-        };
-        const fakePostService = {
-            findById: vi.fn().mockResolvedValue({id: 4})
-        };
-        const fakeCommentsService = {
-            findCommentByCommentId: vi.fn().mockResolvedValue({id: 9, postId: 4})
+            insertOrRemove: vi.fn().mockResolvedValue(null)
         };
         const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController(fakeReactionService as any, fakePostService as any, fakeCommentsService as any);
+        const controller = new CommentReactionController(fakeReactionService as any);
         await controller.createReaction(http.req, http.res, http.next);
         expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to push reaction'}));
+        expect(http.res.json).not.toHaveBeenCalled();
     });
 
-    it('Should return status 201 and success true when succeed', async () => {
+    it('Should pass service errors (e.g. access denied) to next', async () => {
+        const error = Object.assign(new Error('Forbidden'), {code: 403});
         const fakeReactionService = {
-            insertCommentReaction: vi.fn().mockResolvedValue(true)
-        };
-        const fakePostService = {
-            findById: vi.fn().mockResolvedValue({id: 4})
-        };
-        const fakeCommentsService = {
-            findCommentByCommentId: vi.fn().mockResolvedValue({id: 9, postId: 4})
+            insertOrRemove: vi.fn().mockRejectedValue(error)
         };
         const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController(fakeReactionService as any, fakePostService as any, fakeCommentsService as any);
+        const controller = new CommentReactionController(fakeReactionService as any);
         const result = await controller.createReaction(http.req, http.res, http.next);
-        expect(fakeReactionService.insertCommentReaction).toHaveBeenCalledWith({author_id: 2, type: 'like', comment_id: 9});
-        expect(http.res.status).toHaveBeenCalledWith(201);
-        expect(http.res.json).toHaveBeenCalledWith({success: true, data: true});
-        expect(result).toBe(true);
+        expect(http.next).toHaveBeenCalledWith(error);
+        expect(result).toBe(false);
     });
 });
 
 describe('deleteReaction', () => {
-    const body = {data: {commentId: 9}};
+    const body = {data: {comment_id: 9}};
 
     it('Should reject with unauthorised when currentUser is missing', async () => {
         const http = createHttpMock({currentUser: undefined, body}) as any;
-        const controller = new CommentReactionController({} as any, {} as any, {} as any);
+        const controller = new CommentReactionController({} as any);
         await expect(controller.deleteReaction(http.req, http.res, http.next)).rejects.toThrow('Unauthorised');
     });
 
@@ -119,7 +75,7 @@ describe('deleteReaction', () => {
             deleteUserReactionInComment: vi.fn().mockResolvedValue(false)
         };
         const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController(fakeReactionService as any, {} as any, {} as any);
+        const controller = new CommentReactionController(fakeReactionService as any);
         await controller.deleteReaction(http.req, http.res, http.next);
         expect(fakeReactionService.deleteUserReactionInComment).toHaveBeenCalledWith(2, 9);
         expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to delete reaction'}));
@@ -130,7 +86,7 @@ describe('deleteReaction', () => {
             deleteUserReactionInComment: vi.fn().mockRejectedValue(new Error('Field not found'))
         };
         const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController(fakeReactionService as any, {} as any, {} as any);
+        const controller = new CommentReactionController(fakeReactionService as any);
         const result = await controller.deleteReaction(http.req, http.res, http.next);
         expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Field not found'}));
         expect(result).toBe(false);
@@ -141,7 +97,7 @@ describe('deleteReaction', () => {
             deleteUserReactionInComment: vi.fn().mockResolvedValue(true)
         };
         const http = createHttpMock({currentUser: {id: 2}, body}) as any;
-        const controller = new CommentReactionController(fakeReactionService as any, {} as any, {} as any);
+        const controller = new CommentReactionController(fakeReactionService as any);
         const result = await controller.deleteReaction(http.req, http.res, http.next);
         expect(http.res.status).toHaveBeenCalledWith(201);
         expect(http.res.json).toHaveBeenCalledWith({success: true, data: true});

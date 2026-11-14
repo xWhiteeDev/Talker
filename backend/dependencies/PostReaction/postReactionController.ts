@@ -1,5 +1,5 @@
 import {ErrorHandler} from '../../handlers/errorHandler.js';
-import type {ICurrentUser} from '../Account/types.js';
+import type {CurrentUser} from '../Account/types.js';
 import type {IPostService} from '../Post/types.js';
 import type {IPostReactionsService, PostReactionInsertDTO} from './types.js';
 import type {Request, Response, NextFunction} from 'express';
@@ -12,15 +12,15 @@ export class PostReactionController {
   async add(req: Request, res: Response, next: NextFunction) {
     try {
       const reactionBody = req.body;
-      const user: ICurrentUser | undefined = req.currentUser;
+      const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
         throw new ErrorHandler('Unauthorized', 401);
       }
       const payload: PostReactionInsertDTO = {
-        authorId: user.id,
-        postId: reactionBody.postId,
+        author_id: user.id,
+        post_id: reactionBody.post_id,
       };
-      const canSeeThisPost = await this.postService.findById(user.id, reactionBody.postId);
+      const canSeeThisPost = await this.postService.findById(user.id, reactionBody.post_id);
       if (!canSeeThisPost) {
         throw new ErrorHandler('Access denied', 403);
       }
@@ -38,12 +38,12 @@ export class PostReactionController {
   }
   async deleteReaction(req: Request, res: Response, next: NextFunction) {
     const reactionBody = req.body.data;
-    const user: ICurrentUser | undefined = req.currentUser;
+    const user: CurrentUser | undefined = req.currentUser;
     if (!user) {
       throw new ErrorHandler('Unauthorised', 401);
     }
     try {
-      const result = await this.postReactionService.deleteUserReactionInPost(user.id, reactionBody.postId);
+      const result = await this.postReactionService.deleteUserReactionInPost(user.id, reactionBody.post_id);
       if (!result) {
         throw new ErrorHandler('Failed to delete reaction', 400);
       }

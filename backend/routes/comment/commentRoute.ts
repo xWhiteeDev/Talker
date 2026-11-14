@@ -1,17 +1,17 @@
 import express from 'express';
 import {isAccessTokenActive, isDataValid} from '../../middleware/middleware.js';
 import {commmentsController} from '../../loader/dependencyLoader.js';
-import type {IObjectRequirements} from '../../services/types.js';
+import type {ObjectRequirements} from '../../services/types.js';
 
 export const commmentRouter = express.Router();
-const commentConfig:IObjectRequirements = {
-    postId: {
+const commentConfig:ObjectRequirements = {
+    post_id: {
         type:'number',
         requirements:{
             canBeNull:false,
         }
     },
-    parentId: {
+    parent_id: {
         type:'number',
         requirements:{
             canBeNull:true
