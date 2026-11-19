@@ -44,7 +44,6 @@ export default function useIntersectionObserver<TPage, TData = InfiniteData<TPag
             if (entry.isIntersecting) {
                 if (isFetching || !hasNextPage) return;
                 await query.fetchNextPage();
-                console.log('Fetch next page');
             }
         }
     };

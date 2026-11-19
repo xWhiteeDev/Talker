@@ -25,8 +25,9 @@ export const useLike = () => {
             return result.data;
         }),
         onSuccess: ((updated: ModifiedReactionState, postId: number) => {
-            console.log('Succeed');
             query.setQueryData(['posts'], (old: InfiniteData<PostsPage>) => {
+                if (!old) return old;
+
                 const payload = {
                     ...old,
                     pages: old.pages.map(page => ({
@@ -37,6 +38,9 @@ export const useLike = () => {
                 return payload;
             });
             query.setQueryData(['posts', postId], (old: PostData) => old && updateObject(old, {...old, reaction_count: updated.reaction_count, user_reaction: updated.is_reacting}));
+            query.invalidateQueries({queryKey: ['profile']});
+          
+
         })
     });
     const reactComment = useMutation({
