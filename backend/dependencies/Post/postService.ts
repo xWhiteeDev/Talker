@@ -22,8 +22,8 @@ export class PostService implements IPostService {
     return postsToFeed;
   }
   async findByAuthor(userId: number, authorId: number): Promise<PostRow[] | null> {
-    const existingPost = await this.PostRepository.findByAuthor(userId, authorId);
-    return existingPost;
+    const existingPosts = await this.PostRepository.findByAuthor(userId, authorId);
+    return existingPosts && existingPosts.length > 0 ? existingPosts : null;
   }
   async insertPost(dto: PostInsertDTO, currentUserId: number, executor?: TExecutor): Promise<Post> {
     const authorAccount = await this.accountService.findUserById(dto.author_id);

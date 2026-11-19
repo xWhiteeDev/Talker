@@ -29,7 +29,7 @@ export class friendshipService implements IFriendshipService {
   }
   async findAllAcceptedRelations(userId: number): Promise<AcceptedRelationRow[] | null> {
     const relations = await this.FriendRepository.findAllAcceptedRelations(userId);
-    return relations ?? null;
+    return relations && relations.length > 0 ? relations : null;
   }
   async insertRelation(dto: FriendsRelationInsertDTO, executor?: TExecutor): Promise<boolean> {
     if (dto.user_id === dto.friend_id) throw new ErrorHandler('Cannot add yourself as friend', 400);
