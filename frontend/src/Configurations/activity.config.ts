@@ -1,11 +1,14 @@
 import type {ObjectRequirements} from "../Services/types";
 
+export const POST_TEXT_MAX_LENGTH = Number(import.meta.env['POST_TEXT_MAX_LENGTH'] ?? 130);
+export const POST_TOPIC_MAX_LENGTH = Number(import.meta.env['POST_TOPIC_MAX_LENGTH'] ?? 15);
+
 export const POST_ACTIVITY_CREATION_CONFIG: ObjectRequirements = {
     text: {
         type: 'string',
         requirements: {
             minLength: Number(import.meta.env['POST_TEXT_MIN_LENGTH'] ?? 1),
-            maxLength: Number(import.meta.env['POST_TEXT_MAX_LENGTH'] ?? 300),
+            maxLength: POST_TEXT_MAX_LENGTH,
             canBeNull: false,
             trimmed: true
         }
@@ -14,7 +17,7 @@ export const POST_ACTIVITY_CREATION_CONFIG: ObjectRequirements = {
         type: 'string',
         requirements: {
             minLength: Number(import.meta.env['POST_TOPIC_MIN_LENGTH'] ?? 1),
-            maxLength: Number(import.meta.env['POST_TOPIC_MAX_LENGTH'] ?? 30),
+            maxLength: POST_TOPIC_MAX_LENGTH,
             canBeNull: false,
             trimmed: true
         }
