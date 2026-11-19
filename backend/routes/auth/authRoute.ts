@@ -111,7 +111,7 @@ authRouter.post('/signup', signUpIpLimiter, signUpEmailLimiter, isDataValid(regi
 authRouter.post('/signin', signInIpLimiter, signInEmailLimiter, isDataValid(loginConfig), async (req, res, next) => {
   await authController.signIn(req, res, next);
 });
-authRouter.post('/logout', isAccessTokenActive(), async (_req, res, _next) => {
+authRouter.post('/logout', async (_req, res, _next) => {
   res.clearCookie('accessToken', ACCESS_TOKEN);
   res.clearCookie('refreshToken', REFRESH_TOKEN);
 
