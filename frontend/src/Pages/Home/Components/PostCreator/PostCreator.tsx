@@ -1,12 +1,13 @@
 import {useState} from "react";
 import Button from "../../../../Components/Button/Button";
-import EditableArea from "../../../../Components/EditableArea/EditableArea";
 import FlexContainer from "../../../../Components/FlexContainer/FlexContainer";
 import UserAvatar from "../../../../Components/User/UserAvatar/UserAvatar";
 import Interaction from "../../../../Components/Interactions/Interaction";
 import CustomText from "../../../../Components/CustomText/CustomText";
 import {usePosts, type PostInsertDTO} from "../../../../Hooks/usePosts";
 import {Icon} from "../../../../Components/Icon/Icon";
+import {POST_TEXT_MAX_LENGTH, POST_TOPIC_MAX_LENGTH} from "../../../../Configurations/activity.config";
+import EditableArea from "../../../../Components/EditableArea/EditableArea";
 
 interface PostCreatorProps {
     visiblityController: (state: boolean) => void;
@@ -18,8 +19,10 @@ export default function PostCreator(props: PostCreatorProps) {
     const [visibility, setVisibility] = useState<string>('Public');
     const posts = usePosts();
 
+    const isTooLong = (content?.trim().length ?? 0) > POST_TEXT_MAX_LENGTH || (topic?.trim().length ?? 0) > POST_TOPIC_MAX_LENGTH;
+
     const handleAddPost = () => {
-        if (!content) {
+        if (!content || isTooLong) {
             console.error('Failed to handle add post');
             return;
         }
@@ -29,24 +32,25 @@ export default function PostCreator(props: PostCreatorProps) {
         posts.add.mutate(payload, {onSuccess: () => props.visiblityController(false)});
     };
 
-    return <FlexContainer gap="0.5vh" borderRadius="10px" width="90%" min-height="35vh" height="auto" maxHeight="55vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
+    return <FlexContainer gap="0.5vh" borderRadius="10px" width="60%" min-height="35vh" height="auto" maxHeight="55vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
         <FlexContainer width="100%" height="auto" direction="row" alignItems="center">
-            <UserAvatar height="7vh" margin="0.4rem" aspectRatio="1/1" avatarUrl="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5wGIiW-L74Irgz9Bp81Vm4jEW8r4Nb7vLOLxFfHf_MA&s=10" isRounded />
+            <UserAvatar borderRadius="15px" height="7vh" margin="0.4rem" aspectRatio="1/1" avatarUrl="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5wGIiW-L74Irgz9Bp81Vm4jEW8r4Nb7vLOLxFfHf_MA&s=10" isRounded />
 
         </FlexContainer>
         <FlexContainer width="100%" padding="0.1rem" maxHeight="6vh" borderTop="1px solid gray" height="auto" >
-            <EditableArea cleanValue={!topic || topic.trim().length === 0} overflowWrap="anywhere" overflow="hidden" width={"100%"} height={"auto"} onInput={(e) => setTopic(e)} value={topic} placeholder="Topic" fontSize={"1.5rem"} fontWeight={"600"} />
+            <EditableArea fontSize="1.5rem" placeholder={'Example Topic'} value={topic ?? ''} onText={setTopic} />
         </FlexContainer>
         <FlexContainer width="100%" padding="0.1rem" height="auto" overflowY="auto" maxHeight="35vh">
-            <EditableArea cleanValue={!content || content.trim().length === 0} overflowWrap="anywhere" overflow="hidden" width={"100%"} height={"auto"} onInput={(e) => setContent(e)} value={content} placeholder="Provide your content here..." fontSize={"1.2rem"} fontWeight={"600"} borderBottom={"1px solid gray"} />
+            <EditableArea placeholder={`Nice weather we've innit?`} fontSize="1.2rem" value={content ?? ''} onText={setContent} />
         </FlexContainer>
         <FlexContainer width="100%" gap="0.2rem" height="auto" direction="row" alignItems="center" justifyContent="flex-start" >
             <Toolbar />
             <Settings setVisibility={(state) => setVisibility(state)} visibility={visibility} />
 
             <FlexContainer width="70%" height="auto" direction="row" alignItems="center" justifyContent="flex-end" gap="0.5rem" >
-                {content && <CharacterCounter text={content} maxLength={300} />}
-                {content && <Button onClick={handleAddPost} text="Publish" backgroundColor="#0000" fontSize="1rem" fontWeight="600" padding="0.15rem" withoutShadow borderRadius="10px" border="1px solid black" />}
+                {topic && <CharacterCounter text={topic} maxLength={POST_TOPIC_MAX_LENGTH} />}
+                {content && <CharacterCounter text={content} maxLength={POST_TEXT_MAX_LENGTH} />}
+                {content && <Button onClick={handleAddPost} text="Publish" backgroundColor="#0000" fontSize="1rem" fontWeight="600" padding="0.15rem" withoutShadow borderRadius="10px" border="1px solid black" disabled={isTooLong} />}
             </FlexContainer>
         </FlexContainer>
 
@@ -68,7 +72,7 @@ interface CharacterCounterProps {
     maxLength: number;
 }
 const CharacterCounter = (props: CharacterCounterProps) => {
-    return <CustomText text={`${props.text.length} / ${props.maxLength}`} fontWeight="600" />;
+    return <CustomText backgroundColor="rgba(0, 0, 0, 0.12)" padding="0.2rem" borderRadius="15px" text={`${props.text.length} / ${props.maxLength}`} fontWeight="600" />;
 };
 
 const OPTIONS = [
