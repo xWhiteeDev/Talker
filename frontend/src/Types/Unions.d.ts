@@ -6,3 +6,4 @@ export type TButtonType = 'submit' | 'button' | 'reset';
 export type TTextAlign = 'center' | 'start' | 'end';
 export type TItemsDirection = 'center' | 'start' | 'end';
 export type TInputMode = "email" | "text" | "search" | "none" | "tel" | "url" | "numeric" | "decimal" | undefined
+export type TRelation = null | 'pending' | 'accepted'
