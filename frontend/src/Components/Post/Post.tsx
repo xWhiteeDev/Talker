@@ -29,7 +29,7 @@ interface PostProps {
 
   likeCount: number;
   commentsCount: number;
-  onReactionAdd(postid: number): Promise<ModifiedReactionState | undefined>;
+  onReactionAdd(postid: number): void;
   onFocus(id: number): void;
 }
 
@@ -47,7 +47,7 @@ export default function Post(props: PostProps) {
   return (
     <div
       className={style.container}
-      style={{position: 'relative', borderBottom: '1px solid gray', backgroundColor: props.backgroundColor, width: props.width, height: props.height}}
+      style={{position: 'relative', borderRadius: '10px', backgroundColor: props.backgroundColor ?? 'white', width: props.width, height: props.height}}
 
     >
       <div className={style.optionsContainer}>
@@ -63,7 +63,7 @@ export default function Post(props: PostProps) {
         />
       </div>
       <FlexContainer width="100%" height="7vh" padding="0.2rem" direction="row" alignItems="center" gap="0.4rem">
-        <UserAvatar isRounded avatarUrl={props.avatarUrl} height="5vh" aspectRatio="1/1" />
+        <UserAvatar borderRadius='10px' avatarUrl={props.avatarUrl} height="5vh" aspectRatio="1/1" />
 
         <FlexContainer width="25%" height="100%" direction="column" justifyContent="center">
           <CustomText text={props.authorName} color="black" fontWeight="600" fontSize="1rem" />
@@ -73,7 +73,7 @@ export default function Post(props: PostProps) {
           </FlexContainer>
         </FlexContainer>
       </FlexContainer>
-      <div style={{width: 'auto', height: 'auto',cursor:'pointer'}} onClick={() => {props.onFocus(props.id);}}>
+      <div style={{width: 'auto', height: 'auto', cursor: 'pointer'}} onClick={() => {props.onFocus(props.id);}}>
         {(props.topic &&
           <div className={style.topic}>
             <span>{props.topic}</span>

@@ -7,9 +7,8 @@ import Feed from './Layouts/Feed/Feed';
 import Options from './Layouts/Options/Options';
 import UserSide from './Layouts/UserSide/UserSide';
 import Search from './Layouts/Search/Search';
-import {Outlet, useNavigate} from 'react-router-dom';
+import { useNavigate} from 'react-router-dom';
 import {Icon} from '../../Components/Icon/Icon';
-import Shortcuts from './Layouts/Shortcuts/Shortcuts';
 
 export default function Home() {
   const {user, logout} = useAuth();
@@ -35,15 +34,12 @@ export default function Home() {
           backgroundColor="white"
           borderRadius="10px"
           lastName={user.lastName}
-          username="not-completed"
+          username="WhiteeDev"
           avatarUrl={debugAvatar}
         />
       </div>
       <div className={style.feedLayer}>
         <Feed />
-      </div>
-      <div className={style.shortcuts}>
-        <Shortcuts />
       </div>
       <div className={style.sideLayout}>
         <Side />

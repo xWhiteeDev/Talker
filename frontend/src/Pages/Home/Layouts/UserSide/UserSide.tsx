@@ -8,7 +8,7 @@ import type { UserLayoutProps } from './types';
 export default function UserSide(props: UserLayoutProps) {
   return (
     <FlexContainer width={props.width ?? '100%'} height={props.height ?? '100%'} direction="column" backgroundColor={props.backgroundColor} borderRadius={props.borderRadius} justifyContent="flex-start" alignItems="center" gap="0.3rem">
-      <UserAvatar isRounded avatarUrl={props.avatarUrl} margin="1rem" height='13vh' aspectRatio='1/1' />
+      <UserAvatar borderRadius='100%' avatarUrl={props.avatarUrl} margin="1rem" height='13vh' aspectRatio='1/1' />
       <CustomText text={`${props.firstName} ${props.lastName}`} color="black" fontWeight="600" fontSize="1.3rem" />
       <CustomText text={`@${props.username}`} color="#1111116c" fontWeight="600" fontSize="1.3rem" />
       <FlexContainer
