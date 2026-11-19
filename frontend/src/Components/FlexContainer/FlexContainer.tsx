@@ -2,8 +2,8 @@ import type React from 'react';
 import type {TFlexDirection, TFlexPosition, TPositionUnion} from '../../Types/Unions';
 
 interface ContainerProps {
-  width: string;
-  height: string;
+  width?: string;
+  height?: string;
   position?: TPositionUnion;
   justifyContent?: TFlexPosition;
   direction?: TFlexDirection;
@@ -42,7 +42,12 @@ interface ContainerProps {
   bottom?: string;
   blur?: string;
   transform?: React.CSSProperties['transform'];
-
+  backgroundImage?: React.CSSProperties['backgroundImage'];
+  backgroundPosition?: React.CSSProperties['backgroundPosition'];
+  backgroundSize?: React.CSSProperties['backgroundPosition'];
+  backgroundClip?: React.CSSProperties['backgroundClip'];
+  aspectRatio?: string;
+  cursor?: React.CSSProperties['cursor'];
 }
 
 function FlexContainer({
@@ -83,6 +88,12 @@ function FlexContainer({
   blur,
   bottom,
   transform,
+  backgroundImage,
+  backgroundClip,
+  backgroundPosition,
+  backgroundSize,
+  aspectRatio,
+  cursor,
   onBlur,
   onClick
 }: ContainerProps) {
@@ -98,7 +109,7 @@ function FlexContainer({
         display: 'flex',
         justifyContent,
         alignItems,
-
+        aspectRatio,
         flexDirection: direction,
         padding,
         borderRadius,
@@ -125,7 +136,12 @@ function FlexContainer({
         filter: blur ? `blur(${blur})` : '',
         transform,
         right,
-        left
+        left,
+        backgroundPosition,
+        backgroundSize,
+        backgroundClip,
+        backgroundImage: `url(${backgroundImage})`,
+        cursor
       }}
       ref={ref}
       onBlur={onBlur}

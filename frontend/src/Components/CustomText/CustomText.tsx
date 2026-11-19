@@ -18,13 +18,20 @@ interface CustomTextProps {
   backgroundColor?: string;
   width?: string;
   borderRadius?: string;
-  maxHeight?:string
+  maxHeight?: string;
+  whiteSpace?: React.CSSProperties['whiteSpace'];
+  overflow?: React.CSSProperties['overflow'];
+  textOverflow?: React.CSSProperties['textOverflow'];
+  height?:React.CSSProperties['height']
 }
 
 function CustomText(props: CustomTextProps) {
   return (
     <span
       style={{
+        whiteSpace:props.whiteSpace,
+        overflow: props.overflow,
+        textOverflow: props.textOverflow,
         color: props.color,
         textAlign: props.textAlign,
         fontSize: props.fontSize ?? '1rem',
@@ -38,10 +45,11 @@ function CustomText(props: CustomTextProps) {
         pointerEvents: props.pointerEvents,
         backgroundColor: props.backgroundColor,
         width: props.width,
+        height:props.height,
         borderRadius: props.borderRadius,
-        overflowY:'auto',
-        overflowWrap: 'anywhere',
-        maxHeight:props.maxHeight
+        maxHeight: props.maxHeight,
+        userSelect:'none',
+        touchAction:'none'
       }}
       className={props.className}
     >
