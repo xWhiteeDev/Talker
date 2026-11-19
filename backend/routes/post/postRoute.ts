@@ -14,7 +14,7 @@ const config: ObjectRequirements = {
     requirements: {
       trimmed: true,
       minLength: Number(process.env['POSTS_CONTENT_MIN_LENGTH'] ?? 1),
-      maxLength: Number(process.env['POSTS_CONTENT_MAX_LENGTH'] ?? 300),
+      maxLength: Number(process.env['POSTS_CONTENT_MAX_LENGTH'] ?? 130),
     },
   },
   topic: {
@@ -23,7 +23,7 @@ const config: ObjectRequirements = {
       trimmed: true,
       canBeNull:true,
       minLength: Number(process.env['POSTS_TOPIC_MIN_LENGTH'] ?? 1),
-      maxLength: Number(process.env['POSTS_TOPIC_MAX_LENGTH'] ?? 300),
+      maxLength: Number(process.env['POSTS_TOPIC_MAX_LENGTH'] ?? 15),
     }
   },
   visible_for: {
