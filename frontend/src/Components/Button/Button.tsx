@@ -28,11 +28,11 @@ function Button(props: ButtonProps) {
         gap: props.gap,
         borderRadius: props.borderRadius,
         aspectRatio: props.aspectRatio,
-        position:props.position,
-        top:props.top,
-        bottom:props.bottom,
-        right:props.right,
-        left:props.left
+        position: props.position,
+        top: props.top,
+        bottom: props.bottom,
+        right: props.right,
+        left: props.left
       }}
     >
       {props.icon && (

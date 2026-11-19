@@ -50,7 +50,7 @@ function Input(props: InputProps) {
       <input
         inputMode={props.inputMode}
         autoComplete={props.autoComplete}
-        value={props.value}
+        value={props.value ?? ''}
         min={props.min}
         max={props.max}
         minLength={props.minLength}

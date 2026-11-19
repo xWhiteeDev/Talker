@@ -76,7 +76,7 @@ export function Icon({
       className={className}
       onMouseEnter={() => onHover?.(name)}
       onClick={() => onClick?.(name)}
-      style={{display: 'flex', alignItems: iconAlign , aspectRatio, cursor: 'pointer', backgroundColor, borderRadius, padding}}
+      style={{display: 'flex', alignItems: iconAlign , aspectRatio, cursor: 'inherit', backgroundColor, borderRadius, padding}}
       dangerouslySetInnerHTML={{__html: html}}
     />
   );
