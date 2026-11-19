@@ -1,3 +1,4 @@
+import type React from 'react';
 import style from './UserAvatar.module.css';
 type TAvatarShape = 'rounded' | 'circle' | 'box';
 interface UserAvatarProps {
@@ -7,10 +8,14 @@ interface UserAvatarProps {
   width?: string;
   height?: string;
   aspectRatio?: string;
-  border?:string;
-  isRounded?:boolean
+  border?: string;
+  isRounded?: boolean;
+  borderRadius?: string;
+  position?: React.CSSProperties['position'];
+  bottom?: string;
+  transform?: React.CSSProperties['transform'];
 }
 
 export default function UserAvatar(props: UserAvatarProps) {
-  return <img className={style.container} style={{ ...props,objectFit:'cover' ,borderRadius:props.isRounded ? '50%': '0%' }} src={props.avatarUrl} alt={'User avatar'} />;
+  return <img className={style.container} style={{...props, objectFit: 'cover'}} src={props.avatarUrl} alt={'User avatar'} />;
 }
