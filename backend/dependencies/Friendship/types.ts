@@ -16,7 +16,7 @@ export interface IFriendshipService {
   findRelationByUserId(id: number): Promise<FriendsRelation[]  | null>;
   findRelationBetween(userId: number, otherId: number, status?: string): Promise<FriendsRelation | null>;
   findAllAcceptedRelations(userId: number): Promise<AcceptedRelationRow[] | null>;
-  insertRelation(dto: FriendsRelationInsertDTO, executor:TExecutor): Promise<boolean>;
+  insertRelation(dto: FriendsRelationInsertDTO, executor?:TExecutor): Promise<boolean>;
   updateRelation(userId: number, otherId: number, dto: FriendsRelationUpdateDTO, executor:TExecutor): Promise<boolean>;
   removeRelation(userId: number, otherId: number): Promise<boolean>;
   acceptRelation(userId: number, otherId: number): Promise<boolean>;
