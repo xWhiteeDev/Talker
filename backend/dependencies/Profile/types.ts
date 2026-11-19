@@ -1,0 +1,44 @@
+import type {Request, Response, NextFunction} from 'express';
+import type {Post} from '../Post/types.js';
+interface IProfileService {
+  getPosts(userId: number, profileId: number): Promise<Post[] | null>;
+  getFriends(userId: number, profileId: number): Promise<ProfileFriendsData[] | null>;
+  getHeader(userId: number, profileId: number): Promise<ProfileHeaderData | null>;
+  getInfo(userId: number, profileId: number): Promise<ProfileInfoData | null>;
+}
+interface IProfileController {
+  getPosts(req: Request, res: Response, next: NextFunction): Promise<boolean>;
+  getFriends(req: Request, res: Response, next: NextFunction): Promise<boolean>;
+  getHeader(req: Request, res: Response, next: NextFunction): Promise<boolean>;
+  getInfo(req: Request, res: Response, next: NextFunction): Promise<boolean>;
+
+}
+
+
+
+
+interface ProfileHeaderData {
+  full_name: string;
+  username: string;
+  description?: string;
+  role?: string;
+}
+export interface ProfileInfoData {
+  living_place?: string | null;
+  gender?: string | null;
+  birthday?: string | null;
+  created_at?: string | null;
+}
+
+export interface ProfileFriendsData {
+  full_name: string;
+  id: number;
+}
+
+export interface ProfileFriendShape {
+  full_name: string;
+  id: number;
+}
+
+
+export type {IProfileService, IProfileController, ProfileHeaderData};
