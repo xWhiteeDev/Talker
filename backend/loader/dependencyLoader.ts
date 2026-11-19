@@ -28,6 +28,10 @@ import {PersonalRepository} from '../dependencies/Personal/PersonalRepository.js
 import {PersonalService} from '../dependencies/Personal/PersonalService.js';
 import {TransactionRunner} from '../database/helper/transactionRunner.js';
 import {SearchRepository} from '../dependencies/Search/SearchRepository.js';
+import {ProfileService} from '../dependencies/Profile/profileService.js';
+import {ProfileController} from '../dependencies/Profile/profileController.js';
+import {BlockedAccountsRepository} from '../dependencies/BlockedAccounts/BlockedAccountsRepository.js';
+import {BlockedAccountsService} from '../dependencies/BlockedAccounts/BlockedAccountsService.js';
 
 export const dbPool = createPool();
 const accountRepository = new AccountRepository(dbPool);
@@ -60,11 +64,16 @@ export const searchController = new SearchController(searchService);
 const personalRepository = new PersonalRepository(dbPool);
 const personalService = new PersonalService(personalRepository);
 
+const blockedRepository = new BlockedAccountsRepository(dbPool);
+const blockedService = new BlockedAccountsService(blockedRepository);
+
 
 const codeRepository = new CodeRepository(dbPool);
 const codeService = new CodeService(codeRepository, accountService, Emailer);
 const transactionRunner = new TransactionRunner(dbPool);
 
+const profileService = new ProfileService(accountService, postService, friendsService, personalService, blockedService);
+export const profileController = new ProfileController(profileService);
 export const authService = new AuthService(accountService, personalService, codeService, Emailer, transactionRunner);
 export const authController = new AuthController(authService);
 export const codeController = new CodeController(codeService);
