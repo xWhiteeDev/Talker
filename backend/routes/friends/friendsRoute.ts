@@ -6,16 +6,13 @@ import {isAccessTokenActive} from '../../middleware/middleware.js';
 export const friendsRouter = express.Router();
 
 
-friendsRouter.post('/invites', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
+friendsRouter.post('/', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
     await friendsController.setRelation(req, res, next);
 });
 
-friendsRouter.patch('/invites', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
+friendsRouter.patch('/', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
     await friendsController.acceptRelation(req, res, next);
 });
-friendsRouter.delete('/invites', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
+friendsRouter.delete('/', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
     await friendsController.removeRelation(req, res, next);
 });
-// friendsRouter.get('/invites/:otherid', isAccessTokenActive(), validateOtherUser(), async (req, res, next) => {
-//     await friendsController.areInRelation(req, res, next);
-// }); TODO: Unused route for that moment
