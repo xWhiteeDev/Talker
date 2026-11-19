@@ -1,46 +1,60 @@
-import {useEffect, useRef, useState} from 'react';
-import type {EditableAreaProps} from './types';
-import CustomText from '../CustomText/CustomText';
-import FlexContainer from '../FlexContainer/FlexContainer';
-import {Icon} from '../Icon/Icon';
+import {useEffect, useRef, useState} from "react";
+export interface EditableAreaProps {
+    placeholder: string;
+    fontSize?: string;
+    onText?: (value: string) => void;
+    value: string;
+    onEnter?: () => void;
+
+}
+
+
+//KNOWED BUG! I KNOW ABOUT BUGGY CURSOR! IT WILL BE FIXED IN FUTURE! 
+//KNOWED BUG! I KNOW ABOUT BUGGY CURSOR! IT WILL BE FIXED IN FUTURE! 
+//KNOWED BUG! I KNOW ABOUT BUGGY CURSOR! IT WILL BE FIXED IN FUTURE! 
+//KNOWED BUG! I KNOW ABOUT BUGGY CURSOR! IT WILL BE FIXED IN FUTURE! 
+//KNOWED BUG! I KNOW ABOUT BUGGY CURSOR! IT WILL BE FIXED IN FUTURE! 
 
 export default function EditableArea(props: EditableAreaProps) {
-  const [hasText, setHasText] = useState(false);
-  const reference = useRef<HTMLDivElement | null>(null);
+    const reference = useRef<HTMLDivElement>(null);
+    const [isActive, setAsActive] = useState<boolean>(false);
+    useEffect(() => {
+        if (reference.current) {
+            const text = reference.current.textContent;
+            if (isActive) {
+                if (text.trim().length == 0 || text.trim() === '') {
+                    reference.current.textContent = props.placeholder;
+                } else {
+                    reference.current.textContent = props.value;
+                }
 
-  useEffect(() => {
-    if (reference.current && props.cleanValue === true) {
-      reference.current.textContent = '';
-      setHasText(false);
-    }
-  }, [props.cleanValue]);
+            }
+            else {
+                if (text.trim().length === 0) {
+                    reference.current.textContent = props.placeholder;
+                }
+            }
 
-  return (
-    <>
-      <div
+        }
+    }, [isActive]);
+    return <div
         ref={reference}
-        contentEditable
-        style={{
-          ...props,
-          display: 'flex',
-          cursor: 'pointer',
-          outline: 'none',
-          fontSize: props.fontSize,
+        contentEditable='plaintext-only'
+        onFocus={() => setAsActive(true)}
+        onBlur={() => setAsActive(false)}
+        onKeyDown={(ev) => {
+            if (ev.key.toLowerCase() === 'enter') {
+                if (props.onEnter) {props.onEnter();};
+            }
         }}
-        onFocus={() => props.onFocus?.(true)}
-        onInput={(e) => {
-          const content = e.currentTarget.textContent ?? '';
-          const isEmpty = content.trim().length === 0;
-          setHasText(!isEmpty);
-          props.onInput?.(isEmpty ? undefined : content);
-        }}
-      />
-      {!hasText && (
-        <FlexContainer justifyContent='flex-start' alignItems='flex-start' height='auto' width='auto'  position='absolute' pointerEvents={"none"} direction='row' /* ...jak miałeś... */>
-          {props.icon && <Icon name={props.icon} width='25' height='25' />}
-          <CustomText pointerEvents='none' text={props.placeholder} fontSize={props.fontSize} color='#000000a6' />
-        </FlexContainer>
-      )}
-    </>
-  );
+        style={{alignContent: 'safe center', marginLeft: '5px', outline: 'none', inset: 'none', minHeight: '2.35lh', border: 'none', fontSize: props.fontSize, width: '97%', overflowY: 'auto', height: 'auto', maxHeight: '25vh'}}
+        onInput={(el) => {
+            const text = el.currentTarget.textContent;
+            if (!text.trim()) {
+                setAsActive(text.trim() == '');
+            }
+            props.onText && props.onText(text);
+        }}>
+
+    </div>;
 }
