@@ -43,7 +43,7 @@ export interface ContentCreatorProps {
     fullName?: string;
     avatar?: string;
     boxShadow?: string;
-    placeholder?: string;
+    placeholder: string;
     placeholderIco?: IconName;
     topic?: string;
     buttonText?: string;
