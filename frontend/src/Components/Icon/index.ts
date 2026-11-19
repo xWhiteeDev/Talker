@@ -46,6 +46,14 @@ import add_post from '../../Assets/Icons/ico_add_post.svg?raw';
 import sad from '../../Assets/Icons/ico_sad.svg?raw';
 import reply from '../../Assets/Icons/ico_reply.svg?raw';
 import talker from '../../Assets/Icons/ico_talker.svg?raw';
+import disabled from '../../Assets/Icons/ico_block.svg?raw';
+import birthday from '../../Assets/Icons/ico_birthday.svg?raw';
+import gender from '../../Assets/Icons/ico_gender.svg?raw';
+import send from '../../Assets/Icons/ico_send.svg?raw'
+import clock from '../../Assets/Icons/ico_clock.svg?raw'
+import deny from '../../Assets/Icons/ico_deny.svg?raw'
+import remove from '../../Assets/Icons/ico_remove.svg?raw'
+import wait from '../../Assets/Icons/ico_wait.svg?raw';
 
 export const Icons = {
     add_user,
@@ -93,7 +101,15 @@ export const Icons = {
     add_post,
     sad,
     reply,
-    talker
+    talker,
+    disabled,
+    birthday,
+    gender,
+    send,
+    clock,
+    deny,
+    remove,
+    wait
 } as const;
 
 export type IconName = keyof typeof Icons;
