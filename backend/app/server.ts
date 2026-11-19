@@ -14,6 +14,7 @@ import jwt from 'jsonwebtoken';
 import {codeRouter} from '../routes/code/codeRoute.js';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import {profileRouter} from '../routes/profile/profileRoute.js';
 dotEnv.config();
 
 
@@ -49,16 +50,16 @@ const corsOptions = {
   optionsSuccessStatus: 204,
 };
 
-// const rateLimiter = rateLimit({
-//   windowMs: Number(process.env['TALKER_SERVER_RATE_LIMITER_WINDOW_MS'] ?? 900000),
-//   limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 100000000000000000000),
-//   standardHeaders: true,
-//   legacyHeaders: false,
-//   ipv6Subnet: 56,
-// });
+const rateLimiter = rateLimit({
+  windowMs: Number(process.env['TALKER_SERVER_RATE_LIMITER_WINDOW_MS'] ?? 900000),
+  limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 100000000000000000000),
+  standardHeaders: true,
+  legacyHeaders: false,
+  ipv6Subnet: 56,
+});
 
 
-// app.use(rateLimiter);
+app.use(rateLimiter);
 app.use(cors(corsOptions));
 app.use(helmet());
 app.use(express.json());
@@ -71,6 +72,8 @@ app.use('/api/commentReactions', commentReactionRouter);
 app.use('/api/search', searchRouter);
 app.use('/api/friends', friendsRouter);
 app.use('/api/code', codeRouter);
+app.use('/api/profile', profileRouter);
+
 app.use(globalMiddleware);
 
 
