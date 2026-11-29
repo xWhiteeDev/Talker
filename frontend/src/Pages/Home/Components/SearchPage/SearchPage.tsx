@@ -6,13 +6,14 @@ import {Icon} from "../../../../Components/Icon/Icon";
 import {debugAvatar} from "../../../../Assets/debug";
 import {useSearch} from "../../../../Hooks/useSearch";
 import type {SearchResult} from "../../../../Types/components/Search";
+import Button from "../../../../Components/Button/Button";
 
 export default function SearchPage() {
     const {query} = useParams();
     const nav = useNavigate();
     const search = useSearch(query);
 
-    return <FlexContainer width="100%" height="100%" direction="column" alignItems="center" overflowY="auto" padding="1rem" gap="0.6rem">
+    return <FlexContainer width="100%" height="95%" direction="column" alignItems="center" overflowY="auto" padding="1rem" gap="0.6rem">
         <CustomText text={`Search results for "${query ?? ''}"`} fontSize="1.4rem" fontWeight="600" />
         {search.isPending && <CustomText text="Searching..." fontSize="1.1rem" />}
         {search.isError && <CustomText text="Search failed, try again later." fontSize="1.1rem" fontWeight="600" />}
@@ -24,12 +25,16 @@ export default function SearchPage() {
     </FlexContainer>;
 }
 
-function SearchResultItem(props: SearchResult & {onClick: () => void}) {
-    return <FlexContainer width="95%" height="8vh" alignItems="center" backgroundColor="#e6e5e5" borderRadius="10px" padding="0.4rem" gap="0.8rem" direction="row" onClick={props.onClick}>
-        <UserAvatar isRounded avatarUrl={props.avatar || debugAvatar} height="90%" aspectRatio="1/1" />
+function SearchResultItem(props: SearchResult & {onClick: () => void;}) {
+    return <FlexContainer position="relative" width="70%" height="8vh" alignItems="center" backgroundColor="#ffffff" borderRadius="10px" padding="0.4rem" gap="0.8rem" direction="row" >
+        <UserAvatar borderRadius="15px" avatarUrl={props.avatar || debugAvatar} height="90%" aspectRatio="1/1" />
         <FlexContainer width="auto" justifyContent="center" height="100%" direction="column">
             <CustomText text={props.full_name} fontSize="1.1rem" fontWeight="600" />
             <CustomText text={props.type} fontSize="0.8rem" fontWeight="400" />
+        </FlexContainer>
+        <FlexContainer position="absolute" right="4%" height="100%" width="5vw" justifyContent="center" alignItems="center">
+            <Button onClick={props.onClick} backgroundColor="rgba(0, 0, 0, 0.04)" border="1px solid rgba(0, 0, 0, 0.21)" icon="circle_up" withoutShadow textAlign="center" itemsAlignPosition="center" iconHeight="28" height="min-content" width="min-content" aspectRatio="1/1" iconWidth="28" borderRadius="100px" />
+
         </FlexContainer>
     </FlexContainer>;
 }

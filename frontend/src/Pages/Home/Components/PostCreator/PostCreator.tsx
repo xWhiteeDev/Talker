@@ -32,7 +32,7 @@ export default function PostCreator(props: PostCreatorProps) {
         posts.add.mutate(payload, {onSuccess: () => props.visiblityController(false)});
     };
 
-    return <FlexContainer gap="0.5vh" borderRadius="10px" width="60%" min-height="35vh" height="auto" maxHeight="55vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
+    return <FlexContainer gap="0.5vh" borderRadius="10px" width="30%" min-height="35vh" height="auto" maxHeight="55vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
         <FlexContainer width="100%" height="auto" direction="row" alignItems="center">
             <UserAvatar borderRadius="15px" height="7vh" margin="0.4rem" aspectRatio="1/1" avatarUrl="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5wGIiW-L74Irgz9Bp81Vm4jEW8r4Nb7vLOLxFfHf_MA&s=10" isRounded />
 
@@ -60,10 +60,10 @@ export default function PostCreator(props: PostCreatorProps) {
 
 const Toolbar = () => {
     return <FlexContainer width="auto" height="5vh" gap="0.58rem" alignItems="center" justifyContent="flex-start">
-        <Interaction interactionIcon={"photo_upload"} width={"25"} height={"25"} isInteracted={false} defaultInteractionColor={""} />
-        <Interaction interactionIcon={"gif"} width={"25"} height={"25"} isInteracted={false} defaultInteractionColor={""} />
-        <Interaction interactionIcon={"tag"} width={"25"} height={"25"} isInteracted={false} defaultInteractionColor={""} />
-        <Interaction interactionIcon={"pin_place"} width={"25"} height={"25"} isInteracted={false} defaultInteractionColor={""} />
+        <Interaction interactionIcon={"photo_upload"} width={"25"} height={"25"} isInteracted={false} defaultColor={"black"} interactionColor="gray" />
+        <Interaction interactionIcon={"gif"} width={"25"} height={"25"} isInteracted={false} defaultColor={"black"} interactionColor="gray" />
+        <Interaction interactionIcon={"tag"} width={"25"} height={"25"} isInteracted={false} defaultColor={"black"} interactionColor="gray" />
+        <Interaction interactionIcon={"pin_place"} width={"25"} height={"25"} isInteracted={false} defaultColor={"black"} interactionColor="gray" />
     </FlexContainer>;
 };
 

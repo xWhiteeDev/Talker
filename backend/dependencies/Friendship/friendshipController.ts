@@ -31,7 +31,7 @@ export class friendshipController implements IFriendshipController {
         throw new ErrorHandler('Unauthorised', 401);
       }
 
-      const otherId = req.body.profileID;
+      const otherId = req.body.profileId;
       if (!otherId || isNaN(otherId) || typeof otherId == 'string' || otherId < 0) {
         res.status(400).json({success: false});
         return false;
@@ -63,7 +63,7 @@ export class friendshipController implements IFriendshipController {
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
-      const otherId = req.body.profileID;
+      const otherId = req.body.profileId;
       if (!otherId || isNaN(otherId) || typeof otherId === 'string' || otherId < 0) {
         res.status(400).json({success: false});
         return false;
@@ -82,7 +82,7 @@ export class friendshipController implements IFriendshipController {
       if (!user) {
         throw new ErrorHandler('Unauthorised', 401);
       }
-      const otherId = req.body.profileID;
+      const otherId = req.body.profileId;
       if (!otherId || isNaN(otherId) || otherId < 0) {
         res.status(400).json({success: false});
         return false;

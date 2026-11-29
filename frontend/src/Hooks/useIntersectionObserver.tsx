@@ -1,14 +1,8 @@
-import {keepPreviousData, QueryClient, useInfiniteQuery, type InfiniteData, type QueryFunctionContext, type QueryMeta} from "@tanstack/react-query";
+import {useInfiniteQuery, type InfiniteData, type QueryFunctionContext} from "@tanstack/react-query";
 import {useEffect, useRef} from "react";
 
 
-interface InfiniteQueryFunctionParams {
-    client: QueryClient;
-    queryKey: string[];
-    signal: AbortSignal;
-    pageParam: unknown;
-    meta: QueryMeta | undefined;
-}
+
 
 export interface IntersectionObserverProps {
     infiniteQueryFn: () => void;
@@ -36,9 +30,12 @@ export default function useIntersectionObserver<TPage, TData = InfiniteData<TPag
         select: transformData as ((data: InfiniteData<TPage, unknown>) => TData) | undefined,
         staleTime,
         enabled,
-        refetchOnWindowFocus: false
+        refetchOnWindowFocus: false,
+        retry: 0
     });
+
     const {hasNextPage, isFetching} = query;
+
     const defaultIntersectionCallback = async (entries: IntersectionObserverEntry[]) => {
         for (const entry of entries) {
             if (entry.isIntersecting) {

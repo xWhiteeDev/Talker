@@ -17,27 +17,31 @@ class ProfileService implements IProfileService {
   async getHeader(userId: number, profileId: number): Promise<ProfileHeaderData | null> {
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
-    const personal = await this.personalService.getPersonal(userId);
+    const personal = await this.personalService.getPersonal(profileId);
     if (!personal) return null;
     return {full_name: personal.first_name + ' ' + personal.last_name, username: 'Hardcoded_username'};
   }
   async getInfo(userId: number, profileId: number): Promise<ProfileInfoData | null> {
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
-    const personal = await this.personalService.getPersonal(userId);
+    const personal = await this.personalService.getPersonal(profileId);
     if (!personal) return null;
     const account = await this.accountService.findUserById(profileId);
+    if (!account) return null;
+    const relation = await this.friendshipsService.findRelationBetween(userId, profileId);
     return {
       living_place: personal.living_place,
       birthday: personal.birth_date,
       created_at: account?.created_at ?? null,
-      gender: personal.gender
+      gender: personal.gender,
+      isClientProfile: account.id === userId,
+      relation: relation
     };
   }
-  async getPosts(userId: number, profileId: number): Promise<Post[] | null> {
+  async getRelatedWithAuthor(userId: number, profileId: number, lastPostId: number | null): Promise<Post[] | null> {
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
-    const posts = await this.postService.findByAuthor(userId, profileId);
+    const posts = await this.postService.getRelatedWithAuthor(userId, profileId,lastPostId);
     return posts;
   }
   async getFriends(userId: number, profileId: number): Promise<ProfileFriendShape[] | null> {

@@ -127,7 +127,6 @@ export class CommentsRepository implements ICommentsRepository {
   async findCommentsForPostWithUser(postId: number, userId: number): Promise<ShortCommentInfoRow | null> {
     const query: string = 'SELECT (SELECT COUNT(*) FROM comments WHERE post_id=:postId) AS comments, EXISTS(SELECT 1 FROM comments WHERE post_id=:postId AND user_id=:userId) AS is_user_interacted';
     const [[result]] = await this.pool.query<ShortCommentInfoRow[]>(query, {postId, userId});
-    console.log(`FindCommentsForPostWithUser: ${JSON.stringify(result)}`);
     return result ?? null;
   }
 }

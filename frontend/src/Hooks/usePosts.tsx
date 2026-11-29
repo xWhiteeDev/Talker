@@ -1,7 +1,6 @@
 import {useAPI} from './useAPI';
 import type {PostData, PostsPage} from '../Types/components/PostData';
 import {useMutation, useQueryClient, type InfiniteData, type QueryFunctionContext} from '@tanstack/react-query';
-import type {ProfileData} from '../Types/queries/queries';
 
 export interface PostInsertDTO {
   text: string;
@@ -13,11 +12,15 @@ export function usePosts() {
   const {request} = useAPI();
   const queryClient = useQueryClient();
   const load = async (param: QueryFunctionContext) => {
-    console.log(param.pageParam);
     const result = await request<PostsPage>(`/api/posts/`, 'GET', {query: {cursor: param.pageParam}});
     if (!result.success || !result.data) throw new Error('Failed to load posts');
     return result.data;
 
+  };
+  const loadPersonalDynamically = async (params: QueryFunctionContext) => {
+    const result = await request<PostsPage>(`/api/profile/posts/dynamic`, 'GET', {query: {next_cursor: params.pageParam['next_cursor'] , profileId: params.pageParam['profileId']}});
+    if (!result.success || !result.data) throw new Error('Failed to load posts');
+    return result.data;
   };
   const add = useMutation({
     mutationFn: async (payload: PostInsertDTO) => {
@@ -43,20 +46,23 @@ export function usePosts() {
   });
   const addToPersonalProfile = useMutation({
     mutationKey: ['profile', 'posts'],
-    mutationFn: async (payload: PostInsertDTO & {profileId: number;}) => {
+    mutationFn: async (payload: PostInsertDTO & {profile_id: number;}) => {
       const result = await request<PostData>('/api/posts/', 'POST', {data: payload});
       if (!result.success || !result.data) {
         throw new Error('Failed to create a post');
       }
-      return {...result.data, profileId: payload.profileId};
+      return {...result.data, profileId: payload.profile_id};
     },
     onSuccess: (created, variables) => {
-      queryClient.setQueryData(['profile', variables.profileId], (old: ProfileData) => (old.content ? {
-        ...old, content: [created, ...old.content]
-      } : {...old, content:[created]}));
+      queryClient.setQueryData(['profile', variables.profile_id, 'posts'], (old: PostData[]) => {
+        if (!old) {
+          return [created];
+        }
+        return [created, ...old];
+      });
       queryClient.invalidateQueries({queryKey: ['posts']});
     }
 
-  }); //WILL BE REMOVED TOMORROW!!
-  return {add, load, addToPersonalProfile};
+  });
+  return {add, load, addToPersonalProfile, loadPersonalDynamically};
 }

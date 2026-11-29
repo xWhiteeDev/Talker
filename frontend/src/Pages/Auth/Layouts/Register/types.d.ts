@@ -8,9 +8,16 @@ interface Personal {
 
 interface Account {
   email: string | null;
+  username:string | null
   password: string | null;
   repassword: string | null;
 }
-type TSteps = 'personal' | 'account' | 'confirmation';
 
-export {Personal, Account, TSteps};
+interface StepHeader {
+  text:string;
+  bolderText:string
+}
+
+type TSteps = 'personal' | 'account' | 'confirmation' |'avatar';
+
+export {Personal, Account, TSteps,StepHeader};

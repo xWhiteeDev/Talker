@@ -13,7 +13,7 @@ export default function ContentCreator(props: ContentCreatorProps) {
     return (
         <FlexContainer boxShadow={props.boxShadow} gap={props.gap} padding='0.2rem' alignItems='center' minHeight={props.minHeight} maxHeight={props.maxHeight} height={props.height} width={props.width} backgroundColor={props.backgroundColor} borderRadius={props.borderRadius} direction='row'>
             <FlexContainer width='auto' height='auto' direction='row' gap='0.2rem' padding='0.1rem'>
-                {props.avatar && <UserAvatar avatarUrl={props.avatar} isRounded height='5vh' aspectRatio='1/1' />}
+                {props.avatar && <UserAvatar borderRadius='12px' avatarUrl={props.avatar}  height='5.75vh' aspectRatio='1/1' />}
                 <FlexContainer width='30%' height='100%' direction='column' justifyContent='center'>
                     {props.withBookmark && <CustomText width='min-content' fontWeight='600' borderRadius='60px' padding='0.3rem' backgroundColor={props.bookmarkColor} text={props.bookmarkText} fontSize='1rem' color="white" />}
                     <CustomText text={props.fullName} fontSize='1rem' color='black' fontWeight='600' />

@@ -33,7 +33,7 @@ export class PostRepository implements IPostRepository {
       ON reactions_post.post_id = posts.id 
     LEFT JOIN comments 
       ON comments.post_id = posts.id 
-    LEFT JOIN Saved_posts as sp
+    LEFT JOIN saved_posts as sp
       ON sp.post_id = posts.id 
     WHERE (
       (posts.visible_for = 'public'  
@@ -54,7 +54,7 @@ export class PostRepository implements IPostRepository {
     const [[result]] = await this.pool.query<PostRow[]>(query, {id, userId});
     return result;
   }
-  async findByAuthor(userId: number, targetId: number): Promise<PostRow[]> {
+  async getRelatedWithAuthor(userId: number, targetId: number, lastPostId: number | null): Promise<PostRow[] | null> {
     const query: string = `
   SELECT 
     posts.id AS id,
@@ -66,7 +66,7 @@ export class PostRepository implements IPostRepository {
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     EXISTS(SELECT 1 FROM reactions_post AS r WHERE r.post_id=posts.id AND r.author_id=:userId) AS user_reaction,
     EXISTS(SELECT 1 FROM comments AS c WHERE c.post_id=posts.id AND c.user_id=:userId) AS user_comment,
-    EXISTS(SELECT 1 FROM Saved_posts AS sp WHERE sp.post_id=posts.id AND sp.user_id=:userId) AS user_saved,
+    EXISTS(SELECT 1 FROM saved_posts AS sp WHERE sp.post_id=posts.id AND sp.user_id=:userId) AS user_saved,
     (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
     (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
     posts.photo,
@@ -74,31 +74,49 @@ export class PostRepository implements IPostRepository {
     posts.file,
     posts.gif,
     posts.tagged_users,
-    posts.pinned_place
-  FROM posts 
-  JOIN personal AS pers 
+    posts.pinned_place,
+    posts.related_user as related_user_id,
+    (SELECT CONCAT_WS(" ", first_name, last_name) FROM personal WHERE user_id=posts.related_user LIMIT 1) as related_user_full_name  FROM posts 
+    JOIN personal AS pers 
     ON posts.author_id = pers.user_id 
-  WHERE posts.author_id = :targetId
-    AND (
-      posts.author_id = :userId
-      OR posts.visible_for = 'public'
-      OR (
-        posts.visible_for = 'friends'
-        AND EXISTS(
-          SELECT 1 FROM friendships AS f
-          WHERE f.status = 'accepted'
-            AND ((f.user_id = :userId AND f.friend_id = :targetId) OR (f.user_id = :targetId AND f.friend_id = :userId))
+    WHERE (:lastPostId IS NULL OR posts.id < :lastPostId)
+      AND (
+        (
+          posts.author_id = :targetId
+          AND (
+            :userId = :targetId
+            OR posts.visible_for = 'public'
+            OR (
+              posts.visible_for = 'friends'
+              AND EXISTS (
+                SELECT 1 FROM friendships AS f
+                WHERE f.status = 'accepted'
+                  AND (
+                    (f.user_id = :userId AND f.friend_id = :targetId)
+                    OR (f.user_id = :targetId AND f.friend_id = :userId)
+                  )
+              )
+            )
+          )
+        )
+        OR (
+          posts.related_user = :targetId
+          AND NOT EXISTS (
+            SELECT 1 FROM blocked_accounts
+            WHERE user_id = posts.author_id AND blocked_id = :userId
+          )
         )
       )
-    )
-  ORDER BY posts.id DESC
- `;
-    const [result] = await this.pool.query<PostRow[]>(query, {userId, targetId});
+    GROUP BY posts.id
+    ORDER BY posts.id DESC
+    LIMIT 3`;
+    const [result] = await this.pool.query<PostRow[]>(query, {userId, targetId, lastPostId});
     return result;
   }
+
   async insert(dto: PostInsertDTO, executor: Pool = this.pool): Promise<number> {
     const query: string =
-      'INSERT INTO posts (author_id, text, topic, visible_for,photo,video,file,gif,tagged_users,pinned_place) VALUES (:author_id, :text, :topic, :visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place)';
+      'INSERT INTO posts (author_id, text, topic, visible_for,photo,video,file,gif,tagged_users,pinned_place,related_user) VALUES (:author_id, :text, :topic, :visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place, :related_user)';
     const [result] = await executor.execute<ResultSetHeader>(query, {
       author_id: dto.author_id,
       text: dto.text,
@@ -110,6 +128,7 @@ export class PostRepository implements IPostRepository {
       gif: dto.gif && dto.gif.length > 0 ? JSON.stringify(dto.gif) : null,
       tagged_users: dto.tagged_users ? JSON.stringify(dto.tagged_users) : null,
       pinned_place: dto.pinned_place ?? null,
+      related_user: dto.related_user ?? null
     });
     return result.insertId;
   }
@@ -170,7 +189,9 @@ export class PostRepository implements IPostRepository {
     posts.file,
     posts.gif,
     posts.tagged_users,
-    posts.pinned_place
+    posts.pinned_place,
+    posts.related_user as related_user_id,
+    (SELECT CONCAT_WS(" ", first_name, last_name) FROM personal WHERE user_id=posts.related_user LIMIT 1) as related_user_full_name 
   FROM posts 
   JOIN personal as pers 
     ON posts.author_id = pers.user_id 
@@ -178,7 +199,7 @@ export class PostRepository implements IPostRepository {
     ON reactions_post.post_id = posts.id 
   LEFT JOIN comments 
     ON comments.post_id = posts.id 
-      LEFT JOIN Saved_posts as sp
+      LEFT JOIN saved_posts as sp
     ON sp.post_id = posts.id 
   WHERE (
     posts.visible_for = 'public' 
@@ -222,7 +243,9 @@ export class PostRepository implements IPostRepository {
     posts.file,
     posts.gif,
     posts.tagged_users,
-    posts.pinned_place
+    posts.pinned_place,
+    posts.related_user as related_user_id,
+    (SELECT CONCAT_WS(" ", first_name, last_name) FROM personal WHERE user_id=posts.related_user LIMIT 1) as related_user_full_name 
     FROM posts 
     JOIN personal as pers 
     ON posts.author_id = pers.user_id 
@@ -230,7 +253,7 @@ export class PostRepository implements IPostRepository {
     ON reactions_post.post_id = posts.id 
     LEFT JOIN comments 
     ON comments.post_id = posts.id 
-      LEFT JOIN Saved_posts as sp
+      LEFT JOIN saved_posts as sp
     ON sp.post_id = posts.id 
     WHERE (
     (posts.visible_for = 'public'  
@@ -254,25 +277,49 @@ export class PostRepository implements IPostRepository {
   }
   async canInteract(postId: number, userId: number): Promise<boolean> {
     const query: string = `
-      SELECT 1
-      FROM posts AS p
-      WHERE p.id = :postId
+    WITH friends_list AS (
+      SELECT
+        CASE
+          WHEN user_id = :userId THEN friend_id
+          ELSE user_id
+        END AS other_id
+      FROM friendships
+      WHERE status = 'accepted'
+        AND :userId IN (user_id, friend_id)
+    )
+    SELECT 1
+    FROM posts AS p
+    WHERE p.id = :postId
       AND (
-      p.visible_for = 'public'
-      OR p.author_id = :userId
-      OR (
-        p.visible_for = 'friends'
-        AND EXISTS (
-          SELECT 1
-          FROM friendships AS f
-          WHERE (
-            (f.user_id = :userId AND f.friend_id = p.author_id)
-            OR (f.user_id = p.author_id AND f.friend_id = :userId)
+        (
+          p.related_user IS NOT NULL
+          AND (
+            (
+              p.author_id = :userId
+              AND p.related_user IN (SELECT other_id FROM friends_list)
+            )
+            OR (
+              p.related_user = :userId
+              AND p.author_id IN (SELECT other_id FROM friends_list)
+            )
+            OR (
+              p.author_id IN (SELECT other_id FROM friends_list)
+              AND p.related_user IN (SELECT other_id FROM friends_list)
+            )
           )
-          AND f.status = 'accepted'
+        )
+        OR (
+          p.related_user IS NULL
+          AND (
+            p.author_id = :userId
+            OR p.visible_for = 'public'
+            OR (
+              p.visible_for = 'friends'
+              AND p.author_id IN (SELECT other_id FROM friends_list)
+            )
+          )
         )
       )
-    )
   `;
     const [[result]] = await this.pool.query<RowDataPacket[]>(query, {postId, userId});
     return result !== undefined;

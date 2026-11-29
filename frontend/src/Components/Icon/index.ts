@@ -49,11 +49,19 @@ import talker from '../../Assets/Icons/ico_talker.svg?raw';
 import disabled from '../../Assets/Icons/ico_block.svg?raw';
 import birthday from '../../Assets/Icons/ico_birthday.svg?raw';
 import gender from '../../Assets/Icons/ico_gender.svg?raw';
-import send from '../../Assets/Icons/ico_send.svg?raw'
-import clock from '../../Assets/Icons/ico_clock.svg?raw'
-import deny from '../../Assets/Icons/ico_deny.svg?raw'
-import remove from '../../Assets/Icons/ico_remove.svg?raw'
+import send from '../../Assets/Icons/ico_send.svg?raw';
+import clock from '../../Assets/Icons/ico_clock.svg?raw';
+import deny from '../../Assets/Icons/ico_deny.svg?raw';
+import remove from '../../Assets/Icons/ico_remove.svg?raw';
 import wait from '../../Assets/Icons/ico_wait.svg?raw';
+import verified from '../../Assets/Icons/ico_verified.svg?raw';
+import unverified from '../../Assets/Icons/ico_unverified.svg?raw';
+import edit from '../../Assets/Icons/ico_edit.svg?raw';
+import circle_up from '../../Assets/Icons/ico_circle_up.svg?raw';
+import username from '../../Assets/Icons/ico_username.svg?raw';
+import connections from '../../Assets/Icons/ico_connections.svg?raw';
+import events from '../../Assets/Icons/ico_events.svg?raw';
+import pin from '../../Assets/Icons/ico_pin.svg?raw';
 
 export const Icons = {
     add_user,
@@ -109,7 +117,15 @@ export const Icons = {
     clock,
     deny,
     remove,
-    wait
+    wait,
+    verified,
+    unverified,
+    edit,
+    circle_up,
+    username,
+    connections,
+    events,
+    pin
 } as const;
 
 export type IconName = keyof typeof Icons;

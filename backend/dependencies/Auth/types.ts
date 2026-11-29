@@ -10,12 +10,13 @@ interface Account {
   email: string;
   id: number;
   status: TAccountStatus;
-  welcome_seen: boolean
+  welcome_seen: boolean;
 }
 
 export interface SessionPayload {
   first_name: string;
   last_name: string;
+  username: string;
   id: number;
 }
 
@@ -29,6 +30,7 @@ export interface ServerPersonalData {
 
 export interface ServerAccountData {
   email: string;
+  username: string;
   password: string;
   repassword: string;
 }
@@ -45,8 +47,8 @@ export interface UserAuthorizationPassport {
 
 export interface SignInPayload {
   personal: Pick<Personal, 'id' | 'user_id' | 'first_name' | 'last_name' | 'birth_date' | 'gender'>;
-  account: {status: TAccountStatus; first_name: string; last_name: string; welcome_seen: boolean};
-  refreshToken: string; 
+  account: Pick<Account & Personal  & ServerAccountData, 'status' | 'first_name' | 'last_name' | 'welcome_seen' | 'username'>;
+  refreshToken: string;
   accessToken: string;
 }
 
@@ -54,7 +56,7 @@ export interface SignInPayload {
 export interface IAuthService {
   signUp(document: ServerAccountRegisterData): Promise<boolean | null>;
 
-  signIn(document: Login): Promise<SignInPayload| null>;
+  signIn(document: Login): Promise<SignInPayload | null>;
   signNewToken(userId: number, tokenType: 'access' | 'refresh'): string;
   isAuthorized(id: number): Promise<SessionPayload | null>;
 }

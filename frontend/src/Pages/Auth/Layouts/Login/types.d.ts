@@ -1,5 +1,5 @@
-interface LoginData {
+export interface LoginData {
   email: string | null;
   password: string | null;
 }
-type TAccountStatus = 'unverified' | 'verified' | 'suspended';
+export type TLoggingSteps = 'login' | 'confirmation';

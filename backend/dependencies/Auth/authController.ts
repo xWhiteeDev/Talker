@@ -59,13 +59,8 @@ export class AuthController implements IAuthController {
       if (user == null) {
         throw new ErrorHandler('User is not authorized', 401);
       }
-      const payload: SessionPayload = {
-        id: user.id,
-        first_name: user.first_name,
-        last_name: user.last_name
-      };
-      req.currentUser = payload;
-      res.status(200).json({success: true, data: payload});
+      req.currentUser = user;
+      res.status(200).json({success: true, data: user});
       return true;
     } catch (error) {
       next(error);

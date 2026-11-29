@@ -57,6 +57,7 @@ export class AuthService implements IAuthService {
         status: existingUser.status,
         first_name: existingPersonalRow.first_name,
         last_name: existingPersonalRow.last_name,
+        username:existingUser.username,
         welcome_seen: existingUser.welcome_seen
       },
       refreshToken: refreshToken,
@@ -66,6 +67,10 @@ export class AuthService implements IAuthService {
   }
   async signUp(document: ServerAccountRegisterData): Promise<boolean> {
     const existingEmail: boolean = await this.accountService.isUserExist(document.account.email);
+    const existingUsername = await this.accountService.isUsernameTaken(document.account.username);
+    if (existingUsername) {
+      throw new ErrorHandler('Username taken', 400);
+    }
     if (existingEmail) {
       await bcrypt.hash(document.account.password, 12);
       const notice = accountExistsEmail();
@@ -73,7 +78,7 @@ export class AuthService implements IAuthService {
       return true;
     };
     await this.transactionRunner.run(async (connection) => {
-      const insertId = await this.accountService.insertUser({email: document.account.email, password: document.account.password, status: 'unverified'}, connection);
+      const insertId = await this.accountService.insertUser({email: document.account.email, password: document.account.password, username: document.account.username, status: 'unverified'}, connection);
       if (insertId == null) {
         throw new ErrorHandler('Failed to create an account!', 400);
       }
@@ -123,6 +128,7 @@ export class AuthService implements IAuthService {
     const payload: SessionPayload = {
       first_name: personalData.first_name,
       last_name: personalData.last_name,
+      username: existingUser.username,
       id: existingUser.id
     };
     return payload;

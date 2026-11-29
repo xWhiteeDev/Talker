@@ -16,6 +16,7 @@ interface IconProps {
   borderRadius?: string;
   iconAlign?: TIconAlign;
   color?: string;
+  hoverable?: boolean;
 }
 
 interface ProcessedSVG {
@@ -27,15 +28,13 @@ const queryElements: string[] = ['path', 'svg', 'g'];
 
 export function Icon({
   name, className, width, height, aspectRatio,
-  onHover, onClick, backgroundColor, padding, borderRadius, color, iconAlign
+  onHover, onClick, backgroundColor, padding, borderRadius, color, iconAlign, hoverable
 }: IconProps) {
   const rawSVG: string = Icons[name];
   const svgRef = useRef<HTMLSpanElement | null>(null);
   const [processed, setProcessed] = useState<ProcessedSVG | null>(null);
 
   const html = processed?.name === name ? processed.html : rawSVG;
-
-
 
   useLayoutEffect(() => {
     const svgElement = svgRef.current?.querySelector('svg');
@@ -76,7 +75,7 @@ export function Icon({
       className={className}
       onMouseEnter={() => onHover?.(name)}
       onClick={() => onClick?.(name)}
-      style={{display: 'flex', alignItems: iconAlign , aspectRatio, cursor: 'inherit', backgroundColor, borderRadius, padding}}
+      style={{display: 'flex', alignItems: iconAlign, aspectRatio, cursor: hoverable ? 'pointer' : 'inherit', backgroundColor, borderRadius, padding}}
       dangerouslySetInnerHTML={{__html: html}}
     />
   );

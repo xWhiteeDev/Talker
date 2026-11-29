@@ -10,7 +10,6 @@ export class PostController {
         try {
             const user: CurrentUser | undefined = req.currentUser;
             const query = req.query;
-            console.log('Request')
             if (!user) {
                 next(new ErrorHandler('User does not have their identifier', 400));
                 return false;
@@ -64,6 +63,7 @@ export class PostController {
                 text: data.text,
                 topic: data.topic,
                 visible_for: data.visible_for,
+                related_user:data.profile_id ?? null
             };
             const newPostPayload = await this.PostService.insertPost(payload, user.id);
             res.status(200).json({success: true, data: newPostPayload});

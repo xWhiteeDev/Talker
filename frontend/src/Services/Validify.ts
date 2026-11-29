@@ -8,7 +8,7 @@ export class Validify {
     object: (toValidate: Record<string, unknown>, requirements: ObjectRequirements) =>
       Validify.validateObject(toValidate, requirements),
   };
-  static validateObject(toValidate: Record<string, unknown>, requirements: ObjectRequirements) {
+  static validateObject<T extends Record<string, any>>(toValidate: T, requirements: ObjectRequirements) {
     let passed: boolean = false;
     if (Object.keys(requirements).length !== 0) {
       for (const requirementKey in requirements) {
@@ -56,10 +56,8 @@ export class Validify {
     return true;
   }
   static validateString(toValidate: string, requirements: StringRequirements): boolean {
-    if (typeof toValidate !== 'string' || (!requirements.canBeNull && toValidate == null)) {
-      console.error('Value is not a string!');
-      return false;
-    }
+    if (toValidate == null) return !!requirements.canBeNull;
+    if (typeof toValidate !== 'string') return false;
     if (requirements.trimmed) {
       toValidate = toValidate.trim();
     }

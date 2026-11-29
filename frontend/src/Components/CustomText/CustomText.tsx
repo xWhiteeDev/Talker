@@ -22,14 +22,15 @@ interface CustomTextProps {
   whiteSpace?: React.CSSProperties['whiteSpace'];
   overflow?: React.CSSProperties['overflow'];
   textOverflow?: React.CSSProperties['textOverflow'];
-  height?:React.CSSProperties['height']
+  height?: React.CSSProperties['height'];
+  onClick?: () => void;
 }
 
 function CustomText(props: CustomTextProps) {
   return (
     <span
       style={{
-        whiteSpace:props.whiteSpace,
+        whiteSpace: props.whiteSpace,
         overflow: props.overflow,
         textOverflow: props.textOverflow,
         color: props.color,
@@ -45,13 +46,15 @@ function CustomText(props: CustomTextProps) {
         pointerEvents: props.pointerEvents,
         backgroundColor: props.backgroundColor,
         width: props.width,
-        height:props.height,
+        height: props.height,
         borderRadius: props.borderRadius,
         maxHeight: props.maxHeight,
-        userSelect:'none',
-        touchAction:'none'
+        userSelect: 'none',
+        touchAction: 'none'
       }}
       className={props.className}
+      onMouseOver={(el) => {if (props.onClick) el.currentTarget.style.cursor = 'pointer';}}
+      onClick={props.onClick}
     >
       {props.text}
     </span >
