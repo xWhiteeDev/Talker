@@ -10,7 +10,6 @@ import Posts from "../Pages/Home/Components/Posts/Posts";
 import {LoadingPage} from "../Components/ProtectedRoute/page/LoadingPage";
 import PostPage from "../Pages/Home/Components/Posts/PostPage";
 import SearchPage from "../Pages/Home/Components/SearchPage/SearchPage";
-import PostCreator from "../Pages/Home/Components/PostCreator/PostCreator";
 
 
 const routes = createBrowserRouter([

@@ -23,16 +23,16 @@ export interface ButtonProps {
   iconAspectRatio?: string;
   itemsAlignPosition?: TFlexPosition;
   itemsJustifyPosition?: TFlexPosition;
-  gap?:string
+  gap?: string;
   disabled?: boolean;
-  withoutShadow?:boolean
-  borderRadius?:string
-  aspectRatio?:string
-  iconColor?:string;
-  position?:React.CSSProperties['position'];
-  top?:string
-  bottom?:string;
-  right?:string;
-  left?:string
-  onClick?: () => void;
+  withoutShadow?: boolean;
+  borderRadius?: string;
+  aspectRatio?: string;
+  iconColor?: string;
+  position?: React.CSSProperties['position'];
+  top?: string;
+  bottom?: string;
+  right?: string;
+  left?: string;
+  onClick?: () => unknown;
 }

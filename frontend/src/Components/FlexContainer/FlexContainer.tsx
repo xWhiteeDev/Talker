@@ -146,6 +146,7 @@ function FlexContainer({
       ref={ref}
       onBlur={onBlur}
       onClick={onClick}
+      onMouseOver={(e) => {if (onClick) e.currentTarget.style.cursor = 'pointer';}}
     >
       {children}
     </div >

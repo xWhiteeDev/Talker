@@ -6,8 +6,8 @@ import {profileController} from "../../loader/dependencyLoader.js";
 export const profileRouter = Router();
 
 
-profileRouter.get('/posts', isAccessTokenActive(), async (req, res, next) => {
-    await profileController.getPosts(req, res, next);
+profileRouter.get('/posts/dynamic', isAccessTokenActive(), async (req, res, next) => {
+    await profileController.getRelatedWithAuthor(req, res, next);
 });
 profileRouter.get('/friends', isAccessTokenActive(), async (req, res, next) => {
     await profileController.getFriends(req, res, next);

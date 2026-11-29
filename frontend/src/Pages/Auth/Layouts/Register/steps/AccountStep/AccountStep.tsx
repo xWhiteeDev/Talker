@@ -17,7 +17,7 @@ interface AccountStepProps {
   personal: Personal;
 }
 
-type TCausedElement = 'email' | 'password' | 'repassword' | 'none';
+type TCausedElement = 'email' | 'password' | 'repassword' | 'none' | 'username';
 
 interface FieldError {
   caused: TCausedElement;
@@ -61,6 +61,11 @@ function AccountStep(props: AccountStepProps) {
     const email: string | undefined = props.account.email?.trim().toLowerCase();
     if (!email || email.length < ACCOUNT_CONFIG.EMAIL.MIN) {
       setError({caused: 'email', message: 'Invalid email'});
+      return;
+    }
+    const username: string | undefined = props.account.username?.trim().toLocaleLowerCase();
+    if (username && (username.length < ACCOUNT_CONFIG.USERNAME.MIN || username.length > ACCOUNT_CONFIG.USERNAME.MAX)) {
+      setError({caused: 'username', message: 'Username is too long or too short. [Min 4, Max 10]'});
       return;
     }
     if (props.account.password && props.account.password.length < ACCOUNT_CONFIG.PASSWORD.MIN) {

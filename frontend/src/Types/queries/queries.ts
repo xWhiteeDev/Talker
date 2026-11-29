@@ -13,11 +13,14 @@ export interface ProfileInfoData {
     gender?: string;
     birthday?: string;
     created_at?: string;
+    isClientProfile: boolean;
+    relation: ProfileRelation;
 }
 
 export interface ProfileFriendsData {
     full_name: string;
     id: number;
+    other_user_id:number
 }
 
 export interface ProfileFriendShape {
@@ -38,6 +41,9 @@ export interface ProfileData {
     relation: ProfileRelation | null;
 }
 export interface ProfileRelation {
-    status: TRelation;
-    creator: number;
+    created_at:string | null;
+    friend_id:number;
+    id:number;
+    status:TRelation;
+    user_id:number;
 }

@@ -3,64 +3,44 @@ import FlexContainer from '../../../../Components/FlexContainer/FlexContainer';
 import Input from '../../../../Components/Input/Input';
 import Button from '../../../../Components/Button/Button';
 import CustomText from '../../../../Components/CustomText/CustomText';
-import emitServer from '../../../../Lib/API/emitServer';
-import {EmitError} from '../../../../Lib/Error/EmitError';
 import {ACCOUNT_CONFIG} from '../../../../Configurations/account.config';
+import {CONFIRMATION_BUTTONS} from './readonly';
+import confirmationService from './services/confirmationStep.service';
+
 
 interface ConfirmationProps {
   email: string;
   onConfirmed: () => void;
 }
 
+type ButtonKind = 'resend' | 'confirmation';
+
 function ConfirmationStep(props: ConfirmationProps) {
   const [code, setCode] = useState<string | null>(null);
-  const isCodeValid = code && code.trim().length >= ACCOUNT_CONFIG.CODE.MIN && code.trim().length <= ACCOUNT_CONFIG.CODE.MAX;
   const [message, setMessage] = useState<string | null>(null);
   const [isResendButtonDisabled, setResendButtonDisabled] = useState<boolean>(false);
-  const confirmAccount = async () => {
-    try {
-      const res = await emitServer<boolean>('/api/code/confirmCode', 'POST', {
-        data: {
-          email: props.email?.trim().toLowerCase(),
-          code: code
-        },
-      });
-      if (res.success) {
-        props.onConfirmed();
-      }
-    } catch (error) {
-      if (error instanceof EmitError) {
-        setMessage(error.message);
-        setCode(null);
-      }
+  const isCodeValid = !!(code && code.trim().length >= ACCOUNT_CONFIG.CODE.MIN && code.trim().length <= ACCOUNT_CONFIG.CODE.MAX);
+
+  const handlers: Record<ButtonKind, {disabled: boolean, onClick: () => void;}> = {
+    'resend': {
+      disabled: isResendButtonDisabled,
+      onClick: () => confirmationService.resendCode(props.email, {
+        isResendButtonDisabled: isResendButtonDisabled,
+        setResendButtonDisabled: setResendButtonDisabled,
+        setErrorEffectFunction: setMessage,
+        setCodeEffectFunction: setCode
+      })
+    },
+    'confirmation': {
+      disabled: !isCodeValid,
+      onClick: () => confirmationService.confirmAccount(code ?? '', props.email, {
+        setErrorEffectFunction: setMessage,
+        setCodeEffectFunction: setCode,
+        confirmCodeEffectFunction: props.onConfirmed
+      })
     }
   };
-  const sendCodeAgain = async () => {
-    if (isResendButtonDisabled) return;
-    try {
-      const result = await emitServer<boolean>('/api/code/resendCode', 'POST', {
-        data: {
-          email: props.email?.trim().toLowerCase()
-        },
-      });
 
-      setMessage('');
-
-      if (result.success) {
-        setResendButtonDisabled(true);
-        setCode('');
-        setTimeout(() => {
-          setResendButtonDisabled(false);
-        }, 60000);
-      } else {
-        throw new Error(result.message);
-      }
-    } catch (error) {
-      if (error instanceof EmitError || error instanceof Error) {
-        setMessage(`${error.message}`);
-      }
-    }
-  };
   return (
     <FlexContainer gap="1rem" width="100%" height="auto" alignItems="center" justifyContent="center" direction="column">
       <CustomText
@@ -87,42 +67,24 @@ function ConfirmationStep(props: ConfirmationProps) {
         onInput={(v) => setCode(v)}
         value={code ?? ''}
       />
-      <Button
-        width="12vw"
-        height="5vh"
-        text={'Resend code'}
-        backgroundColor="#c6c6ca38"
-        padding="1rem"
-        color="black"
-        icon="arrow_flip"
-        iconAspectRatio="1/1"
-        iconWidth="25"
-        itemsJustifyPosition="center"
-        itemsAlignPosition="center"
-        fontWeight="600"
-        fontSize="0.8rem"
-        gap="1rem"
-        disabled={isResendButtonDisabled}
-        onClick={sendCodeAgain}
-      />
-      <Button
-        width="12vw"
-        height="5vh"
-        text={'Confirm account'}
-        backgroundColor="#43d14350"
-        padding="1rem"
-        color="black"
-        icon="accept"
-        iconAspectRatio="1/1"
-        iconWidth="25"
-        itemsJustifyPosition="center"
-        itemsAlignPosition="center"
-        fontWeight="600"
-        fontSize="0.8rem"
-        gap="1rem"
-        disabled={!isCodeValid}
-        onClick={confirmAccount}
-      />
+      {
+        CONFIRMATION_BUTTONS.map(btn => <Button {...btn}
+          width='12vw'
+          height='5vh'
+          padding='1rem'
+          color='black'
+          iconAspectRatio='1/1'
+          iconWidth='25'
+          iconHeight='25'
+          itemsJustifyPosition='center'
+          itemsAlignPosition='center'
+          fontWeight='600'
+          fontSize='0.8rem'
+          gap='1rem'
+          disabled={handlers[btn.special_type].disabled}
+          onClick={handlers[btn.special_type].onClick}
+        />)
+      }
       <div style={{width: 'auto', height: '2.5vh', color: 'red'}}>{message}</div>
     </FlexContainer>
   );

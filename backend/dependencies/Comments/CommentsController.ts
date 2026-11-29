@@ -25,7 +25,6 @@ export class CommentsController implements ICommentsController {
         content: data.content,
       };
       const result = await this.CommentsService.insertComment(payload);
-      console.log(JSON.stringify(result));
       if (!result) {
         throw new ErrorHandler('Failed to insert comment', 400);
       }

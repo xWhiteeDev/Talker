@@ -17,3 +17,11 @@ export function updateObject<T>(Object: T, payload: Partial<T>) {
 export const debounce = async (ms: number) => {
     return new Promise((res) => setTimeout(res, ms));
 };
+
+export function reverseObject<T extends object>(obj: T): T {
+  const result = {} as T;
+  for (const key of (Object.keys(obj) as Array<keyof T>).toReversed()) {
+    result[key] = obj[key];
+  }
+  return result;
+}

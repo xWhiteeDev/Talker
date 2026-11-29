@@ -5,10 +5,18 @@ import {useAuth} from '../../Hooks/useAuth';
 import {debugAvatar} from '../../Assets/debug';
 import Feed from './Layouts/Feed/Feed';
 import Options from './Layouts/Options/Options';
-import UserSide from './Layouts/UserSide/UserSide';
 import Search from './Layouts/Search/Search';
-import { useNavigate} from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 import {Icon} from '../../Components/Icon/Icon';
+import Userside from './Layouts/Userside/Userside';
+import ServiceLogo from '../../Components/ServiceLogo/ServiceLogo';
+
+
+interface LayoutObject {
+  className: string;
+  visualElement: React.ReactNode;
+}
+
 
 export default function Home() {
   const {user, logout} = useAuth();
@@ -17,36 +25,47 @@ export default function Home() {
     (async () => await logout())();
     return;
   }
+  const layouts: LayoutObject[] = [
+    {
+      className: style.searchbarLayout,
+      visualElement: <Search nav={nav} />
+
+    },
+    {
+      className: style.userLayout,
+      visualElement: <Userside
+        firstName={user.firstName}
+        width="90%"
+        height="98%"
+        backgroundColor="white"
+        borderRadius="10px"
+        lastName={user.lastName}
+        username={user.username}
+        avatarUrl={debugAvatar}
+      />
+    },
+    {
+      className: style.feedLayout,
+      visualElement: <Feed />
+    },
+    {
+      className: style.sideLayout,
+      visualElement: <Side />
+    },
+    {
+      className: style.optionsLayout,
+      visualElement: <Options />
+    }
+
+  ];
+
+
   return (
     <div className={style.homeGrid}>
       <div className={style.service}>
-        <Icon name='talker' width='45' height='45' />
-        <CustomText color="black" text="Talker" fontSize="1.7rem" fontWeight="600" />
+        <ServiceLogo serviceLogoDimensions={{height: '45', width: '45'}} description='Talker' descriptionBehaviour='right' descriptionFontSize='1.5rem' />
       </div>
-      <div className={style.searchbarLayout}>
-        <Search nav={nav} />
-      </div>
-      <div className={style.userLayer}>
-        <UserSide
-          firstName={user.firstName}
-          width="90%"
-          height="98%"
-          backgroundColor="white"
-          borderRadius="10px"
-          lastName={user.lastName}
-          username="WhiteeDev"
-          avatarUrl={debugAvatar}
-        />
-      </div>
-      <div className={style.feedLayer}>
-        <Feed />
-      </div>
-      <div className={style.sideLayout}>
-        <Side />
-      </div>
-      <div className={style.serviceTopRightLayout}>
-        <Options />
-      </div>
+      {layouts.map(layout => <div className={layout.className}>{layout.visualElement}</div>)}
     </div>
   );
 }

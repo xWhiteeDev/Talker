@@ -44,11 +44,7 @@
   height: 4.5vh;
 }
 
-.interactions div {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
+
 
 .user {
   display: flex;

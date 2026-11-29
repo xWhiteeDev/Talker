@@ -11,7 +11,7 @@ class ProfileController implements IProfileController {
 
       if (!user) throw new ErrorHandler('No user = no access', 403);
 
-      const profileId = req.body['profileId'] as string | undefined;
+      const profileId = req.query['profileId'] as string | undefined;
 
       if (!profileId) throw new ErrorHandler('No profileId provided!', 400);
 
@@ -29,30 +29,34 @@ class ProfileController implements IProfileController {
 
       if (!user) throw new ErrorHandler('No user = no access', 403);
 
-      const profileId = req.body['profileId'] as string | undefined;
+      const profileId = req.query['profileId'] as string | undefined;
 
       if (!profileId) throw new ErrorHandler('No profileId provided!', 400);
       const result = await this.profileService.getInfo(user.id, +profileId);
       res.status(200).json({success: true, data: result});
       return true;
     } catch (error) {
+      console.log(error);
       next(error);
       return false;
     }
 
   }
 
-  async getPosts(req: Request, res: Response, next: NextFunction): Promise<boolean> {
+  async getRelatedWithAuthor(req: Request, res: Response, next: NextFunction): Promise<boolean> {
     try {
       const user: CurrentUser | undefined = req.currentUser;
 
       if (!user) throw new ErrorHandler('No user = no access', 403);
 
-      const profileId = req.body['profileId'] as string | undefined;
-
-      if (!profileId) throw new ErrorHandler('No profileId provided!', 400);
-      const result = await this.profileService.getPosts(user.id, +profileId);
-      res.status(200).json({success: true, data: result});
+      const profileId = req.query['profileId'] as string | undefined;
+      const cursor = req.query['next_cursor'] as string | null;
+      if (!profileId) throw new ErrorHandler('No provided profileId!', 400);
+      const result = await this.profileService.getRelatedWithAuthor(user.id, +profileId, cursor ? +cursor : null);
+      const posts = result ?? [];
+      const lastPost = posts[posts.length - 1];
+      const nextCursor = lastPost ? lastPost.id : null;
+      res.status(200).json({success: true, data: {posts, next_cursor: nextCursor}});
       return true;
     } catch (error) {
       next(error);
@@ -65,7 +69,7 @@ class ProfileController implements IProfileController {
 
       if (!user) throw new ErrorHandler('No user = no access', 403);
 
-      const profileId = req.body['profileId'] as string | undefined;
+      const profileId = req.query['profileId'] as string | undefined;
 
       if (!profileId) throw new ErrorHandler('No profileId provided!', 400);
       const result = await this.profileService.getFriends(user.id, +profileId);
@@ -76,9 +80,6 @@ class ProfileController implements IProfileController {
       return false;
     }
   }
-
-
-
 }
 
 export {ProfileController};

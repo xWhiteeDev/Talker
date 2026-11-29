@@ -1,12 +1,10 @@
+import {debugAvatar} from '../../Assets/debug';
 import type {TPostVisibility} from '../../Types/components/PostData';
 import Button from '../Button/Button';
-import CustomText from '../CustomText/CustomText';
 import FlexContainer from '../FlexContainer/FlexContainer';
-import type {IconName} from '../Icon';
-import {Icon} from '../Icon/Icon';
-import UserAvatar from '../User/UserAvatar/UserAvatar';
+import Interaction from '../Interactions/Interaction';
+import UserContent from '../User/UserContent/UserContent';
 import style from './Post.module.css';
-import type {ModifiedReactionState} from '../../Types/hooks/Interfaces';
 
 
 interface PostProps {
@@ -26,29 +24,23 @@ interface PostProps {
   userReactionColor?: string;
   userCommentedColor?: string;
   userSavedColor?: string;
+  related_user_name?: string;
 
   likeCount: number;
   commentsCount: number;
   onReactionAdd(postid: number): void;
   onFocus(id: number): void;
+  onRelatedUserTagClick?: () => void;
+  onUserClick?: () => void;
+
 }
 
-const visibilityIcons: Record<TPostVisibility, IconName> = {
-  public: 'global',
-  friends: 'users',
-  private: 'locked',
-} as const;
 
 export default function Post(props: PostProps) {
-  const getUserReactionColor = () => props.isUserReacted ? '#b80d6b' : '#000000';
-  const getUserCommentColor = () => props.isUserCommented ? (props.userCommentedColor ?? "#365c99") : '#000000';
-  const getUserSavedColor = () => props.isUserSaved ? (props.userSavedColor ?? '#a66f00') : 'gray';
-
   return (
-    <div
-      className={style.container}
-      style={{position: 'relative', borderRadius: '10px', backgroundColor: props.backgroundColor ?? 'white', width: props.width, height: props.height}}
-
+    <FlexContainer
+      position='relative' borderRadius='10px' backgroundColor={props.backgroundColor ?? 'white'} width={props.width} height={'auto'}
+      direction='column' shrink={0} minHeight='16vh' maxHeight='40vh' boxShadow='-1px 5px 3px rgba(0, 0, 0, 0.192)'
     >
       <div className={style.optionsContainer}>
         <Button
@@ -63,15 +55,7 @@ export default function Post(props: PostProps) {
         />
       </div>
       <FlexContainer width="100%" height="7vh" padding="0.2rem" direction="row" alignItems="center" gap="0.4rem">
-        <UserAvatar borderRadius='10px' avatarUrl={props.avatarUrl} height="5vh" aspectRatio="1/1" />
-
-        <FlexContainer width="25%" height="100%" direction="column" justifyContent="center">
-          <CustomText text={props.authorName} color="black" fontWeight="600" fontSize="1rem" />
-          <FlexContainer width="100%" height="auto" direction="row" gap="0.3rem">
-            <CustomText text={props.addedAt} color="black" fontWeight="600" fontSize="0.9rem" />
-            <Icon name={visibilityIcons[props.for]} width="30" aspectRatio="1/1" />
-          </FlexContainer>
-        </FlexContainer>
+        <UserContent relatedUser={(props.related_user_name && props.onRelatedUserTagClick) ? {fullName: props.related_user_name, onClick: props.onRelatedUserTagClick} : undefined} visibleFor={props.for} avatar={debugAvatar} fullName={props.authorName} contentType='post' createdAt={props.addedAt} onClick={() => props.onUserClick?.()} />
       </FlexContainer>
       <div style={{width: 'auto', height: 'auto', cursor: 'pointer'}} onClick={() => {props.onFocus(props.id);}}>
         {(props.topic &&
@@ -84,21 +68,11 @@ export default function Post(props: PostProps) {
         </div>
       </div>
 
-      <div className={style.interactions}>
-        <div>
-          <Button icon="heart" iconColor={getUserReactionColor()} iconWidth="25" iconHeight='50' backgroundColor="#dd057100" borderRadius='50px' withoutShadow iconAspectRatio="1/1" onClick={async () => {
-            await props.onReactionAdd(props.id);
-          }} />
-          <CustomText text={props.likeCount ?? "0"} color="black" fontWeight="600" />
-        </div>
-        <div>
-          <Button icon="messages" iconWidth="25" iconColor={getUserCommentColor()} onClick={() => props.onFocus(props.id)} iconHeight='50' backgroundColor="#0000" withoutShadow iconAspectRatio="1/1" />
-          <CustomText text={props.commentsCount ?? "0"} color="black" fontWeight="600" />
-        </div>
-        <div>
-          <Button icon="saved" iconColor={getUserSavedColor()} iconWidth="25" iconHeight='50' backgroundColor="#0000" withoutShadow iconAspectRatio="1/1" />
-        </div>
-      </div>
-    </div>
+      <FlexContainer direction='row' padding='0.2rem' >
+        <Interaction isInteracted={props.isUserReacted} interactionIcon='heart' interactionColor='#b80d6b' defaultColor='black' iconHeight='25' iconWidth='25' width='auto' height='auto' count={props.likeCount} onAction={() => props.onReactionAdd(props.id)} />
+        <Interaction isInteracted={props.isUserCommented} interactionIcon='messages' interactionColor="#5381ca" defaultColor='black' iconHeight='25' iconWidth='25' width='auto' height='auto' count={props.commentsCount} onAction={() => props.onFocus(props.id)} />
+        <Interaction isInteracted={false} interactionIcon='saved' interactionColor='#a66f00' defaultColor='black' iconHeight='25' iconWidth='25' width='auto' height='auto' />
+      </FlexContainer>
+    </FlexContainer>
   );
 }

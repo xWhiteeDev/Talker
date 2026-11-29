@@ -51,7 +51,6 @@ async function emitServer<T>(url: string, method: TAPIMethod, options?: EmitServ
     }
 
     const hasBody = options !== undefined && options.data && method !== 'GET';
-    console.log(pathUrl)
     const result = await fetch(import.meta.env.VITE_SERVER_ENDPOINT + pathUrl, {
         method,
         credentials: 'include',

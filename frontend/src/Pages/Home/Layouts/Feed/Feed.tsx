@@ -11,7 +11,7 @@ export default function Feed() {
     >
       <FlexContainer width="100%" height="auto" direction="row" alignItems='flex-start'>
         <Outlet />
-    
+
       </FlexContainer>
     </FlexContainer>
   );

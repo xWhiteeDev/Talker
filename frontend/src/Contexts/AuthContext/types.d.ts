@@ -5,13 +5,15 @@ export interface AuthContextValue {
     isLoading: boolean;
     logout(): Promise<boolean>;
     setUser(data: AuthorizedUser | undefined): void;
-    setLoginState(state:boolean) : void
+    setLoginState(state: boolean): void;
 }
 
 export interface AuthLoginResponse {
+    id: number;
     first_name: string;
     last_name: string;
     verified: TAccountStatus;
+    username: string;
     welcome_seen: boolean;
 }
 export interface AuthorizedUser {
@@ -19,6 +21,8 @@ export interface AuthorizedUser {
     lastName: string;
     avatarUrl: string;
     welcomeSeen: boolean;
+    username: string;
+    localId: number;
 }
 export interface AuthorizationResult {
     status: TLoginReturnUserState;

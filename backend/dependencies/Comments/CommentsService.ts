@@ -56,6 +56,10 @@ export class CommentsService implements ICommentsService {
     if (!targetPost) {
       throw new ErrorHandler('Failed to get post', 400);
     }
+    const canInteract = await this.PostService.canUserInteract(dto.post_id, dto.user_id);
+    if (!canInteract) {
+      throw new ErrorHandler('No access', 403);
+    }
     const createdCommentIdentifier: number = await this.CommentsRepository.insertDocument(dto, executor);
     if (createdCommentIdentifier == undefined) {
       throw new ErrorHandler('Failed to insert comment', 400);

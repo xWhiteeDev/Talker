@@ -64,4 +64,8 @@ export class AccountService implements IAccountService {
         const result = await this.accountRepository.update({email: email, welcome_seen: state}, executor);
         return result;
     }
+    async isUsernameTaken(username: string): Promise<boolean> {
+        const result = await this.accountRepository.isUsernameTaken(username);
+        return result;
+    }
 }

@@ -26,14 +26,15 @@ export function AuthContextProvider({children}: React.PropsWithChildren) {
           await emitServer('/api/auth/refresh', 'POST', {signal: controller.signal});
           sessionResult = await checkSession();
         }
-        console.log(sessionResult);
         if (sessionResult.success && sessionResult.data) {
           setLoginState(true);
           setUser({
             firstName: sessionResult.data.first_name,
             lastName: sessionResult.data.last_name,
             welcomeSeen: sessionResult.data.welcome_seen,
-            avatarUrl: debugAvatar
+            username: sessionResult.data.username,
+            avatarUrl: debugAvatar,
+            localId: sessionResult.data.id
           });
         }
       } catch (error) {
@@ -57,13 +58,13 @@ export function AuthContextProvider({children}: React.PropsWithChildren) {
       return {status: 'error'};
     }
 
-    const {verified, first_name: firstName, last_name: lastName, welcome_seen: welcomeSeen} = result.data;
+    const {verified, first_name: firstName, last_name: lastName, welcome_seen: welcomeSeen, id} = result.data;
 
     if (verified === 'unverified') return {status: 'unverified'};
     if (verified === 'suspended') return {status: 'suspended'};
 
     setLoginState(true);
-    setUser({firstName, lastName, welcomeSeen, avatarUrl: debugAvatar});
+    setUser({firstName, lastName, welcomeSeen, avatarUrl: debugAvatar, username: result.data.username, localId: id});
     return {status: 'ok', welcomeSeen};
   }
   async function logout(): Promise<boolean> {
