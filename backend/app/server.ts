@@ -7,7 +7,7 @@ import {ErrorHandler} from '../handlers/errorHandler.js';
 import {authRouter} from '../routes/auth/authRoute.js';
 import {postRouter} from '../routes/post/postRoute.js';
 import {commentReactionRouter, postReactionRouter} from '../routes/reaction/reactionRoute.js';
-import {commmentRouter} from '../routes/comment/commentRoute.js';
+import {commentRouter} from '../routes/comment/commentRoute.js';
 import {searchRouter} from '../routes/search/searchRoute.js';
 import {friendsRouter} from '../routes/friends/friendsRoute.js';
 import jwt from 'jsonwebtoken';
@@ -15,6 +15,7 @@ import {codeRouter} from '../routes/code/codeRoute.js';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import {profileRouter} from '../routes/profile/profileRoute.js';
+import {shortcutsRouter} from "../routes/shortcuts/shortcutsRoute.js";
 dotEnv.config();
 
 
@@ -52,7 +53,7 @@ const corsOptions = {
 
 const rateLimiter = rateLimit({
   windowMs: Number(process.env['TALKER_SERVER_RATE_LIMITER_WINDOW_MS'] ?? 900000),
-  limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 100000000000000000000),
+  limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 2^53),
   standardHeaders: true,
   legacyHeaders: false,
   ipv6Subnet: 56,
@@ -67,13 +68,13 @@ app.use(cookieparser());
 app.use('/api/auth', authRouter);
 app.use('/api/posts', postRouter);
 app.use('/api/postReactions', postReactionRouter);
-app.use('/api/comments', commmentRouter);
+app.use('/api/comments', commentRouter);
 app.use('/api/commentReactions', commentReactionRouter);
 app.use('/api/search', searchRouter);
 app.use('/api/friends', friendsRouter);
 app.use('/api/code', codeRouter);
 app.use('/api/profile', profileRouter);
-
+app.use('/api/shortcuts', shortcutsRouter);
 app.use(globalMiddleware);
 
 
