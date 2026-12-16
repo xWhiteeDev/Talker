@@ -33,11 +33,11 @@ export function isRefreshTokenValid() {
     try {
       const refreshToken: string | undefined = req.cookies['refreshToken'];
       if (!refreshToken) {
-        throw new ErrorHandler('Unauthorised without refresh token', 401, true);
+        throw new ErrorHandler('Unauthorized without refresh token', 401, true);
       }
       const decoded = jwt.verify(refreshToken, process.env['TALKER_SERVER_JWT_REFRESH_SECRET']!) as DecodedPayload;
       if (decoded['tokenType'] !== 'refresh') {
-        throw new ErrorHandler('Unauthorised without refresh token', 401, true);
+        throw new ErrorHandler('Unauthorized without refresh token', 401, true);
       }
       req.currentUser = {id: decoded.id};
       next();
@@ -55,7 +55,7 @@ export function isAccessTokenActive() {
     try {
       const accessToken: string = req.cookies['accessToken'];
       if (!accessToken) {
-        throw new ErrorHandler('Unauthorised', 401, true);
+        throw new ErrorHandler('Unauthorized', 401, true);
       }
 
       const decoded = jwt.verify(accessToken, process.env['TALKER_SERVER_JWT_ACCESS_SECRET']!) as DecodedPayload;
@@ -81,6 +81,7 @@ export function verifyConfirmationRequest(config: ObjectRequirements) {
         throw new ErrorHandler('Forbidden', 403);
       }
       const confirmationContent: Record<string, unknown> = req.body;
+      console.log(confirmationContent);
       const validationResult: boolean = ReqValid.validateObject(confirmationContent, config);
       if (!validationResult) {
         throw new ErrorHandler('Bad request', 400);
