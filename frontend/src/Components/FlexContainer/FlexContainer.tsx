@@ -19,7 +19,7 @@ interface ContainerProps {
   borderLeft?: string;
   borderRight?: string;
   overflowY?: React.CSSProperties['overflowY'];
-  children?: any;
+  children?: React.ReactNode;
   ref?: React.RefObject<HTMLDivElement | null>;
   borderTop?: string;
   borderBottom?: string;
@@ -46,8 +46,10 @@ interface ContainerProps {
   backgroundPosition?: React.CSSProperties['backgroundPosition'];
   backgroundSize?: React.CSSProperties['backgroundPosition'];
   backgroundClip?: React.CSSProperties['backgroundClip'];
+  backgroundRepeat?: React.CSSProperties['backgroundRepeat'];
   aspectRatio?: string;
   cursor?: React.CSSProperties['cursor'];
+
 }
 
 function FlexContainer({
@@ -74,6 +76,7 @@ function FlexContainer({
   ref,
   borderTop,
   borderBottom,
+    backgroundRepeat,
   boxShadow,
   minWidth,
   maxWidth,
@@ -108,6 +111,7 @@ function FlexContainer({
         backgroundColor,
         display: 'flex',
         justifyContent,
+          backgroundRepeat,
         alignItems,
         aspectRatio,
         flexDirection: direction,
