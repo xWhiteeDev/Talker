@@ -15,14 +15,16 @@ export interface AuthLoginResponse {
     verified: TAccountStatus;
     username: string;
     welcome_seen: boolean;
+    avatar:string
 }
 export interface AuthorizedUser {
     firstName: string;
     lastName: string;
-    avatarUrl: string;
     welcomeSeen: boolean;
     username: string;
     localId: number;
+    avatar:string
+
 }
 export interface AuthorizationResult {
     status: TLoginReturnUserState;

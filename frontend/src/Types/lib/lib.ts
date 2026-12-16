@@ -5,6 +5,4 @@ export interface EmitResponse<T> {
     message?:string;
     data?:T
 }
-export interface CurrentUser {
-    id:number
-}
+

@@ -18,6 +18,7 @@ export interface SessionPayload {
   last_name: string;
   username: string;
   id: number;
+  avatar:string
 }
 
 export interface ServerPersonalData {

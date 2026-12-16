@@ -21,6 +21,8 @@ interface IProfileController {
 interface ProfileHeaderData {
   full_name: string;
   username: string;
+  avatar:string | null;
+  profile_background:string | null;
   description?: string;
   role?: string;
 }
