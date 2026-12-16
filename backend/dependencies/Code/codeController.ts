@@ -23,7 +23,7 @@ export class CodeController implements ICodeController {
             return false;
         }
     }
-    async confirmCode(req: Request, res: Response, next: NextFunction): Promise<boolean> {
+    async confirmCode(req: Request, res: Response,next:NextFunction): Promise<boolean> {
         try {
             const data: ServerConfirmationCodeData = req.body;
             const email = data.email.trim().toLowerCase();
@@ -41,6 +41,7 @@ export class CodeController implements ICodeController {
             } else {
                 res.status(500).json({success: false, message: 'Unknown server error'});
             }
+            next(error)
             return false;
         }
     }
