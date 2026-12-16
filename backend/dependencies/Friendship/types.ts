@@ -10,6 +10,9 @@ export interface IFriendshipRepository {
   delete(userId: number, otherId: number, executor?:TExecutor): Promise<boolean>;
   findRelationBetween(userId: number, otherId: number, status?: string): Promise<FriendsRelation | undefined>;
   findAllAcceptedRelations(requestedId: number): Promise<AcceptedRelationRow[] | undefined>;
+  findNearestByBirthday(userId: number): Promise<FriendsByBirthday[]>
+  findAllRequests(userId:number):Promise<PendingRelation[]>
+
 }
 export interface IFriendshipService {
   findRelationById(id: number): Promise<FriendsRelation  | null>;
@@ -20,6 +23,9 @@ export interface IFriendshipService {
   updateRelation(userId: number, otherId: number, dto: FriendsRelationUpdateDTO, executor:TExecutor): Promise<boolean>;
   removeRelation(userId: number, otherId: number): Promise<boolean>;
   acceptRelation(userId: number, otherId: number): Promise<boolean>;
+  findNearestByBirthday(userId: number): Promise<FriendsByBirthday[]>
+  findAllRequests(userId:number):Promise<PendingRelation[]>
+
 }
 
 export interface IFriendshipController {
@@ -36,6 +42,13 @@ export interface FriendsRelation {
   status: FriendsRelationStatus;
   created_at: string;
 }
+
+export interface FriendsByBirthday {
+  id:number;
+  birth_Date:string;
+  full_name:string
+}
+
 export interface FriendsRelationRow extends FriendsRelation, RowDataPacket {}
 
 export interface FriendsRelationInsertDTO {
@@ -52,3 +65,11 @@ export interface AcceptedRelationRow extends RowDataPacket {
   full_name: string;
   id: number;
 }
+
+export interface PendingRelation {
+  id:number;
+  created_at:string;
+  full_name:string
+}
+
+export interface PendingRelationRow  extends RowDataPacket {}

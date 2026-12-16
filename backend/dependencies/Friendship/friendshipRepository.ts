@@ -5,7 +5,7 @@ import type {
   FriendsRelationRow,
   FriendsRelationInsertDTO,
   FriendsRelationUpdateDTO,
-  AcceptedRelationRow,
+  AcceptedRelationRow, PendingRelationRow, PendingRelation,
 } from './types.js';
 
 export class friendshipRepository implements IFriendshipRepository {
@@ -38,7 +38,30 @@ export class friendshipRepository implements IFriendshipRepository {
     const [result] = await this.pool.query<AcceptedRelationRow[]>(query, {userId});
     return result;
   }
-
+  async findAllRequests(userId:number) {
+    const query = `
+    WITH user_pending_requests AS (
+     SELECT user_id as other_id, created_at from friendships WHERE friend_id=:userId AND status="pending"
+    ), 
+    personalized_requests AS (SELECT upr.other_id as id, upr.created_at, CONCAT_WS(" ", p.first_name, p.last_name) as full_name FROM user_pending_requests as upr LEFT JOIN personal as p ON p.user_id= upr.other_id)
+    SELECT * FROM personalized_requests LIMIT 5`
+    const [result] = await this.pool.query<PendingRelationRow[]>(query, {userId});
+    return result as PendingRelation[];
+  }
+  async findNearestByBirthday(userId: number): Promise<any> {
+    const query:string = `
+    WITH user_friends AS ( 
+    SELECT ( SELECT CASE WHEN user_id=:userId THEN friend_id ELSE user_id END) as other_id FROM friendships 
+      WHERE (status='accepted' AND (user_id=:userId OR friend_id=:userId )
+     )
+    ),
+    personalized_friends AS (SELECT p.birth_date , p.user_id ,CONCAT_WS(" ", p.first_name, p.last_name) as full_name FROM user_friends as f LEFT JOIN personal as p ON p.user_id=f.other_id WHERE MONTH(p.birth_date)=MONTH(CURDATE()) AND DAY(p.birth_date)=DAY(CURDATE()))
+    SELECT * FROM personalized_friends LIMIT 5
+    `
+    const [result] = await this.pool.query<FriendsRelationRow[]>(query, {userId});
+    console.log(result);
+    return result as FriendsRelation[];
+  }
   async insert(dto: FriendsRelationInsertDTO, executor: Pool = this.pool): Promise<boolean> {
     const query: string = 'INSERT INTO friendships (user_id,friend_id,status) VALUES (:user_id,:friend_id,:status)';
     const [result] = await executor.execute<ResultSetHeader>(query, {
