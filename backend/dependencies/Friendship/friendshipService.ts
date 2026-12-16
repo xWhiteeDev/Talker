@@ -1,12 +1,12 @@
 import type {TExecutor} from '../../database/helper/transactionRunner.js';
 import {ErrorHandler} from '../../handlers/errorHandler.js';
 import type {
-  IFriendshipService,
-  IFriendshipRepository,
+  AcceptedRelationRow,
   FriendsRelation,
   FriendsRelationInsertDTO,
   FriendsRelationUpdateDTO,
-  AcceptedRelationRow,
+  IFriendshipRepository,
+  IFriendshipService, PendingRelation,
 } from './types.js';
 
 export class friendshipService implements IFriendshipService {
@@ -36,8 +36,7 @@ export class friendshipService implements IFriendshipService {
 
     const existingRelation = await this.FriendRepository.findRelationBetween(dto.user_id, dto.friend_id);
     if (existingRelation) throw new ErrorHandler('Relation found with exact user', 400);
-    const result = await this.FriendRepository.insert(dto, executor);
-    return result;
+    return await this.FriendRepository.insert(dto, executor);
   }
   async updateRelation(userId: number, friendId: number, dto: FriendsRelationUpdateDTO, executor?: TExecutor): Promise<boolean> {
     const allowedStatuses = ['accepted', 'pending'];
@@ -47,20 +46,24 @@ export class friendshipService implements IFriendshipService {
     const existingRelation = await this.FriendRepository.findRelationBetween(userId, friendId);
     if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 400);
     if (existingRelation.user_id === userId) throw new ErrorHandler('Cannot accept yourself', 403);
-    const result = await this.FriendRepository.update(userId, friendId, dto, executor);
-    return result;
+    return await this.FriendRepository.update(userId, friendId, dto, executor);
   }
   async acceptRelation(userId: number, otherId: number): Promise<boolean> {
     const existingRelation = await this.FriendRepository.findRelationBetween(userId, otherId, 'pending');
     if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 400);
     if (userId !== existingRelation.friend_id) throw new ErrorHandler('You cannot accept relation offer sent by you', 403);
-    const result = await this.FriendRepository.update(userId, otherId, {status: 'accepted'});
-    return result;
+    return await this.FriendRepository.update(userId, otherId, {status: 'accepted'});
   }
   async removeRelation(userId: number, otherId: number): Promise<boolean> {
     const existingRelation = await this.FriendRepository.findRelationBetween(userId, otherId);
     if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 400);
-    const result = await this.FriendRepository.delete(userId, otherId);
-    return result;
+    return await this.FriendRepository.delete(userId, otherId);
   }
+  async findNearestByBirthday(userId: number): Promise<any> {
+    return await this.FriendRepository.findNearestByBirthday(userId);
+  }
+  async findAllRequests(userId: number): Promise<PendingRelation[]> {
+    return await this.FriendRepository.findAllRequests(userId);
+  }
+
 }
