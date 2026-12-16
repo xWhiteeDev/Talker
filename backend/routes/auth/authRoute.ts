@@ -101,7 +101,7 @@ const loginConfig: ObjectRequirements = {
       canBeNull: false
     },
   },
-};
+}; //TODO: Move to separate file
 
 
 authRouter.post('/signup', signUpIpLimiter, signUpEmailLimiter, isDataValid(registerConfig), async (req, res, next) => {

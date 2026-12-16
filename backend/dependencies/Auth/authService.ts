@@ -118,19 +118,18 @@ export class AuthService implements IAuthService {
       access: {secret: process.env['TALKER_SERVER_JWT_ACCESS_SECRET']!, expiresIn: '5m' as const},
       refresh: {secret: process.env['TALKER_SERVER_JWT_REFRESH_SECRET']!, expiresIn: '7d' as const},
     };
-    const token = jwt.sign({id: userId, tokenType}, secret[tokenType].secret, {expiresIn: secret[tokenType].expiresIn});
-    return token;
+    return jwt.sign({id: userId, tokenType}, secret[tokenType].secret, {expiresIn: secret[tokenType].expiresIn});
   }
   async isAuthorized(id: number): Promise<SessionPayload | null> {
     const existingUser = await this.accountService.findUserById(id);
     const personalData = await this.personalService.getPersonal(id);
     if (!existingUser || !personalData) return null;
-    const payload: SessionPayload = {
+    return {
       first_name: personalData.first_name,
       last_name: personalData.last_name,
       username: existingUser.username,
-      id: existingUser.id
+      id: existingUser.id,
+      avatar:personalData.avatar,
     };
-    return payload;
   }
 }
