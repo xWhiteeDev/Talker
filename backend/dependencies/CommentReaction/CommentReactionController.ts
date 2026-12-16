@@ -13,7 +13,7 @@ export class CommentReactionController {
       const reactionBody = req.body;
       const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
-        throw new ErrorHandler('Unauthorised', 401);
+        throw new ErrorHandler('Unauthorized', 401);
       }
       const payload: CommentReactionInsertDTO = {
         author_id: user.id,
@@ -36,7 +36,7 @@ export class CommentReactionController {
     const reactionBody = req.body.data;
     const user: CurrentUser | undefined = req.currentUser;
     if (!user) {
-      throw new ErrorHandler('Unauthorised', 401);
+      throw new ErrorHandler('Unauthorized', 401);
     }
     try {
       const result = await this.commentReactionService.deleteUserReactionInComment(user.id, reactionBody.comment_id);

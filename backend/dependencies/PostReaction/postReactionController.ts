@@ -40,7 +40,7 @@ export class PostReactionController {
     const reactionBody = req.body.data;
     const user: CurrentUser | undefined = req.currentUser;
     if (!user) {
-      throw new ErrorHandler('Unauthorised', 401);
+      throw new ErrorHandler('Unauthorized', 401);
     }
     try {
       const result = await this.postReactionService.deleteUserReactionInPost(user.id, reactionBody.post_id);

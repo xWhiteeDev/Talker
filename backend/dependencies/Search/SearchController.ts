@@ -12,7 +12,7 @@ class SearchController implements ISearchController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
-        throw new ErrorHandler('Unauthorised', 401);
+        throw new ErrorHandler('Unauthorized', 401);
       }
       const search = req.query['search'] as string;
       const requestedLimit = req.query['limit'] === undefined ? DEFAULT_LIMIT : Number(req.query['limit']);
