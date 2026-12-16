@@ -9,7 +9,7 @@ export class friendshipController implements IFriendshipController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
-        throw new ErrorHandler('Unauthorised', 401);
+        throw new ErrorHandler('Unauthorized', 401);
       }
       const otherId = req.body.profileId;
       if (!otherId || isNaN(otherId) || typeof otherId == 'string' || otherId < 0) {
@@ -28,7 +28,7 @@ export class friendshipController implements IFriendshipController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
-        throw new ErrorHandler('Unauthorised', 401);
+        throw new ErrorHandler('Unauthorized', 401);
       }
 
       const otherId = req.body.profileId;
@@ -61,7 +61,7 @@ export class friendshipController implements IFriendshipController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
-        throw new ErrorHandler('Unauthorised', 401);
+        throw new ErrorHandler('Unauthorized', 401);
       }
       const otherId = req.body.profileId;
       if (!otherId || isNaN(otherId) || typeof otherId === 'string' || otherId < 0) {
@@ -80,7 +80,7 @@ export class friendshipController implements IFriendshipController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
       if (!user) {
-        throw new ErrorHandler('Unauthorised', 401);
+        throw new ErrorHandler('Unauthorized', 401);
       }
       const otherId = req.body.profileId;
       if (!otherId || isNaN(otherId) || otherId < 0) {
