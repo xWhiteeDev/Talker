@@ -12,7 +12,8 @@ export interface Personal {
     birth_date: string | null;
     living_place: string | null;
     gender: TGender;
-    avatar: string | null;
+    avatar: string | null
+    profile_background:string | null
 }
 export interface PersonalRow extends Personal, RowDataPacket {}
 export interface IPersonalRepository {

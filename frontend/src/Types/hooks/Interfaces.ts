@@ -27,3 +27,14 @@ export interface ShortCommentInfo {
   comments: number;
   is_user_interacted: number;
 }
+
+export interface FriendsByBirthday {
+  user_id:number;
+  birth_date:string;
+  full_name:string
+}
+export interface PendingRelation {
+  id:number;
+  created_at:string;
+  full_name:string
+}
