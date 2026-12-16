@@ -32,6 +32,11 @@ import {ProfileService} from '../dependencies/Profile/profileService.js';
 import {ProfileController} from '../dependencies/Profile/profileController.js';
 import {BlockedAccountsRepository} from '../dependencies/BlockedAccounts/BlockedAccountsRepository.js';
 import {BlockedAccountsService} from '../dependencies/BlockedAccounts/BlockedAccountsService.js';
+import {ShortcutsController} from "../dependencies/Shortcuts/shortcutsController.js";
+import {ShortcutsService} from "../dependencies/Shortcuts/shortcutsService.js";
+import {EventsRepository} from "../dependencies/Events/EventsRepository.js";
+import {EventsService} from "../dependencies/Events/EventsService.js";
+import {EventsController} from "../dependencies/Events/EventsController.js";
 
 export const dbPool = createPool();
 const accountRepository = new AccountRepository(dbPool);
@@ -51,7 +56,7 @@ export const postReactionController = new PostReactionController(postReactionSer
 
 const commentsRepository = new CommentsRepository(dbPool);
 const commentsService = new CommentsService(commentsRepository, postService);
-export const commmentsController = new CommentsController(commentsService);
+export const commentsController = new CommentsController(commentsService);
 
 const commentReactionRepository = new CommentReactionRepository(dbPool);
 const commentReactionService = new CommentReactionService(commentReactionRepository, postService, commentsService);
@@ -73,6 +78,13 @@ const codeService = new CodeService(codeRepository, accountService, Emailer);
 const transactionRunner = new TransactionRunner(dbPool);
 
 const profileService = new ProfileService(accountService, postService, friendsService, personalService, blockedService);
+const shortcutService = new ShortcutsService(friendsService);
+
+const eventsRepository = new EventsRepository(dbPool);
+const eventsService = new EventsService(eventsRepository);
+
+export const eventsController = new EventsController(eventsService);
+export const shortcutsController = new ShortcutsController(shortcutService)
 export const profileController = new ProfileController(profileService);
 export const authService = new AuthService(accountService, personalService, codeService, Emailer, transactionRunner);
 export const authController = new AuthController(authService);
