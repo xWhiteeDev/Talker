@@ -16,6 +16,8 @@ export class AuthController implements IAuthController {
       res.status(200).json({success: true, message: 'Account created!'});
       return true;
     } catch (error) {
+      console.log(error)
+
       next(error);
       return false;
     }
@@ -32,9 +34,10 @@ export class AuthController implements IAuthController {
       }
       res.cookie('accessToken', signResult.accessToken, ACCESS_TOKEN);
       res.cookie('refreshToken', signResult.refreshToken, REFRESH_TOKEN);
-      res.status(200).json({success: true, data: {verified: signResult.account.status, welcome_seen: signResult.account.welcome_seen, first_name: signResult.account.first_name, last_name: signResult.account.last_name}, message: 'Logged in!'});
+      res.status(200).json({success: true, data: {localId:signResult.personal.user_id,username:signResult.account.username,verified: signResult.account.status, welcome_seen: signResult.account.welcome_seen, first_name: signResult.account.first_name, last_name: signResult.account.last_name}, message: 'Logged in!'});
       return true;
     } catch (error) {
+      console.log(error)
       next(error);
       return false;
     }
@@ -60,7 +63,9 @@ export class AuthController implements IAuthController {
         throw new ErrorHandler('User is not authorized', 401);
       }
       req.currentUser = user;
+
       res.status(200).json({success: true, data: user});
+      console.log(user)
       return true;
     } catch (error) {
       next(error);
