@@ -4,6 +4,8 @@ import type {TRelation} from "../Unions";
 export interface ProfileHeaderData {
     full_name: string;
     username: string;
+    avatar:string;
+    profile_background:string
     description?: string;
     role?: string;
 }
