@@ -12,18 +12,19 @@ export class CommentsRepository implements ICommentsRepository {
     c.user_id,
     c.parent_id,
     c.content,
+    pers.avatar AS author_avatar,
     DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
-    (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
+    (SELECT 1 FROM reactions_comment AS rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
     (SELECT 1 FROM comments as comm WHERE comm.user_id = :userId AND comm.parent_id = c.id) as is_user_commented,
 
-    (SELECT COUNT(*) FROM comments as sub WHERE sub.parent_id = c.id) as sub_comments_count,
-    (SELECT COUNT(*) FROM reactions_comment as rc WHERE rc.comment_id = c.id) as sub_reactions_count
+    (SELECT COUNT(*) FROM comments AS sub WHERE sub.parent_id = c.id) as sub_comments_count,
+    (SELECT COUNT(*) FROM reactions_comment AS rc WHERE rc.comment_id = c.id) as sub_reactions_count
     
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
-    WHERE c.post_id = :postId AND c.parent_id IS NULL
+    WHERE c.post_id = :postId AND c.parent_id IS NULL AND NOT EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=c.user_id) OR (ba.user_id=c.user_id AND ba.blocked_id=:userId)) )
     ORDER BY c.id DESC
     LIMIT 5`;
     const [result] = await this.pool.query<CommentRow[]>(query, {postId, userId});
@@ -42,6 +43,7 @@ export class CommentsRepository implements ICommentsRepository {
     c.user_id,
     c.parent_id,
     c.content,
+    pers.avatar as author_avatar,
     DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
@@ -53,7 +55,7 @@ export class CommentsRepository implements ICommentsRepository {
     
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
-    WHERE c.id = :commentId AND c.parent_id IS NULL
+    WHERE c.id = :commentId AND c.parent_id IS NULL AND NOT EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=c.user_id) OR (ba.user_id=c.user_id AND ba.blocked_id=:userId)) )
     ORDER BY c.id DESC
     LIMIT 1`;
     const [[result]] = await this.pool.query<FoundCommentRow[]>(query, {userId, commentId});
@@ -68,6 +70,7 @@ export class CommentsRepository implements ICommentsRepository {
     c.user_id,
     c.parent_id,
     c.content,
+    pers.avatar as author_avatar,
     DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
@@ -79,7 +82,7 @@ export class CommentsRepository implements ICommentsRepository {
     
     FROM comments as c
     LEFT JOIN personal as pers ON pers.user_id = c.user_id
-    WHERE c.post_id = :postId AND c.parent_id IS NULL AND (:lastViewedCommentId IS NULL OR c.id < :lastViewedCommentId)
+    WHERE c.post_id = :postId AND c.parent_id IS NULL AND (:lastViewedCommentId IS NULL OR c.id < :lastViewedCommentId) AND NOT EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=c.user_id) OR (ba.user_id=c.user_id AND ba.blocked_id=:userId)) )
     ORDER BY c.id DESC
     LIMIT :supplyCount`;
     const [result] = await this.pool.query<CommentRow[]>(query, {postId, userId, lastViewedCommentId, supplyCount});
@@ -125,7 +128,7 @@ export class CommentsRepository implements ICommentsRepository {
     return result.affectedRows > 0;
   }
   async findCommentsForPostWithUser(postId: number, userId: number): Promise<ShortCommentInfoRow | null> {
-    const query: string = 'SELECT (SELECT COUNT(*) FROM comments WHERE post_id=:postId) AS comments, EXISTS(SELECT 1 FROM comments WHERE post_id=:postId AND user_id=:userId) AS is_user_interacted';
+    const query: string = 'SELECT (SELECT COUNT(*) FROM comments as comment WHERE comment.post_id=:postId AND NOT EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=comment.user_id) OR (ba.user_id=comment.user_id AND ba.blocked_id=:userId)))) AS comments, EXISTS(SELECT 1 FROM comments as c WHERE c.post_id=:postId AND c.user_id=:userId ) AS is_user_interacted';
     const [[result]] = await this.pool.query<ShortCommentInfoRow[]>(query, {postId, userId});
     return result ?? null;
   }

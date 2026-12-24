@@ -40,6 +40,7 @@ export interface FoundComment {
   is_user_commented: number | null;
   sub_comments_count: number;
   sub_reactions_count: number;
+  author_avatar:string;
 }
 export interface FoundCommentRow extends FoundComment, RowDataPacket {}
 
