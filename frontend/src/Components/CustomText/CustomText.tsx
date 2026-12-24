@@ -21,8 +21,10 @@ interface CustomTextProps {
   maxHeight?: string;
   whiteSpace?: React.CSSProperties['whiteSpace'];
   overflow?: React.CSSProperties['overflow'];
+  overflowWrap?:React.CSSProperties['overflowWrap']
   textOverflow?: React.CSSProperties['textOverflow'];
   height?: React.CSSProperties['height'];
+  border?:React.CSSProperties['border'];
   onClick?: () => void;
 }
 
@@ -30,11 +32,12 @@ function CustomText(props: CustomTextProps) {
   return (
     <span
       style={{
+          border:props.border,
         whiteSpace: props.whiteSpace,
         overflow: props.overflow,
         textOverflow: props.textOverflow,
         color: props.color,
-        textAlign: props.textAlign,
+        textAlign: props.textAlign ?? 'start',
         fontSize: props.fontSize ?? '1rem',
         fontWeight: props.fontWeight ?? '500',
         textShadow: props.textShadow,
@@ -50,7 +53,7 @@ function CustomText(props: CustomTextProps) {
         borderRadius: props.borderRadius,
         maxHeight: props.maxHeight,
         userSelect: 'none',
-        touchAction: 'none'
+        touchAction: 'none', overflowWrap:props.overflowWrap
       }}
       className={props.className}
       onMouseOver={(el) => {if (props.onClick) el.currentTarget.style.cursor = 'pointer';}}

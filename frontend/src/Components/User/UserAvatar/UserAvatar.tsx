@@ -18,5 +18,5 @@ interface UserAvatarProps {
 }
 
 export default function UserAvatar(props: UserAvatarProps) {
-  return <img className={style.container} style={{...props, objectFit: 'cover', cursor: props.onClick ? 'pointer' : 'inherit'}} onClick={props.onClick} src={props.avatarUrl} alt={'User avatar'} />;
+  return <img className={style.container} style={{...props, objectFit: 'cover', cursor: props.onClick ? 'pointer' : 'inherit', aspectRatio:props.aspectRatio}} onClick={props.onClick} src={props.avatarUrl} alt={'User avatar'} />;
 }
