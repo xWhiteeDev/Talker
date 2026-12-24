@@ -8,10 +8,33 @@ import type {ObjectRequirements} from '../services/types.js';
 
 configDotenv();
 
+
+
 export function isDataValid(requirements: ObjectRequirements) {
   return (req: Request, _res: Response, next: NextFunction) => {
     try {
       const data = req.body;
+      if (!data) {
+        throw new Error('No data provided');
+      }
+      const isValid = ReqValid.validateObject(data, requirements);
+      if (!isValid) {
+        throw new ErrorHandler('Provided data is not valid!', 400, true);
+      }
+      next();
+      return true;
+    } catch (error) {
+      next(error);
+      return false;
+    }
+  };
+}
+
+
+export function isQueryDataValid(requirements: ObjectRequirements) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const data = req.query;
       if (!data) {
         throw new Error('No data provided');
       }
@@ -81,7 +104,6 @@ export function verifyConfirmationRequest(config: ObjectRequirements) {
         throw new ErrorHandler('Forbidden', 403);
       }
       const confirmationContent: Record<string, unknown> = req.body;
-      console.log(confirmationContent);
       const validationResult: boolean = ReqValid.validateObject(confirmationContent, config);
       if (!validationResult) {
         throw new ErrorHandler('Bad request', 400);
@@ -93,5 +115,25 @@ export function verifyConfirmationRequest(config: ObjectRequirements) {
       return false
     }
 
+  };
+}
+
+export function isParamsValid(requirements: ObjectRequirements) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const data = req.params;
+      if (!data) {
+        throw new Error('No data provided');
+      }
+      const isValid = ReqValid.validateObject(data, requirements);
+      if (!isValid) {
+        throw new ErrorHandler('Provided data is not valid!', 400, true);
+      }
+      next();
+      return true;
+    } catch (error) {
+      next(error);
+      return false;
+    }
   };
 }
