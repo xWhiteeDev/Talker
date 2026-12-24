@@ -6,5 +6,6 @@ export interface WindowProps extends React.CSSProperties {
     withShadow?:boolean
     description?:string
     icon?:IconName;
-    onClick?:()=>void
+    onClick?:()=>void;
+    barColor?:string
 }

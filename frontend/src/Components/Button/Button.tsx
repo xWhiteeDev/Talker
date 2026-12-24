@@ -11,6 +11,7 @@ function Button(props: ButtonProps) {
       onClick={props.onClick}
       className={style.ButtonContainer}
       style={{
+
         width: props.width,
         height: props.height,
         border: props.border ?? 'none',
