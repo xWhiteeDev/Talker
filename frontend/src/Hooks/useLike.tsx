@@ -1,6 +1,6 @@
 import {useMutation, useQueryClient, type InfiniteData} from "@tanstack/react-query";
 import {useAPI} from "./useAPI";
-import type {CommentsPage, ModifiedReactionState} from "../Types/hooks/Interfaces";
+import type {CommentsPage, ModifiedReactionState, PinnedPostResponse} from "../Types/hooks/Interfaces";
 import type {EmitResponse} from "../Types/lib/lib";
 import type {PostData, PostsPage} from "../Types/components/PostData";
 import {updateObject} from "../Helpers/helper";
@@ -39,7 +39,10 @@ export const useLike = () => {
             });
             query.setQueryData(['posts', postId], (old: PostData) => old && updateObject(old, {...old, reaction_count: updated.reaction_count, user_reaction: updated.is_reacting}));
             query.invalidateQueries({queryKey: ['profile']});
-          
+            query.setQueryData(['pinned_post'], (old:PinnedPostResponse)=> {
+                if (!old) return
+               return {...old,is_user_reacted:updated.is_reacting, post_reaction_count:updated.reaction_count}
+            })
 
         })
     });

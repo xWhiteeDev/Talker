@@ -13,9 +13,9 @@ export default function useFriends() {
             }
             return result.data;
         },
-        onSuccess: (updated, profileId) => {
-            queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
-            queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
+        onSuccess: async (_updated, profileId) => {
+            await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
+            await  queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
 
         }
     });
@@ -27,9 +27,11 @@ export default function useFriends() {
             }
             return result.data;
         }, retry: 2,
-        onSuccess: (updated, profileId) => {
-            queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
-            queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
+        onSuccess: async(_updated, profileId) => {
+            await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
+            await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
+            await queryClient.invalidateQueries({queryKey: ['event_invites']});
+
         }
     });
     const acceptInvite = useMutation({
@@ -41,9 +43,11 @@ export default function useFriends() {
             return result.data;
         },
         retry: 2,
-        onSuccess: (updated, profileId) => {
-            queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
-            queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
+        onSuccess: async (_updated, profileId) => {
+            await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
+            await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
+            await queryClient.invalidateQueries({queryKey: ['event_invites']});
+
         }
     });
     return {sendInvite, deleteInvite, acceptInvite};
