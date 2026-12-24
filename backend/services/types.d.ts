@@ -48,8 +48,8 @@ export interface ArrayRequirements {
 }
 
 export interface DateRequirements {
-  minAge:number;
-  maxAge:number;
+  minAge?:number;
+  maxAge?:number;
   canBeNull?:boolean
 }
 export interface ObjectRequirements {

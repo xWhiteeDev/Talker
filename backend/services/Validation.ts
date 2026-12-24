@@ -41,7 +41,6 @@ export class ReqValid {
   }
   static validateNumber(toValidate: number, requirements: NumberRequirements): boolean {
     if (toValidate == null) return requirements.canBeNull === true;
-    if (typeof toValidate !== 'number') return false;
     if (isNaN(toValidate)) return false;
     if (requirements.min !== undefined && toValidate < requirements.min) return false;
     if (requirements.max !== undefined && toValidate > requirements.max) return false;
@@ -83,6 +82,6 @@ export class ReqValid {
     if (currentDate.getUTCMonth() < providedDate.getUTCMonth() || (currentDate.getUTCMonth() === providedDate.getUTCMonth() && currentDate.getUTCDate() < providedDate.getUTCDate())) {
       age--;
     }
-    return age >= requirements.minAge && age <= requirements.maxAge;
+    return requirements.minAge!== undefined && requirements.maxAge !== undefined && (age >= requirements.minAge && age <= requirements.maxAge)
   }
 }
