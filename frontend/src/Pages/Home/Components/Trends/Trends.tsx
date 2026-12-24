@@ -1,5 +1,5 @@
 import Window from "../../../../Components/Window/Window";
 
 export default function Trends() {
-    return <Window description="Trending hastags" width={"95%"} height={"25vh"} background={"white"}></Window>;
+    return <Window icon={'trend'} barColor={'rgba(255, 129, 8, 0.82)'} withShadow height="30vh" width="14vw" backgroundColor="#fafafaea" description="Trending hastags"></Window>;
 }

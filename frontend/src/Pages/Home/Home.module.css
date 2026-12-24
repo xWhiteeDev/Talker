@@ -4,7 +4,7 @@
   display: grid;
   scrollbar-gutter: stable;
   box-sizing: content-box;
-  grid-template-columns: 0.40fr 1.5fr 0.45fr;
+  grid-template-columns: 0.45fr 0.2fr 1.5fr 0.45fr;
   grid-template-rows: 0.1fr 1fr;
 }
 
@@ -24,19 +24,28 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  grid-column: 2/3;
+  grid-column: 2/4;
 }
 
 .userLayout {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  width: 100%;
+  width: 97%;
   height: 100%;
   grid-row: 2/3;
   grid-column: 1/2;
 }
 
+.eventsLayout {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 19rem;
+  height: 100%;
+  grid-row: 2/3;
+  grid-column: 2/3;
+}
 .feedLayout {
   display: flex;
   flex-direction: column;
@@ -47,7 +56,7 @@
   flex-shrink: 0;
   height: 100%;
   grid-row: 2/3;
-  grid-column: 2/3;
+  grid-column: 3/4;
 }
 
 
@@ -57,7 +66,8 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  grid-column: 3/4;
+  grid-column: 4/5;
+
   grid-row: 2/3;
 }
 
@@ -67,5 +77,5 @@
   justify-content: center;
   align-items: center;
   grid-row: 1/2;
-  grid-column: 3/4;
+  grid-column: 4/5;
 }

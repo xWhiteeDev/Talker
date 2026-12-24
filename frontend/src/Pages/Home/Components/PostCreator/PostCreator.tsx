@@ -8,6 +8,7 @@ import {usePosts, type PostInsertDTO} from "../../../../Hooks/usePosts";
 import {Icon} from "../../../../Components/Icon/Icon";
 import {POST_TEXT_MAX_LENGTH, POST_TOPIC_MAX_LENGTH} from "../../../../Configurations/activity.config";
 import EditableArea from "../../../../Components/EditableArea/EditableArea";
+import {debugAvatar} from "../../../../Assets/debug.ts";
 
 interface PostCreatorProps {
     visiblityController: (state: boolean) => void;
@@ -32,9 +33,9 @@ export default function PostCreator(props: PostCreatorProps) {
         posts.add.mutate(payload, {onSuccess: () => props.visiblityController(false)});
     };
 
-    return <FlexContainer gap="0.5vh" borderRadius="10px" width="30%" min-height="35vh" height="auto" maxHeight="55vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
+    return <FlexContainer gap="0.5vh" borderRadius="10px" width="20vw" min-height="20vh"  maxHeight="45vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
         <FlexContainer width="100%" height="auto" direction="row" alignItems="center">
-            <UserAvatar borderRadius="15px" height="7vh" margin="0.4rem" aspectRatio="1/1" avatarUrl="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5wGIiW-L74Irgz9Bp81Vm4jEW8r4Nb7vLOLxFfHf_MA&s=10" isRounded />
+            <UserAvatar borderRadius="15px" height="4vh" margin="0.4rem" aspectRatio="1/1" avatarUrl={debugAvatar} isRounded />
 
         </FlexContainer>
         <FlexContainer width="100%" padding="0.1rem" maxHeight="6vh" borderTop="1px solid gray" height="auto" >
