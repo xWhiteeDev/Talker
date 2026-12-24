@@ -16,6 +16,8 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import {profileRouter} from '../routes/profile/profileRoute.js';
 import {shortcutsRouter} from "../routes/shortcuts/shortcutsRoute.js";
+import {eventRoute} from "../routes/events/eventRoute.js";
+import {eventParticipantsRouter} from "../routes/eventParticipants/eventParticipantsRoute.js";
 dotEnv.config();
 
 
@@ -75,6 +77,9 @@ app.use('/api/friends', friendsRouter);
 app.use('/api/code', codeRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/shortcuts', shortcutsRouter);
+app.use('/api/calendarEvents', eventRoute);
+app.use('/api/eventParticipants', eventParticipantsRouter);
+
 app.use(globalMiddleware);
 
 
