@@ -1,5 +1,10 @@
 import {useAPI} from "./useAPI";
-import {type CommentsPage, type ServerComment, type ServerCommentResponse} from "../Types/hooks/Interfaces";
+import {
+    type CommentsPage,
+    type PinnedPostResponse,
+    type ServerComment,
+    type ServerCommentResponse
+} from "../Types/hooks/Interfaces";
 import {useMutation, useQueryClient, type InfiniteData} from "@tanstack/react-query";
 import useIntersectionObserver from "./useIntersectionObserver";
 import type {PostData, PostsPage} from "../Types/components/PostData";
@@ -58,6 +63,9 @@ export default function useComments(postID: number, sentinel: HTMLDivElement | n
                     }),
                 };
             });
+            queryClient.setQueryData(['pinned_post'], (old:PinnedPostResponse) => {
+               return {...old, is_user_commented:Boolean(updated.actualState.is_user_interacted), post_comments_count:updated.actualState.comments}
+            })
         }
     });
     return {fetchedComments: res.query, add};
