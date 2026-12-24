@@ -27,7 +27,7 @@ export function LoginStep(props: LoginStepProps) {
   return (
     <div className={style.container}>
       <div className={style.serviceLogo}>
-        <ServiceLogo serviceLogoDimensions={{height: '75', width: '75'}} descriptionBelow='Made in Europe | Poland' />
+        <ServiceLogo serviceLogoDimensions={{height: '75', width: '75'}} description='Made in Europe | Poland' descriptionBehaviour={"bottom"} />
       </div>
       <div className={style.welcomeContainer}>
         <CustomText
@@ -44,7 +44,7 @@ export function LoginStep(props: LoginStepProps) {
       </div>
       <FlexContainer gap="1.2rem" width="100%" height="100%" alignItems="center" justifyContent="flex-start" direction="column">
         <div className={style.methodsContainer}>
-          {LOGIN_METHODS.map(method => <Button icon={method.iconName}
+          {LOGIN_METHODS.map(method => <Button key={crypto.randomUUID()} icon={method.iconName}
             iconAspectRatio="1/1"
             border={`1px solid ${method.borderColor}`}
             iconHeight='30'
@@ -159,7 +159,7 @@ export function LoginStep(props: LoginStepProps) {
       </div>
       <div className={style.bar}>
         {
-          BAR_ICONS.map(name => <Icon name={name} width="35" height='35' onHover={() => props.setShowcase(name)} />)
+          BAR_ICONS.map(name => <Icon name={name} key={crypto.randomUUID()} width="35" height='35' onHover={() => props.setShowcase(name)} />)
         }
 
       </div>
