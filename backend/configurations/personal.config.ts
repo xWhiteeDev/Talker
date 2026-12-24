@@ -17,5 +17,10 @@ export const PERSONAL_CONFIG = {
         MIN: 2,
         MAX: 20,
         REGEX: /^\p{L}+\.?(?:[ '’-]\p{L}+\.?)*$/u
+    },
+    USERNAME: {
+        MIN:2,
+        MAX:13,
+        REGEX:/^\P{Extended_Pictographic}+$/u
     }
 } as const;
