@@ -1,7 +1,11 @@
 import bcrypt from "bcryptjs";
-import type {AccountInsertDTO, IAccountRepository, AccountRow, IAccountService, AccountUpdateDTO} from "./types.js";
+import type {AccountInsertDTO, AccountRow, AccountUpdateDTO, IAccountRepository, IAccountService} from "./types.js";
 import {ErrorHandler} from "../../handlers/errorHandler.js";
 import type {TExecutor} from "../../database/helper/transactionRunner.js";
+import {ACCOUNT_CONFIG} from "../../configurations/account.config.js";
+import {isNumberCorrect, isStringValid} from "../../helpers/char.js";
+import {PERSONAL_CONFIG} from "../../configurations/personal.config.js";
+
 
 export class AccountService implements IAccountService {
     constructor(private accountRepository: IAccountRepository) {
@@ -17,8 +21,7 @@ export class AccountService implements IAccountService {
         } catch (error) {
             throw error;
         }
-        const result = await this.accountRepository.insert(payload, executor);
-        return result;
+        return await this.accountRepository.insert(payload, executor);
     }
     async updateUser(data: AccountUpdateDTO, executor: TExecutor): Promise<boolean> {
         const existingUser = await this.accountRepository.isExist(data.email);
@@ -37,35 +40,42 @@ export class AccountService implements IAccountService {
 
     }
     async findUserWithCredentials(email: string): Promise<AccountRow | null> {
-        const result = await this.accountRepository.findWithCredentials(email);
-        return result;
+        const isEmailValid = isStringValid(email,ACCOUNT_CONFIG.EMAIL.MIN,ACCOUNT_CONFIG.EMAIL.MAX,ACCOUNT_CONFIG.EMAIL.REGEX)
+        if (!isEmailValid) return null
+        return await this.accountRepository.findWithCredentials(email);
     }
     async findUserById(id: number): Promise<AccountRow | null> {
-        const result = await this.accountRepository.findById(id);
-        return result;
+        const isNumValid = isNumberCorrect(id)
+        if (!isNumValid) return null
+        return await this.accountRepository.findById(id);
     }
     async isUserExist(email: string): Promise<boolean> {
-        const result = await this.accountRepository.isExist(email);
-        return result;
+        const isEmailValid = isStringValid(email,ACCOUNT_CONFIG.EMAIL.MIN,ACCOUNT_CONFIG.EMAIL.MAX,ACCOUNT_CONFIG.EMAIL.REGEX)
+        if (!isEmailValid) return false
+        return await this.accountRepository.isExist(email);
     }
     async isVerified(email: string): Promise<boolean> {
-        const result = await this.accountRepository.isVerified(email);
-        return result;
+        const isEmailValid = isStringValid(email,ACCOUNT_CONFIG.EMAIL.MIN,ACCOUNT_CONFIG.EMAIL.MAX,ACCOUNT_CONFIG.EMAIL.REGEX)
+        if (!isEmailValid) return false
+        return await this.accountRepository.isVerified(email);
     }
     async deleteUser(email: string, executor: TExecutor): Promise<boolean> {
+        const isEmailValid = isStringValid(email,ACCOUNT_CONFIG.EMAIL.MIN,ACCOUNT_CONFIG.EMAIL.MAX,ACCOUNT_CONFIG.EMAIL.REGEX)
+        if (!isEmailValid) return false
         const existingUser = await this.accountRepository.isExist(email);
         if (!existingUser) return false;
-        const result = await this.accountRepository.delete(email, executor);
-        return result;
+        return await this.accountRepository.delete(email, executor);
     }
     async markWelcomeSeen(email: string, state: boolean, executor: TExecutor): Promise<boolean> {
+        const isEmailValid = isStringValid(email,ACCOUNT_CONFIG.EMAIL.MIN,ACCOUNT_CONFIG.EMAIL.MAX,ACCOUNT_CONFIG.EMAIL.REGEX)
+        if (!isEmailValid) return false
         const existingUser = await this.accountRepository.isExist(email);
         if (!existingUser) return false;
-        const result = await this.accountRepository.update({email: email, welcome_seen: state}, executor);
-        return result;
+        return await this.accountRepository.update({email: email, welcome_seen: state}, executor);
     }
     async isUsernameTaken(username: string): Promise<boolean> {
-        const result = await this.accountRepository.isUsernameTaken(username);
-        return result;
+        const isEmailValid = isStringValid(username,PERSONAL_CONFIG.USERNAME.MIN,PERSONAL_CONFIG.USERNAME.MAX,PERSONAL_CONFIG.USERNAME.REGEX)
+        if (!isEmailValid) return false
+        return await this.accountRepository.isUsernameTaken(username);
     }
 }

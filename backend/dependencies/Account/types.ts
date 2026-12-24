@@ -6,6 +6,7 @@ import type {TExecutor} from '../../database/helper/transactionRunner.js';
 export interface IAccountRepository {
   findWithCredentials(email: string): Promise<AccountRow | null>;
   findById(id: number): Promise<AccountRow | null>;
+  findByUsername(username: string): Promise<AccountRow | null>
   insert(data: AccountInsertDTO, executor: TExecutor): Promise<number>;
   isUsernameTaken(username: string): Promise<boolean>;
   update(data: AccountUpdateDTO, executor: TExecutor): Promise<boolean>;
