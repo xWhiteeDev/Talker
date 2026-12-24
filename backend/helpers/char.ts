@@ -19,3 +19,6 @@ export function generateRandomCode(maxLength: number): string {
     }
     return codeMembers.join('');
 }
+
+export const isStringValid = (str:string,minLength:number,maxLength:number,regex?:RegExp) => typeof str === 'string' && str.length >= minLength && str.length <= maxLength && (regex && regex.test(str))
+export const isNumberCorrect = (num:number) => typeof num === 'number' && num >= 0 && !isNaN(num)
