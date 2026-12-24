@@ -5,29 +5,27 @@ import type {IPostService} from '../Post/types.js';
 import type {ModifiedReactionState} from '../PostReaction/types.js';
 import type {CommentReactionRepository} from './CommentReactionRepository.js';
 import type {CommentReactionInsertDTO, CommentReactionRow, ICommentReactionsService} from './types.js';
+import {isNumberCorrect} from "../../helpers/char.js";
 
 export class CommentReactionService implements ICommentReactionsService {
   constructor(private CommentReactionRepository: CommentReactionRepository, private PostService: IPostService, private CommentsService: ICommentsService) { }
   async findCommentReactions(commentId: number): Promise<CommentReactionRow[]> {
+    const isNumValid = isNumberCorrect(commentId)
+    if (!isNumValid) return []
     const result = await this.CommentReactionRepository.findByCommentId(commentId);
-    if (result.length === 0) {
-      throw new ErrorHandler('Field not found', 400);
-    }
-    return result;
+    return result.length > 0 ? result : []
   }
   async findAllUserReactions(userId: number): Promise<CommentReactionRow[]> {
+    const isNumValid = isNumberCorrect(userId)
+    if (!isNumValid) return []
     const result = await this.CommentReactionRepository.findByAuthor(userId);
-    if (result.length === 0) {
-      throw new ErrorHandler('Field not found', 400);
-    }
-    return result;
+    return result.length > 0 ? result : []
+
   }
   async findUserReactionInComment(userId: number, commentId: number): Promise<CommentReactionRow | undefined> {
     const result = await this.CommentReactionRepository.findByAuthorInComment(userId, commentId);
-    if (!result) {
-      throw new ErrorHandler('Field not found', 400);
-    }
-    return result;
+    return result ?? undefined
+
   }
   async insertOrRemove(dto: CommentReactionInsertDTO, executor?: TExecutor): Promise<ModifiedReactionState> {
     const canUserInteractWithParentPost: boolean = await this.PostService.canUserInteract(dto.post_id, dto.author_id);
