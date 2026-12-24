@@ -27,7 +27,6 @@ export default function AvatarStep() {
 
 function AvatarUploadWindow() {
     function printBlob(e: React.SubmitEvent<HTMLInputElement>) {
-        console.log(e.currentTarget.files);
     }
     return <FlexContainer height="85%" borderRadius="10px" backgroundColor="#00000036" aspectRatio="1/1" justifyContent="center" alignItems="center">
         <input type="file"onChange={printBlob}  id="avatar" accept="image/*" hidden />
