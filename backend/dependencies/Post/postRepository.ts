@@ -15,11 +15,14 @@ export class PostRepository implements IPostRepository {
       posts.topic,
       posts.visible_for,
       CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+      pers.avatar as avatar,
+      (SELECT avatar FROM personal WHERE user_id=:userId LIMIT 1) as client_avatar, 
       MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=:id THEN TRUE END) AS user_reaction,
       MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=:id THEN TRUE END) AS user_comment,
       MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=:id THEN TRUE END) AS user_saved,
       (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=:id) AS reaction_count,
       (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=:id) AS comments_count,
+      (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
       posts.photo,
       posts.video,
       posts.file,
@@ -47,14 +50,14 @@ export class PostRepository implements IPostRepository {
           AND status = 'accepted'
       ) OR posts.author_id=:userId
     ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)) 
-  ) AND posts.id=:id
+  ) AND posts.id=:id AND NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=posts.author_id) OR (ba.user_id=posts.author_id AND ba.blocked_id=:userId))))
   GROUP BY posts.id
   LIMIT 1
 `;
     const [[result]] = await this.pool.query<PostRow[]>(query, {id, userId});
     return result;
   }
-  async getRelatedWithAuthor(userId: number, targetId: number, lastPostId: number | null): Promise<PostRow[] | null> {
+  async getRelatedWithAuthor(userId: number, targetId: number, lastPostId: number | null): Promise<PostRow[]> {
     const query: string = `
   SELECT 
     posts.id AS id,
@@ -64,11 +67,14 @@ export class PostRepository implements IPostRepository {
     posts.topic,
     posts.visible_for,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+    pers.avatar as avatar,
     EXISTS(SELECT 1 FROM reactions_post AS r WHERE r.post_id=posts.id AND r.author_id=:userId) AS user_reaction,
     EXISTS(SELECT 1 FROM comments AS c WHERE c.post_id=posts.id AND c.user_id=:userId) AS user_comment,
     EXISTS(SELECT 1 FROM saved_posts AS sp WHERE sp.post_id=posts.id AND sp.user_id=:userId) AS user_saved,
     (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
     (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
+    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
+
     posts.photo,
     posts.video,
     posts.file,
@@ -106,7 +112,7 @@ export class PostRepository implements IPostRepository {
             WHERE user_id = posts.author_id AND blocked_id = :userId
           )
         )
-      )
+      ) AND NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=posts.author_id) OR (ba.user_id=posts.author_id AND ba.blocked_id=:userId))))
     GROUP BY posts.id
     ORDER BY posts.id DESC
     LIMIT 3`;
@@ -169,7 +175,7 @@ export class PostRepository implements IPostRepository {
     const [result] = await executor.execute<ResultSetHeader>(query, {id});
     return result.affectedRows > 0;
   }
-  async findAll(userId: number): Promise<PostRow[] | null> {
+  async findAll(userId: number): Promise<PostRow[]> {
     const query: string = `
   SELECT 
     posts.id AS id,
@@ -179,11 +185,14 @@ export class PostRepository implements IPostRepository {
     posts.topic,
     posts.visible_for,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+    pers.avatar as avatar,
+
     MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS user_reaction,
     MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS user_comment,
     MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS user_saved,
     (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
     (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
+    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
     posts.photo,
     posts.video,
     posts.file,
@@ -201,7 +210,7 @@ export class PostRepository implements IPostRepository {
     ON comments.post_id = posts.id 
       LEFT JOIN saved_posts as sp
     ON sp.post_id = posts.id 
-  WHERE (
+  WHERE NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=posts.author_id) OR (ba.user_id=posts.author_id AND ba.blocked_id=:userId)))) AND (
     posts.visible_for = 'public' 
     OR (
       posts.visible_for = 'friends' 
@@ -213,17 +222,15 @@ export class PostRepository implements IPostRepository {
           AND status = 'accepted'
       ) OR posts.author_id=:userId
     ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)
-  ) 
+  )  
   GROUP BY posts.id 
   ORDER BY posts.id DESC
   LIMIT 6
 `;
-
     const [result] = await this.pool.query<PostRow[]>(query, {userId});
-    if (result.length === 0) return null;
     return result;
   }
-  async getMorePosts(userId: number, lastPostId: number | null): Promise<PostRow[] | null> {
+  async getMorePosts(userId: number, lastPostId: number | null): Promise<PostRow[]> {
     const query = `
     SELECT 
     posts.id AS id,
@@ -233,11 +240,16 @@ export class PostRepository implements IPostRepository {
     posts.topic,
     posts.visible_for,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
+    pers.avatar as avatar,
+
     MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS user_reaction,
     MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS user_comment,
     MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS user_saved,
-    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id AND NOT EXISTS(SELECT 1 FROM blocked_accounts AS ba 
+                                                                                               WHERE ((ba.user_id=:userId AND ba.blocked_id=r.author_id) OR (ba.user_id=r.author_id AND ba.blocked_id=:userId) ) )) AS reaction_count,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id AND NOT EXISTS(SELECT 1 FROM blocked_accounts AS ba 
+                                                                                         WHERE ((ba.user_id=:userId AND ba.blocked_id=c.user_id) OR (ba.user_id=c.user_id AND ba.blocked_id=:userId) ) )) AS comments_count,
+    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
     posts.photo,
     posts.video,
     posts.file,
@@ -255,8 +267,7 @@ export class PostRepository implements IPostRepository {
     ON comments.post_id = posts.id 
       LEFT JOIN saved_posts as sp
     ON sp.post_id = posts.id 
-    WHERE (
-    (posts.visible_for = 'public'  
+    WHERE NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=posts.author_id) OR (ba.user_id=posts.author_id AND ba.blocked_id=:userId)))) AND (posts.visible_for = 'public'  
     OR (
       posts.visible_for = 'friends' 
       AND posts.author_id IN (
@@ -267,7 +278,7 @@ export class PostRepository implements IPostRepository {
           AND status = 'accepted'
       ) OR posts.author_id=:userId
     ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)) 
-    ) AND (:lastPostId IS NULL OR posts.id < :lastPostId)
+     AND (:lastPostId IS NULL OR posts.id < :lastPostId)
     GROUP BY posts.id 
     ORDER BY posts.id DESC
     LIMIT 3
@@ -288,8 +299,10 @@ export class PostRepository implements IPostRepository {
         AND :userId IN (user_id, friend_id)
     )
     SELECT 1
-    FROM posts AS p
+    FROM posts AS p 
+    
     WHERE p.id = :postId
+      AND NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=p.author_id) OR (ba.user_id=p.author_id AND ba.blocked_id=:userId))))
       AND (
         (
           p.related_user IS NOT NULL

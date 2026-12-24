@@ -1,50 +1,48 @@
 
 import {ErrorHandler} from "../../handlers/errorHandler.js";
 import type {CurrentUser} from "../Account/types.js";
-import type {IPostService, PostInsertDTO} from "./types.js";
+import type {IPostController, IPostService, PostInsertDTO, PostPinDTO, PostUnpinDTO} from "./types.js";
 import type {Request, Response, NextFunction} from 'express';
-export class PostController {
-    constructor(private PostService: IPostService) { }
+import type {IPinnedPostsService} from "../PinnedPosts/types.js";
+export class PostController implements IPostController {
+    constructor(private PostService: IPostService, private PinnedPostsService:IPinnedPostsService) { }
 
-    async fetchPosts(req: Request, res: Response, next: NextFunction) {
+    async fetchPosts(req: Request, res: Response, next: NextFunction):Promise<boolean> {
         try {
             const user: CurrentUser | undefined = req.currentUser;
+            if (!user) {
+                throw new ErrorHandler('Unauthorized', 401)
+            }
             const query = req.query;
             if (!user) {
-                next(new ErrorHandler('User does not have their identifier', 400));
-                return false;
+                throw new ErrorHandler('User does not have their identifier', 400)
             }
             let cursor = query['cursor'] ? +query['cursor'] : null;
             const result = await this.PostService.getMorePosts(user.id, cursor);
             const lastPostElement = result && result[result.length - 1];
             const id = lastPostElement && lastPostElement.id;
             res.status(200).json({success: true, data: {posts: result, next_cursor: id}});
-            return result;
+            return !!result;
         } catch (error) {
-            next(error);
             console.error(error);
+            next(error);
             return false;
         }
     }
-    async getSpecifiedPost(req: Request, res: Response, next: NextFunction) {
+    async getSpecifiedPost(req: Request, res: Response, next: NextFunction):Promise<boolean> {
         try {
             const user: CurrentUser | undefined = req.currentUser;
-            const params = req.params;
+            const postId = req.params["id"] as string
             if (!user) {
-                next(new ErrorHandler('User does not have their identifier', 400));
-                return false;
+                throw new ErrorHandler('User does not have their identifier', 400)
             }
-            if (!params['id'] || Array.isArray(params['id'])) {
-                next(new ErrorHandler('ID param not provided', 400));
-                return false;
-            }
-            const result = await this.PostService.findById(user.id, parseInt(params['id']));
+
+            const result = await this.PostService.findById(user.id, parseInt(postId));
             if (result == null) {
-                next(new ErrorHandler('Failed to fetch posts', 404));
-                return false;
+               throw  new ErrorHandler('Failed to fetch posts', 404)
             }
             res.status(200).json({success: true, data: result});
-            return result;
+            return !!result;
         } catch (error) {
             console.error(error);
             next(error);
@@ -63,9 +61,9 @@ export class PostController {
                 text: data.text,
                 topic: data.topic,
                 visible_for: data.visible_for,
-                related_user:data.profile_id ?? null
+                related_user: user.id !== data.profile_id ? data.profile_id : null
             };
-            const newPostPayload = await this.PostService.insertPost(payload, user.id);
+            const newPostPayload = await this.PostService.insertPost(payload);
             res.status(200).json({success: true, data: newPostPayload});
             return true;
         } catch (error) {
@@ -74,24 +72,34 @@ export class PostController {
             return false;
         }
     }
-    async getMorePosts(req: Request, res: Response, next: NextFunction): Promise<boolean> {
+    async pinPost(req:Request,res:Response,next:NextFunction):Promise<boolean> {
         try {
             const user: CurrentUser | undefined = req.currentUser;
-            const params = req.params;
-            if (!user) {
-                throw new ErrorHandler('User does not have their identifier', 400);
-            }
-            if (!params['id']) {
-                throw new ErrorHandler('Latest post id not provided', 400);
-            }
-            const result = await this.PostService.getMorePosts(user.id, +params['id']);
-            res.status(200).json({success: true, data: result});
+            if (!user) throw new ErrorHandler('Unauthorized', 401)
 
-            return true;
-        } catch (error) {
-            console.error(error);
-            next(error);
-            return false;
+            const {post_id}:PostPinDTO = req.body;
+            const result = await this.PinnedPostsService.insert({post_id, user_id:user.id});
+            res.status(200).json({success:result !== undefined, data:result});
+            return result !== undefined
+        } catch (e) {
+            console.error(e);
+            next(e);
+            return  false
+        }
+    }
+    async unpinPost(req:Request,res:Response,next:NextFunction):Promise<boolean> {
+        try {
+            const user: CurrentUser | undefined = req.currentUser;
+            if (!user) throw new ErrorHandler('Unauthorized', 401)
+
+            const {pinId}:PostUnpinDTO = req.query;
+            const result = await this.PinnedPostsService.delete(user.id,+pinId);
+            res.status(200).json({success:result !== undefined, data:result});
+            return result !== undefined
+        } catch (e) {
+            console.error(e);
+            next(e);
+            return  false
         }
     }
 }
