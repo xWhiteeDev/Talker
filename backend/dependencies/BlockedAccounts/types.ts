@@ -2,7 +2,7 @@ import type {RowDataPacket} from "mysql2";
 
 export interface IBlockedAccountsRepository {
     findAllBlockedBy(blockerId: number): Promise<BlockedAccountShape[] | null>;
-    isBlockedWith(suspectBlocker: number, userId: number): Promise<boolean>;
+    isBlockedWith(user_one: number, user_two: number): Promise<boolean>;
     insertInto(payload: BlockedAccountsInsertDTO): Promise<boolean>;
     deleteByBlockerId(blockerId: number, blockedId: number): Promise<boolean>;
     deleteAll(blockerId: number): Promise<boolean>;
@@ -10,7 +10,7 @@ export interface IBlockedAccountsRepository {
 
 export interface IBlockedAccountsService{
     findAllUsersBlockedByBlocker(blockerId: number): Promise<BlockedAccountShape[] | null>;
-    isUserBlockedWith(suspectBlocker: number, userId: number): Promise<boolean>;
+    isUserBlockedWith(user_one: number, user_two: number): Promise<boolean>;
     insertUserInto(payload: BlockedAccountsInsertDTO): Promise<boolean>;
     deleteUserByBlockerId(blockerId: number, blockedId: number): Promise<boolean>;
     deleteAllBlocked(blockerId: number): Promise<boolean>;
