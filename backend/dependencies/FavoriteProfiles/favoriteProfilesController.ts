@@ -12,7 +12,6 @@ export class FavoriteProfilesController implements IFavoriteProfilesController {
 
     async addFavoriteProfile(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
-            console.log('add')
             const user:CurrentUser | undefined = req.currentUser;
             if (!user) {
                 throw new ErrorHandler("Unauthorized" , 401);
