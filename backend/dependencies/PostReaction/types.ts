@@ -15,7 +15,7 @@ export interface IPostReactionsService {
     findPostReactions(postId: number): Promise<PostReactionRow[] | undefined>;
     findAllUserReactions(userId: number): Promise<PostReactionRow[] | undefined>;
     findUserReactionInPost(userId: number, postId: number): Promise<PostReactionRow | undefined>;
-    insertOrRemove(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<ModifiedReactionState>;
+    insertOrRemove(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<ModifiedReactionState | undefined>;
     deleteUserReactionInPost(userId: number, postId: number, executor?: TExecutor): Promise<boolean>;
 }
 
