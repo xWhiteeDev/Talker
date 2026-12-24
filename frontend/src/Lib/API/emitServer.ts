@@ -42,7 +42,7 @@ export interface EmitServerOptions {
 async function emitServer<T>(url: string, method: TAPIMethod, options?: EmitServerOptions): Promise<EmitResponse<T>> {
     let pathUrl = url;
 
-    if (options && options.query && method === 'GET') {
+    if (options && options.query) {
         const newURL = buildUrl(url, options.query);
         if (!newURL) {
             throw new Error('Failed to build URL for GET');
@@ -55,7 +55,7 @@ async function emitServer<T>(url: string, method: TAPIMethod, options?: EmitServ
         method,
         credentials: 'include',
         signal: options?.signal,
-        headers: hasBody ? {'Content-Type': 'application/json'} : undefined,
+        headers: hasBody ? {'Content-Type': 'application/json; charset=utf-8'} : undefined,
         body: hasBody ? JSON.stringify(options.data) : undefined,
     });
 
