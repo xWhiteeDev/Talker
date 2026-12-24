@@ -11,9 +11,9 @@ export class BlockedAccountsRepository implements IBlockedAccountsRepository {
         const [result] = await this.dbPool.query<BlockedAccountRow[]>(query, {blockerId});
         return result.length > 0 ? result : null;
     }
-    async isBlockedWith(suspectBlocker: number, userId: number): Promise<boolean> {
-        const query: string = 'SELECT 1 FROM blocked_accounts WHERE user_id=:suspectBlocker AND blocked_id=:userId LIMIT 1 ';
-        const [[result]] = await this.dbPool.query<RowDataPacket[]>(query, {suspectBlocker, userId});
+    async isBlockedWith(user_one:number, user_two:number): Promise<boolean> {
+        const query: string = 'SELECT 1 FROM blocked_accounts WHERE ((user_id=:user_one AND blocked_id=:user_two) OR (user_id=:user_two AND blocked_id=:user_one)) LIMIT 1 ';
+        const [[result]] = await this.dbPool.query<RowDataPacket[]>(query, {user_one, user_two});
         return !!result;
     }
     async insertInto(payload: BlockedAccountsInsertDTO): Promise<boolean> {
