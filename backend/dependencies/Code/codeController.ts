@@ -10,9 +10,8 @@ export class CodeController implements ICodeController {
     async resendVerificationCode(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
             const data: ServerResendData = req.body;
-            //validation in route as middleware
-            const resentResult = await this.codeService.resendCode(data.email, 'verification');
-            if (resentResult) {
+            const resendResult = await this.codeService.resendCode(data.email, 'verification');
+            if (resendResult) {
                 res.status(200).json({success: true, message: 'Confirmation e-mail has been sent!'});
                 return true;
             } else {
