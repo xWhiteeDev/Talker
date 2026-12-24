@@ -10,7 +10,7 @@ import AvatarStep from '../AvatarStep/AvatarStep';
 
 
 function Register() {
-  const [step, setStep] = useState<TSteps>('avatar');
+  const [step, setStep] = useState<TSteps>('personal');
   const nav = useNavigate();
   const [personalData, setPersonal] = useState<Personal>({
     first_name: null,
