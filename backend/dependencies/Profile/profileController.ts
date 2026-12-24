@@ -8,9 +8,7 @@ class ProfileController implements IProfileController {
   async getHeader(req: Request, res: Response, next: NextFunction): Promise<boolean> {
     try {
       const user: CurrentUser | undefined = req.currentUser;
-
-      if (!user) throw new ErrorHandler('No user = no access', 403);
-
+      if (!user) throw new ErrorHandler('Unauthorized', 401);
       const profileId = req.query['profileId'] as string | undefined;
 
       if (!profileId) throw new ErrorHandler('No profileId provided!', 400);
@@ -27,7 +25,7 @@ class ProfileController implements IProfileController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
 
-      if (!user) throw new ErrorHandler('No user = no access', 403);
+      if (!user) throw new ErrorHandler('Unauthorized', 401);
 
       const profileId = req.query['profileId'] as string | undefined;
 
@@ -47,7 +45,7 @@ class ProfileController implements IProfileController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
 
-      if (!user) throw new ErrorHandler('No user = no access', 403);
+      if (!user) throw new ErrorHandler('Unauthorized', 401);
 
       const profileId = req.query['profileId'] as string | undefined;
       const cursor = req.query['next_cursor'] as string | null;
@@ -67,7 +65,7 @@ class ProfileController implements IProfileController {
     try {
       const user: CurrentUser | undefined = req.currentUser;
 
-      if (!user) throw new ErrorHandler('No user = no access', 403);
+      if (!user) throw new ErrorHandler('Unauthorized', 401);
 
       const profileId = req.query['profileId'] as string | undefined;
 
@@ -76,6 +74,7 @@ class ProfileController implements IProfileController {
       res.status(200).json({success: true, data: result});
       return true;
     } catch (error) {
+      console.error(error)
       next(error);
       return false;
     }
