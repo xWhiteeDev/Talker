@@ -7,9 +7,11 @@ export default function Feed() {
       width="100%"
       height="100%"
       justifyContent="flex-start"
+      alignItems={'flex-start'}
       direction="row"
+
     >
-      <FlexContainer width="100%" height="auto" direction="row" alignItems='flex-start'>
+      <FlexContainer width="100%"  justifyContent={'flex-start'}  height="98%" direction="row" alignItems='flex-start'>
         <Outlet />
 
       </FlexContainer>

@@ -17,7 +17,7 @@ export default function SearchPage() {
         <CustomText text={`Search results for "${query ?? ''}"`} fontSize="1.4rem" fontWeight="600" />
         {search.isPending && <CustomText text="Searching..." fontSize="1.1rem" />}
         {search.isError && <CustomText text="Search failed, try again later." fontSize="1.1rem" fontWeight="600" />}
-        {search.data && search.data.length === 0 && <FlexContainer width="100%" height="auto" direction="row" gap="0.8vh" justifyContent="center" alignItems="center">
+        {search.data && search.data.length === 0 && <FlexContainer width="100%" height="auto" direction="row" gap="0.6rem" justifyContent="center" alignItems="center">
             <Icon name="sad" width="45" height="45" />
             <CustomText text="No users found" fontWeight="600" fontSize="1.1rem" />
         </FlexContainer>}
@@ -26,8 +26,8 @@ export default function SearchPage() {
 }
 
 function SearchResultItem(props: SearchResult & {onClick: () => void;}) {
-    return <FlexContainer position="relative" width="70%" height="8vh" alignItems="center" backgroundColor="#ffffff" borderRadius="10px" padding="0.4rem" gap="0.8rem" direction="row" >
-        <UserAvatar borderRadius="15px" avatarUrl={props.avatar || debugAvatar} height="90%" aspectRatio="1/1" />
+    return <FlexContainer position="relative" width="70%" height="5rem" alignItems="center" backgroundColor="#ffffff" borderRadius="10px" padding="0.4rem" gap="0.8rem" direction="row" >
+        <UserAvatar borderRadius="15px" avatarUrl={props.avatar || debugAvatar} height="3.5rem" aspectRatio="1/1" />
         <FlexContainer width="auto" justifyContent="center" height="100%" direction="column">
             <CustomText text={props.full_name} fontSize="1.1rem" fontWeight="600" />
             <CustomText text={props.type} fontSize="0.8rem" fontWeight="400" />

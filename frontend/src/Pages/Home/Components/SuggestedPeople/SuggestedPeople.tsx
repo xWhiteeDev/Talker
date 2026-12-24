@@ -40,7 +40,7 @@ function SuggestedUser(props) {
 export default function SuggestedPeople(props) {
   const hasSuggestedUsers = props.users && isGreaterThan(props.users.length, 0);
   return (
-    <Window withShadow height="30vh" width="95%" backgroundColor="#fafafaea" description="Suggested users">
+    <Window icon={'research'} barColor={'rgba(255, 169, 26, 0.7)'} withShadow height="30vh" width="14vw" backgroundColor="#fafafaea" description="Suggested users">
       <FlexContainer
         width="100%"
         justifyContent={hasSuggestedUsers ? 'flex-start' : 'center'}
@@ -57,7 +57,7 @@ export default function SuggestedPeople(props) {
               mutualFriendsCount={u.mutualFriendsCount}
               avatarUrl={u.avatarUrl}
               id={u.id}
-              key={u.id}
+              key={crypto.randomUUID()}
             />
           ))
         ) : (
