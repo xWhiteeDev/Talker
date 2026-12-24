@@ -30,17 +30,7 @@ export class friendshipController implements IFriendshipController {
       if (!user) {
         throw new ErrorHandler('Unauthorized', 401);
       }
-
       const otherId = req.body.profileId;
-      if (!otherId || isNaN(otherId) || typeof otherId == 'string' || otherId < 0) {
-        res.status(400).json({success: false});
-        return false;
-      }
-      const areActuallyInAnyRelation = await this.friendshipService.findRelationBetween(user.id, otherId);
-      if (areActuallyInAnyRelation) {
-        res.status(400).json({success: false});
-        return false;
-      }
       const result = await this.friendshipService.insertRelation({
         user_id: user.id,
         friend_id: otherId,
@@ -64,10 +54,6 @@ export class friendshipController implements IFriendshipController {
         throw new ErrorHandler('Unauthorized', 401);
       }
       const otherId = req.body.profileId;
-      if (!otherId || isNaN(otherId) || typeof otherId === 'string' || otherId < 0) {
-        res.status(400).json({success: false});
-        return false;
-      }
       const result = await this.friendshipService.removeRelation(user.id, otherId);
       res.status(200).json({success: true, data: result});
       return true;
@@ -83,10 +69,6 @@ export class friendshipController implements IFriendshipController {
         throw new ErrorHandler('Unauthorized', 401);
       }
       const otherId = req.body.profileId;
-      if (!otherId || isNaN(otherId) || otherId < 0) {
-        res.status(400).json({success: false});
-        return false;
-      }
       const result = await this.friendshipService.acceptRelation(user.id, otherId);
       if (!result) {
         throw new ErrorHandler('Failed to accept relation', 400);

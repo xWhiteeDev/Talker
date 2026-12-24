@@ -4,12 +4,12 @@ import type {TExecutor} from '../../database/helper/transactionRunner.js';
 
 export interface IFriendshipRepository {
   findById(id: number): Promise<FriendsRelation | undefined>;
-  findByUserId(userId: number): Promise<FriendsRelation[] | undefined>;
+  findByUserId(userId: number): Promise<FriendsRelation[]>;
   insert(dto: FriendsRelationInsertDTO, executor?:TExecutor): Promise<boolean>;
   update(userId: number, otherId: number, dto: FriendsRelationUpdateDTO, executor?:TExecutor): Promise<boolean>;
   delete(userId: number, otherId: number, executor?:TExecutor): Promise<boolean>;
   findRelationBetween(userId: number, otherId: number, status?: string): Promise<FriendsRelation | undefined>;
-  findAllAcceptedRelations(requestedId: number): Promise<AcceptedRelationRow[] | undefined>;
+  findAllAcceptedRelations(requestedId: number): Promise<AcceptedRelationRow[] >;
   findNearestByBirthday(userId: number): Promise<FriendsByBirthday[]>
   findAllRequests(userId:number):Promise<PendingRelation[]>
 
@@ -48,6 +48,8 @@ export interface FriendsByBirthday {
   birth_Date:string;
   full_name:string
 }
+
+
 
 export interface FriendsRelationRow extends FriendsRelation, RowDataPacket {}
 
