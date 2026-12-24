@@ -27,6 +27,7 @@ export interface ServerPersonalData {
   living_place: string | null;
   gender: TGender;
   birth_date: string;
+  avatar:string
 }
 
 export interface ServerAccountData {
@@ -47,7 +48,7 @@ export interface UserAuthorizationPassport {
 }
 
 export interface SignInPayload {
-  personal: Pick<Personal, 'id' | 'user_id' | 'first_name' | 'last_name' | 'birth_date' | 'gender'>;
+  personal: Pick<Personal, 'id' | 'user_id' | 'first_name' | 'last_name' | 'birth_date' | 'gender' | 'avatar'>;
   account: Pick<Account & Personal  & ServerAccountData, 'status' | 'first_name' | 'last_name' | 'welcome_seen' | 'username'>;
   refreshToken: string;
   accessToken: string;
