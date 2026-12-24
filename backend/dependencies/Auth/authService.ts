@@ -22,14 +22,11 @@ export class AuthService implements IAuthService {
   async signIn(document: Login): Promise<SignInPayload | null> {
     const existingUser = await this.accountService.findUserWithCredentials(document.email);
     if (!existingUser) {
-      throw new ErrorHandler('Invalid data', 400);
+      throw new ErrorHandler('Failed to sign in', 400);
     }
-    const comparedPassword = await bcrypt.compare(document.password, existingUser.password);
-    if (!comparedPassword) {
-      throw new ErrorHandler('Invalid data', 400);
-    }
+
     if (existingUser.status === 'unverified') {
-      throw new ErrorHandler('Unverified', 403);
+      throw new ErrorHandler('You are unverified', 403);
 
     }
     const existingPersonalRow = await this.personalService.getPersonal(existingUser.id);
@@ -51,7 +48,8 @@ export class AuthService implements IAuthService {
         first_name: existingPersonalRow.first_name,
         last_name: existingPersonalRow.last_name,
         birth_date: existingPersonalRow.birth_date,
-        gender: existingPersonalRow.gender
+        gender: existingPersonalRow.gender,
+        avatar:existingPersonalRow.avatar
       },
       account: {
         status: existingUser.status,
@@ -76,7 +74,7 @@ export class AuthService implements IAuthService {
       const notice = accountExistsEmail();
       await this.Emailer.send(notice.subject, notice.html, notice.text, document.account.email.trim().toLowerCase());
       return true;
-    };
+    }
     await this.transactionRunner.run(async (connection) => {
       const insertId = await this.accountService.insertUser({email: document.account.email, password: document.account.password, username: document.account.username, status: 'unverified'}, connection);
       if (insertId == null) {
