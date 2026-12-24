@@ -1,12 +1,11 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState,type PropsWithChildren} from 'react';
 import emitServer from '../../Lib/API/emitServer';
 import {EmitError} from '../../Lib/Error/EmitError';
 import {useNavigate} from 'react-router-dom';
 import {AuthContext} from './AuthContext';
 import type {AuthLoginResponse, AuthorizedUser, AuthorizationResult} from './types';
-import {debugAvatar} from '../../Assets/debug';
 
-export function AuthContextProvider({children}: React.PropsWithChildren) {
+export function AuthContextProvider({children}: PropsWithChildren) {
   const [isLogin, setLoginState] = useState<boolean>(false);
   const [isLoading, setLoading] = useState<boolean>(true);
   const [user, setUser] = useState<AuthorizedUser | undefined>(undefined);
@@ -21,7 +20,6 @@ export function AuthContextProvider({children}: React.PropsWithChildren) {
         try {
           sessionResult = await checkSession();
         } catch (error) {
-          // Access token lives only 5 minutes - try to renew it with the refresh token before giving up.
           if (!(error instanceof EmitError) || error.statusCode !== 401) throw error;
           await emitServer('/api/auth/refresh', 'POST', {signal: controller.signal});
           sessionResult = await checkSession();
@@ -33,16 +31,15 @@ export function AuthContextProvider({children}: React.PropsWithChildren) {
             lastName: sessionResult.data.last_name,
             welcomeSeen: sessionResult.data.welcome_seen,
             username: sessionResult.data.username,
-            avatarUrl: debugAvatar,
-            localId: sessionResult.data.id
+            localId: sessionResult.data.id,
+            avatar:sessionResult.data.avatar
           });
         }
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error(error);
       } finally {
-        // An aborted run (React StrictMode mounts the effect twice) must not end the loading state,
-        // otherwise the guards redirect to /signin before the real session check finishes.
+
         if (!controller.signal.aborted) setLoading(false);
       }
     })();
@@ -58,23 +55,21 @@ export function AuthContextProvider({children}: React.PropsWithChildren) {
       return {status: 'error'};
     }
 
-    const {verified, first_name: firstName, last_name: lastName, welcome_seen: welcomeSeen, id} = result.data;
-
+    const {verified, first_name: firstName, last_name: lastName, welcome_seen: welcomeSeen, id,avatar} = result.data;
     if (verified === 'unverified') return {status: 'unverified'};
     if (verified === 'suspended') return {status: 'suspended'};
 
     setLoginState(true);
-    setUser({firstName, lastName, welcomeSeen, avatarUrl: debugAvatar, username: result.data.username, localId: id});
+    setUser({firstName, lastName, welcomeSeen, username: result.data.username, localId: id, avatar});
     return {status: 'ok', welcomeSeen};
   }
   async function logout(): Promise<boolean> {
     try {
       const result = await emitServer<AuthLoginResponse>('/api/auth/logout', 'POST', undefined);
-      if (result.success == true) {
+      if (result.success) {
         setLoginState(false);
         setUser(undefined);
         nav('/signin');
-        console.log('[LOG] Logged out');
       }
       return true;
     } catch (error) {
