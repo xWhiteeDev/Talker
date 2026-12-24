@@ -1,7 +1,7 @@
-import CustomText from "../../../../../Components/CustomText/CustomText";
-import FlexContainer from "../../../../../Components/FlexContainer/FlexContainer";
-import Interaction from "../../../../../Components/Interactions/Interaction";
-import UserContent from "../../../../../Components/User/UserContent/UserContent";
+import CustomText from "../../../../Components/CustomText/CustomText";
+import FlexContainer from "../../../../Components/FlexContainer/FlexContainer";
+import Interaction from "../../../../Components/Interactions/Interaction";
+import UserContent from "../../../../Components/User/UserContent/UserContent";
 
 interface CommentProps {
     id: number;
