@@ -1,48 +1,34 @@
 import express from 'express';
-import {isAccessTokenActive, isDataValid} from '../../middleware/middleware.js';
+import {isAccessTokenActive, isDataValid, isParamsValid, isQueryDataValid} from '../../middleware/middleware.js';
 import {postController} from '../../loader/dependencyLoader.js';
-import type {ObjectRequirements} from '../../services/types.js';
 import {configDotenv} from 'dotenv';
+import {
+  pinPostConfig,
+  postConfig,
+  specifiedPostRequestConfig,
+  unpinPostConfig
+} from "../../middleware/middlewareConfigs/post.config.js";
 
 configDotenv();
 
 export const postRouter = express.Router();
 
-const config: ObjectRequirements = {
-  text: {
-    type: 'string',
-    requirements: {
-      trimmed: true,
-      minLength: Number(process.env['POSTS_CONTENT_MIN_LENGTH'] ?? 1),
-      maxLength: Number(process.env['POSTS_CONTENT_MAX_LENGTH'] ?? 130),
-    },
-  },
-  topic: {
-    type: 'string',
-    requirements: {
-      trimmed: true,
-      canBeNull:true,
-      minLength: Number(process.env['POSTS_TOPIC_MIN_LENGTH'] ?? 1),
-      maxLength: Number(process.env['POSTS_TOPIC_MAX_LENGTH'] ?? 40),
-    }
-  },
-  visible_for: {
-    type: 'string',
-    requirements: {
-      minLength: 5,
-      maxLength: 8,
-      expectedValues: ['public', 'private', 'friends']
-    },
-  },
-};
 
-postRouter.post('/', isDataValid(config), isAccessTokenActive(), async (req, res, next) => {
+postRouter.post('/', isDataValid(postConfig), isAccessTokenActive(), async (req, res, next) => {
   await postController.insertNewPost(req, res, next);
 });
 
 postRouter.get('/', isAccessTokenActive(), async (req, res, next) => {
   await postController.fetchPosts(req, res, next);
 });
-postRouter.get('/:id', isAccessTokenActive(), async (req, res, next) => {
+postRouter.get('/:id', isParamsValid(specifiedPostRequestConfig) ,isAccessTokenActive(), async (req, res, next) => {
   await postController.getSpecifiedPost(req, res, next);
+});
+
+postRouter.post('/pin', isDataValid(pinPostConfig) ,isAccessTokenActive(), async (req, res, next) => {
+  await postController.pinPost(req, res, next);
+});
+
+postRouter.delete('/unpin/:pin_id', isQueryDataValid(unpinPostConfig) ,isAccessTokenActive(), async (req, res, next) => {
+  await postController.unpinPost(req, res, next);
 });
