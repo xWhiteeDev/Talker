@@ -62,6 +62,9 @@ import username from '../../Assets/Icons/ico_username.svg?raw';
 import connections from '../../Assets/Icons/ico_connections.svg?raw';
 import events from '../../Assets/Icons/ico_events.svg?raw';
 import pin from '../../Assets/Icons/ico_pin.svg?raw';
+import trend from '../../Assets/Icons/ico_trend.svg?raw';
+import research from '../../Assets/Icons/ico_research.svg?raw';
+import unpin from '../../Assets/Icons/ico_unpin.svg?raw';
 
 export const Icons = {
     add_user,
@@ -125,7 +128,10 @@ export const Icons = {
     username,
     connections,
     events,
-    pin
+    pin,
+    trend,
+    research,
+    unpin
 } as const;
 
 export type IconName = keyof typeof Icons;
