@@ -1,6 +1,7 @@
 import {useAPI} from './useAPI';
 import type {PostData, PostsPage} from '../Types/components/PostData';
 import {useMutation, useQueryClient, type InfiniteData, type QueryFunctionContext} from '@tanstack/react-query';
+import type {PinnedPostResponse} from "../Types/hooks/Interfaces.ts";
 
 export interface PostInsertDTO {
   text: string;
@@ -18,6 +19,7 @@ export function usePosts() {
 
   };
   const loadPersonalDynamically = async (params: QueryFunctionContext) => {
+
     const result = await request<PostsPage>(`/api/profile/posts/dynamic`, 'GET', {query: {next_cursor: params.pageParam['next_cursor'] , profileId: params.pageParam['profileId']}});
     if (!result.success || !result.data) throw new Error('Failed to load posts');
     return result.data;
@@ -53,16 +55,39 @@ export function usePosts() {
       }
       return {...result.data, profileId: payload.profile_id};
     },
-    onSuccess: (created, variables) => {
-      queryClient.setQueryData(['profile', variables.profile_id, 'posts'], (old: PostData[]) => {
-        if (!old) {
-          return [created];
-        }
-        return [created, ...old];
-      });
-      queryClient.invalidateQueries({queryKey: ['posts']});
-    }
+    onSuccess: async (_created, variables) => {
+     await queryClient.invalidateQueries({queryKey: ['posts']});
+     await queryClient.invalidateQueries({queryKey: ['profile',variables.profile_id]});
 
+    }
   });
-  return {add, load, addToPersonalProfile, loadPersonalDynamically};
+  const addToPinned = useMutation({
+    mutationKey:['pinned_post_mutation'],
+    mutationFn: async (post_id:number) => {
+      const result = await request<PinnedPostResponse>('/api/posts/pin', 'POST', {data:{post_id}});
+      if (!result || !result.success || !result.data) throw  new Error('Failed to pin post.');
+      return result.data
+    },
+    onSuccess:async (newPin:PinnedPostResponse) => {
+      queryClient.setQueryData(['pinned_post'], () => newPin);
+      queryClient.setQueryData(['posts'], (old:InfiniteData<PostsPage>) => {
+        const newDocument:InfiniteData<PostsPage> = {
+            ...old,
+            pages: old.pages.map(singlePage=> ({...singlePage,posts:singlePage.posts.map(singlePost=> {
+              if (singlePost.user_pin) {
+                return  {...singlePost, user_pin:false}
+              }
+              if (singlePost.id === newPin.post_id) {
+                return {...singlePost, user_pin:true}
+              }
+              return  singlePost
+            })}))
+        }
+        return newDocument
+      });
+
+    },
+    retry:1
+  })
+  return {add, load, addToPersonalProfile, loadPersonalDynamically,addToPinned};
 }
