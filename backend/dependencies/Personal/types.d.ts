@@ -1,7 +1,7 @@
 import type {RowDataPacket} from "mysql2";
 import type {Response, Request, NextFunction} from "express";
 import type {TExecutor} from '../../database/helper/types.d.ts'
-export type TGender = 'female' | 'male' | 'Prefer not to say';
+import type {TGender} from "../../types/unions.js";
 
 
 export interface Personal {
@@ -12,7 +12,7 @@ export interface Personal {
     birth_date: string | null;
     living_place: string | null;
     gender: TGender;
-    avatar: string | null
+    avatar: string
     profile_background:string | null
 }
 export interface PersonalRow extends Personal, RowDataPacket {}
@@ -29,13 +29,6 @@ export interface IPersonalService {
     insertPersonal(document: IPersonalRowInsertDTO, executor?:TExecutor): Promise<boolean>;
     updatePersonal(userId: number, updateDocument: IPersonalRowUpdateDTO, executor?:TExecutor): Promise<boolean>;
     deletePersonal(userId: number, executor?:TExecutor): Promise<boolean>;
-}
-
-export interface IPersonalController {
-    getPersonal(req: Request, res: Response, next: NextFunction): Promise<void>;
-    createPersonal(req: Request, res: Response, next: NextFunction): Promise<void>;
-    updatePersonal(req: Request, res: Response, next: NextFunction): Promise<void>;
-    deletePersonal(req: Request, res: Response, next: NextFunction): Promise<void>;
 }
 
 
