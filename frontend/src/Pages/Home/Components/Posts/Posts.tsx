@@ -4,17 +4,23 @@ import Button from "../../../../Components/Button/Button";
 import {useNavigate} from "react-router-dom";
 import {usePosts} from "../../../../Hooks/usePosts";
 import {useLike} from "../../../../Hooks/useLike";
-import {useState, } from "react";
+import {useState} from "react";
 import PostCreator from "../PostCreator/PostCreator";
 import useIntersectionObserver from "../../../../Hooks/useIntersectionObserver";
 import Post from "../../../../Components/Post/Post";
 import {Icon} from "../../../../Components/Icon/Icon";
 import CustomText from "../../../../Components/CustomText/CustomText";
-import Shortcuts from "./components/Shortcuts";
+import Shortcuts from "../Shortcuts/Shortcuts.tsx";
+import useCalendarEvents from "../../../../Hooks/useCalendarEvents.tsx";
+import {useShortcuts} from "../../../../Hooks/useShortcuts.tsx";
+import useFriends from "../../../../Hooks/useFriends.tsx";
 
 export default function Posts() {
     const nav = useNavigate();
-    const {load} = usePosts();
+    const {load, addToPinned} = usePosts();
+    const calendarEvents= useCalendarEvents()
+    const {shortcuts,favoriteProfiles,removeFromFavorites,pinnedPost,unpinPost} = useShortcuts()
+    const friends = useFriends()
     const [executorReference, setExecutorReference] = useState<HTMLDivElement | null>(null);
 
     const {query, observer} = useIntersectionObserver<PostsPage, PostData[]>(executorReference, {
@@ -33,23 +39,29 @@ export default function Posts() {
     if (query.isError) {
         return <div>Error occurred...</div>;
     }
-    const flattedPosts = query.data;
-    return flattedPosts && <FlexContainer width="100%" height="100%" direction="row" justifyContent="center"  >
-        <FlexContainer ref={observer.scrollRef} gap="0.5rem" blur={isPostCreatorShown ? '15px' : undefined} width="80%" height="100%" direction="column" overflowY={isPostCreatorShown ? 'hidden' : 'auto'} alignItems="center" position="relative">
-            {flattedPosts.map((element: PostData) =>
-                <Post key={element.id} width="100%" height="15vh" topic={element.topic} 
-                related_user_name={element.related_user_full_name} text={element.text} 
-                authorName={element.full_name} addedAt={element.created_at} 
-                for={element.visible_for} 
-                avatarUrl={"https://www.drivetest.de/wp-content/uploads/2019/08/drivetest-avatar-m.png"} 
-                id={element.id} isUserReacted={element.user_reaction} 
-                isUserSaved={false} 
-                isUserCommented={element.user_comment} likeCount={element.reaction_count} commentsCount={element.comments_count} onReactionAdd={async () => {
-                    like.reactPost.mutate(element.id);
-                }}
-                    onFocus={() => {nav(`/post/${element.id}`);}}
-                    onUserClick={() => nav(`/profile/${element.author_id}`)}
-                    onRelatedUserTagClick={() => nav(`/profile/${element.related_user_id}`)} />
+    const flattedElements = query.data;
+    return flattedElements &&
+        <FlexContainer position={'relative'}   width="100%" height="100%" direction="row" justifyContent="center" >
+
+        <FlexContainer  ref={observer.scrollRef} gap="0.5rem" blur={isPostCreatorShown ? '15px' : undefined} width="1680px" height="100%" direction="column" overflowY={isPostCreatorShown ? 'hidden' : 'auto'} alignItems="center" position="relative">
+            {flattedElements.map((element) =>
+                    <Post isUserPinPost={element.user_pin} handlePinPost={addToPinned.mutateAsync} key={element.id} width="90%" height="15px" topic={element.topic}
+                          related_user_name={element.related_user_full_name} text={element.text}
+                          authorName={element.full_name} addedAt={element.created_at}
+                          for={element.visible_for}
+                          avatarUrl={element.avatar}
+                          id={element.id} isUserReacted={element.user_reaction}
+                          isUserSaved={false}
+                          isUserCommented={element.user_comment} likeCount={element.reaction_count}
+                          commentsCount={element.comments_count} onReactionAdd={async () => {console.log('Like');like.reactPost.mutate(element.id)}}
+                          onFocus={() => {
+                              nav(`/post/${element.id}`);
+                          }}
+                          onUserClick={() => nav(`/profile/${element.author_id}`)}
+                          onRelatedUserTagClick={() => {
+                              nav(`/profile/${element.related_user_id}`)
+                          }}/>
+
             )}
 
             <div style={{height: '15px', width: '100%', flexShrink: 0}} ref={setExecutorReference}></div>
@@ -61,13 +73,13 @@ export default function Posts() {
             }
         </FlexContainer>
         {isPostCreatorShown &&
-            <FlexContainer position="absolute" width="100%" height="70%" backgroundColor="#0000" alignItems="center" justifyContent="center">
+            <FlexContainer position={'absolute'} width="100%" height="70%" left={'-10%'}  alignItems="center" justifyContent="center">
                 <PostCreator visiblityController={showPostCreator} />
             </FlexContainer>}
         <Button onClick={() => showPostCreator((prev) => !prev)} width="auto" padding="1rem" fontSize="1.1rem" right="1vh" iconWidth="25" iconHeight="25" itemsJustifyPosition="center" itemsAlignPosition="center" borderRadius="40px" bottom="1vh" height="auto" backgroundColor="#c0bfbe2f" position="fixed" icon="add_post" />
 
-        <FlexContainer width="45%" backgroundColor="#0000000a"  borderRadius="10px" height="95%" >
-            <Shortcuts />
-        </FlexContainer>
+            <FlexContainer width="40%" backgroundColor={'#f6f6f6'} boxShadow={'1px 2px 2px 1px #00000021'} borderRadius="10px" height="100%" >
+                <Shortcuts handleUnpinPost={unpinPost.mutateAsync} pinnedPost={pinnedPost.data} handleUnpinProfile={removeFromFavorites.mutateAsync}  favoriteProfilesData={favoriteProfiles.data} handleAcceptInvite={friends.acceptInvite.mutateAsync} handleDeleteInvite={friends.deleteInvite.mutateAsync} birthdaysData={shortcuts.data?.birthdays} quickFriendRequests={shortcuts.data?.requests} calendarEvents={calendarEvents.events.data} calendarAddEvent={calendarEvents.addEvent.mutateAsync}  nav={nav} />
+            </FlexContainer>
     </FlexContainer>;
 }

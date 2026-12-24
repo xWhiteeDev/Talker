@@ -10,10 +10,9 @@ import {useLike, type ClientCommentPayload} from "../../../../Hooks/useLike";
 import useComments from "../../../../Hooks/useComments";
 import Interaction from "../../../../Components/Interactions/Interaction";
 import ContentCreator from "../../../../Components/Creator/ContentCreator";
-import {useState} from "react";
-import {Comment} from "./components/Comment";
+import {type Dispatch, type SetStateAction, useState} from "react";
 import type {ServerComment} from "../../../../Types/hooks/Interfaces";
-
+import {Comment} from "./Comment.tsx";
 export default function PostPage() {
     const {id} = useParams();
     if (!id) throw new Error('ID not provided');
@@ -35,11 +34,11 @@ export default function PostPage() {
         <FlexContainer width="100%" height="100%" direction="column" alignItems="flex-start" position="relative">
             <Button position="absolute" iconHeight="30" iconWidth="30" withoutShadow icon="arrow_r" backgroundColor="white" height="auto" right="1vh" borderRadius="50px" onClick={() => nav(-1)} />
             <FlexContainer padding="0.4rem" width="100%" height="auto" direction="row" alignItems="flex-start">
-                <UserContent onClick={() => nav(`/profile/${post.author_id}`)} isExtended avatar={"https://content.spacex.com/cms-assets/assets/Flight_14_Website_Mobile_3_fb8b462f51.jpg"} fullName={post.full_name} contentType={"post"} createdAt={post.created_at} visibleFor={post.visible_for} />
+                <UserContent onClick={() => nav(`/profile/${post.author_id}`)} isExtended avatar={post.avatar} fullName={post.full_name} contentType={"post"} createdAt={post.created_at} visibleFor={post.visible_for} />
             </FlexContainer>
             {
                 post.topic &&
-                <FlexContainer overflowY="auto" margin="0.1rem" borderBottom="1px solid gray" width="100%" height="4vh" maxHeight="10vh" direction="row" alignItems="flex-start" justifyContent="flex-start">
+                <FlexContainer overflowY="auto"  margin="0.4rem" borderBottom="1px solid gray" width="100%" height="2rem" maxHeight="8rem" direction="row" alignItems="flex-start" justifyContent="flex-start">
                     <CustomText text={post.topic} fontSize={"1.4rem"} fontWeight="600" />
                 </FlexContainer>
             }
@@ -57,7 +56,7 @@ export default function PostPage() {
 
             </FlexContainer>
             <FlexContainer position="absolute" bottom="0" borderTop="1px solid gray" justifyContent="center" width="100%" height="10vh">
-                <ContentCreator buttonText="Publish" setContentText={setCommentText} contentText={commentText} backgroundColor="white" avatar="https://content.spacex.com/cms-assets/assets/Flight_14_Website_Mobile_3_fb8b462f51.jpg" width={"98%"} height={"100%"} contentType={"comment"} icons={[]} placeholder="Add comment" onClick={() => commentText && commentText.length > 0 && comments.add.mutate({content: commentText}, {onSuccess: () => setCommentText(undefined)})} />
+                <ContentCreator buttonText="Publish" setContentText={setCommentText} contentText={commentText} backgroundColor="white" avatar={post.client_avatar} width={"98%"} height={"100%"} contentType={"comment"} icons={[]} placeholder="Add comment" onClick={() => commentText && commentText.length > 0 && comments.add.mutate({content: commentText}, {onSuccess: () => setCommentText(undefined)})} />
             </FlexContainer>
         </FlexContainer>
 
@@ -68,7 +67,7 @@ export default function PostPage() {
 
 interface CommentSectionProps {
     comments: ServerComment[];
-    commentSentinel: React.Dispatch<React.SetStateAction<HTMLDivElement | null>>;
+    commentSentinel: Dispatch<SetStateAction<HTMLDivElement | null>>;
     hasNextPage: boolean;
     navigate: NavigateFunction;
     likeFunc: (payload: ClientCommentPayload) => void;
@@ -76,14 +75,9 @@ interface CommentSectionProps {
 
 function CommentSection(props: CommentSectionProps) {
     return <FlexContainer overflowY="auto" alignItems="center" height="53vh" margin="0.2rem" width="95%" borderLeft="1px solid gray" borderRight="1px solid gray" direction="column" >
-        {props.comments.map(comment => <Comment onClick={() => props.navigate(`/profile/${comment.user_id}`)} key={comment.id} onReactionClick={() => props.likeFunc({postId: comment.post_id, commentId: comment.id})} id={comment.id} postId={comment.post_id} fullName={comment.full_name} createdAt={comment.created_at} avatar={"https://content.spacex.com/cms-assets/assets/Flight_14_Website_Mobile_3_fb8b462f51.jpg"} content={comment.content} reactionCount={comment.sub_reactions_count} subCommentsCount={comment.sub_comments_count} isInteractedWithComments={false} isInteractedWithReactions={Boolean(comment.is_user_reacted)} isInteractedWithSave={false} />)}
+        {props.comments.map(comment => <Comment onClick={() => props.navigate(`/profile/${comment.user_id}`)} key={comment.id} onReactionClick={() => props.likeFunc({postId: comment.post_id, commentId: comment.id})} id={comment.id} postId={comment.post_id} fullName={comment.full_name} createdAt={comment.created_at} avatar={comment.author_avatar} content={comment.content} reactionCount={comment.sub_reactions_count} subCommentsCount={comment.sub_comments_count} isInteractedWithComments={false} isInteractedWithReactions={Boolean(comment.is_user_reacted)} isInteractedWithSave={false} />)}
         <div ref={props.commentSentinel} style={{height: '1px', width: '100%', flexShrink: 0}} />
-        {!props.hasNextPage &&
-            <FlexContainer width="100%" height="5vh" direction="row" alignItems="center" justifyContent="center" gap="0.5rem">
-                <Icon name="comments" width="35" height="35" />
-                <CustomText text="No more comments left" fontSize={"1.5rem"} />
-            </FlexContainer>
-        }
+
         {
             !props.comments || props.comments.length == 0 && <FlexContainer alignItems="center" justifyContent="center" height="45vh" margin="2%" width="95%" borderLeft="1px solid gray" borderRight="1px solid gray" direction="column" >
                 <Icon name="comments" width="75" height="75" />
