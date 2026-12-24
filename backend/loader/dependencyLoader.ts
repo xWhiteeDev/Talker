@@ -34,57 +34,81 @@ import {BlockedAccountsRepository} from '../dependencies/BlockedAccounts/Blocked
 import {BlockedAccountsService} from '../dependencies/BlockedAccounts/BlockedAccountsService.js';
 import {ShortcutsController} from "../dependencies/Shortcuts/shortcutsController.js";
 import {ShortcutsService} from "../dependencies/Shortcuts/shortcutsService.js";
-import {EventsRepository} from "../dependencies/Events/EventsRepository.js";
-import {EventsService} from "../dependencies/Events/EventsService.js";
-import {EventsController} from "../dependencies/Events/EventsController.js";
+import {CalendarEventsRepository} from "../dependencies/CalendarEvents/CalendarEventsRepository.js";
+import {CalendarEventsService} from "../dependencies/CalendarEvents/CalendarEventsService.js";
+import {CalendarEventsController} from "../dependencies/CalendarEvents/CalendarEventsController.js";
+import {EventParticipantsRepository} from "../dependencies/EventParticipants/EventParticipantsRepository.js";
+import {EventParticipantService} from "../dependencies/EventParticipants/EventParticipantService.js";
+import {EventParticipantController} from "../dependencies/EventParticipants/EventParticipantController.js";
+import {FavoriteProfilesRepository} from "../dependencies/FavoriteProfiles/favoriteProfilesRepository.js";
+import {FavoriteProfilesService} from "../dependencies/FavoriteProfiles/favoriteProfilesService.js";
+import {FavoriteProfilesController} from "../dependencies/FavoriteProfiles/favoriteProfilesController.js";
+import {PinnedPostsRepository} from "../dependencies/PinnedPosts/pinnedPostsRepository.js";
+import {PinnedPostsService} from "../dependencies/PinnedPosts/pinnedPostsService.js";
+
 
 export const dbPool = createPool();
+const transactionRunner = new TransactionRunner(dbPool);
+
 const accountRepository = new AccountRepository(dbPool);
 const accountService = new AccountService(accountRepository);
 
 const friendsRepository = new friendshipRepository(dbPool);
 const friendsService = new friendshipService(friendsRepository);
-export const friendsController = new friendshipController(friendsService);
+
+const calendarEventsRepository = new CalendarEventsRepository(dbPool);
+const calendarEventsService = new CalendarEventsService(calendarEventsRepository,transactionRunner);
+
+const eventParticipantsRepository = new EventParticipantsRepository(dbPool);
+const eventParticipantsService = new EventParticipantService(eventParticipantsRepository,calendarEventsService);
 
 const postRepository = new PostRepository(dbPool);
 const postService = new PostService(postRepository, accountService);
-export const postController = new PostController(postService);
 
 const postReactionRepository = new PostReactionRepository(dbPool);
-const postReactionService = new PostReactionService(postReactionRepository);
-export const postReactionController = new PostReactionController(postReactionService, postService);
+const postReactionService = new PostReactionService(postReactionRepository,postService);
 
 const commentsRepository = new CommentsRepository(dbPool);
 const commentsService = new CommentsService(commentsRepository, postService);
-export const commentsController = new CommentsController(commentsService);
 
 const commentReactionRepository = new CommentReactionRepository(dbPool);
 const commentReactionService = new CommentReactionService(commentReactionRepository, postService, commentsService);
-export const commentReactionController = new CommentReactionController(commentReactionService);
 
 const searchRepository = new SearchRepository(dbPool);
 const searchService = new SearchService(searchRepository);
-export const searchController = new SearchController(searchService);
 
 const personalRepository = new PersonalRepository(dbPool);
 const personalService = new PersonalService(personalRepository);
 
 const blockedRepository = new BlockedAccountsRepository(dbPool);
-const blockedService = new BlockedAccountsService(blockedRepository);
+const blockedService = new BlockedAccountsService(blockedRepository, friendsService);
 
 
 const codeRepository = new CodeRepository(dbPool);
 const codeService = new CodeService(codeRepository, accountService, Emailer);
-const transactionRunner = new TransactionRunner(dbPool);
+
+const favoriteProfileRepository = new FavoriteProfilesRepository(dbPool);
+const favoriteProfileService = new FavoriteProfilesService(favoriteProfileRepository,blockedService);
+
 
 const profileService = new ProfileService(accountService, postService, friendsService, personalService, blockedService);
-const shortcutService = new ShortcutsService(friendsService);
+const shortcutService = new ShortcutsService(friendsService,favoriteProfileService);
 
-const eventsRepository = new EventsRepository(dbPool);
-const eventsService = new EventsService(eventsRepository);
+const pinnedPostsRepository = new PinnedPostsRepository(dbPool);
+const pinnedPostsService = new PinnedPostsService(pinnedPostsRepository,postService)
 
-export const eventsController = new EventsController(eventsService);
-export const shortcutsController = new ShortcutsController(shortcutService)
+
+export const favoriteProfileController = new FavoriteProfilesController(favoriteProfileService)
+export const searchController = new SearchController(searchService);
+export const commentReactionController = new CommentReactionController(commentReactionService);
+export const commentsController = new CommentsController(commentsService);
+export const postReactionController = new PostReactionController(postReactionService);
+export const postController = new PostController(postService,pinnedPostsService);
+export const friendsController = new friendshipController(friendsService);
+
+export const eventParticipantsController = new EventParticipantController(eventParticipantsService)
+export const calendarEventsController = new CalendarEventsController(calendarEventsService)
+export const shortcutsController = new ShortcutsController(shortcutService,pinnedPostsService)
 export const profileController = new ProfileController(profileService);
 export const authService = new AuthService(accountService, personalService, codeService, Emailer, transactionRunner);
 export const authController = new AuthController(authService);
