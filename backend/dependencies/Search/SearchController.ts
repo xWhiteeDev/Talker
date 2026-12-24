@@ -16,10 +16,7 @@ class SearchController implements ISearchController {
       }
       const search = req.query['search'] as string;
       const requestedLimit = req.query['limit'] === undefined ? DEFAULT_LIMIT : Number(req.query['limit']);
-      if (!Number.isInteger(requestedLimit) || requestedLimit < 1) {
-        throw new ErrorHandler('Invalid limit', 400);
-      }
-      const result = await this.searchService.get(search, Math.min(requestedLimit, MAX_LIMIT));
+      const result = await this.searchService.get(user.id,search, Math.min(requestedLimit, MAX_LIMIT));
       res.json({success: true, data: result});
       return true;
     } catch (error) {
