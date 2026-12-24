@@ -24,7 +24,7 @@ export default function ProfilePostList(props: ProfilePostListProps) {
                 authorName={element.full_name}
                 addedAt={element.created_at}
                 for={element.visible_for}
-                avatarUrl={"https://www.drivetest.de/wp-content/uploads/2019/08/drivetest-avatar-m.png"}
+                avatarUrl={element.avatar}
                 id={element.id}
                 isUserReacted={element.user_reaction}
                 isUserSaved={false}

@@ -1,4 +1,3 @@
-import {debugAvatar} from "../../../Assets/debug";
 import Button from "../../../Components/Button/Button";
 import EditableArea from "../../../Components/EditableArea/EditableArea";
 import FlexContainer from "../../../Components/FlexContainer/FlexContainer";
@@ -14,12 +13,13 @@ interface IProfileContentCreator {
     value: string;
     onAdd: () => void;
     shouldReset?: boolean;
+    userAvatar:string | undefined;
 
 }
 export function ProfileContentCreator(props: IProfileContentCreator) {
     return <FlexContainer padding="0.5rem" height="auto" maxHeight="27vh" width="85%" gap="0.5rem" backgroundColor="#d4d4d462" borderRadius="20px" direction="row" alignItems="flex-start">
         <FlexContainer height="100%" aspectRatio="1/1" >
-            <UserAvatar avatarUrl={debugAvatar} borderRadius="15px" aspectRatio="1/1" height="5vh" />
+            <UserAvatar avatarUrl={props.userAvatar} borderRadius="15px" aspectRatio="1/1" height="5vh" />
         </FlexContainer>
         <FlexContainer overflowY="auto" backgroundColor="white" width="80%" minHeight="5vh" height="auto" maxHeight="35vh" borderRadius="10px" alignItems="flex-start">
             <EditableArea shouldReset={props.shouldReset} value={props.value} onText={props.setValue} placeholder="What's up buddy!" fontSize="1.2rem" />

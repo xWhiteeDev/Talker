@@ -30,9 +30,9 @@ export default function AboutUser(props: AboutUserProps) {
         },
     ];
 
-    return <FlexContainer gap="0.5rem" justifyContent="center" width="90%" padding="0.5rem" height="14vh" direction="column">
+    return <FlexContainer gap="0.5rem" justifyContent="center" width="90%" padding="0.5rem" height="8rem" direction="column">
         {aboutColumns.map(col =>
-            <div style={{display: 'inline-flex', gap: '0.5rem'}}>
+            <div style={{display: 'inline-flex', gap: '0.2rem'}}>
                 <Icon name={col.iconName} width="25" height="25" />
                 <CustomText text={col.text ?? 'Not specified'} fontSize={'1.2rem'} />
             </div>
