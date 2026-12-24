@@ -23,7 +23,7 @@ export function useAPI() {
               //Show notification
               break;
             case 401:
-              if (hasTriedToRefresh == true) {
+              { if (hasTriedToRefresh) {
                 //Show notification
                 setLoginState(false);
                 setUser(undefined);
@@ -33,7 +33,7 @@ export function useAPI() {
               }
               const refreshResult = await request<T>('/api/auth/refresh', 'POST', options, true);
               if (!refreshResult) throw error;
-              return await request<T>(route, method, options, true);
+              return await request<T>(route, method, options, true); }
           }
         }
         throw error;
