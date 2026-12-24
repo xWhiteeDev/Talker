@@ -5,6 +5,7 @@ import type {PersonalService} from '../Personal/PersonalService.js';
 import type {PostService} from '../Post/postService.js';
 import type {Post} from '../Post/types.js';
 import type {IProfileService, ProfileFriendShape, ProfileHeaderData, ProfileInfoData} from './types.js';
+import {isNumberCorrect} from "../../helpers/char.js";
 
 class ProfileService implements IProfileService {
   constructor(
@@ -15,13 +16,18 @@ class ProfileService implements IProfileService {
     private blockedService: BlockedAccountsService
   ) { }
   async getHeader(userId: number, profileId: number): Promise<ProfileHeaderData | null> {
+    const isIdentifiersValid = (isNumberCorrect(userId) && isNumberCorrect(profileId))
+    if (!isIdentifiersValid) return null
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
     const personal = await this.personalService.getPersonal(profileId);
-    if (!personal) return null;
-    return {full_name: personal.first_name + ' ' + personal.last_name, username: 'Hardcoded_username'};
+    const account = await this.accountService.findUserById(profileId);
+    if (!personal || !account) return null;
+    return {full_name: personal.first_name + ' ' + personal.last_name, username: account.username,avatar:personal.avatar,profile_background:personal.profile_background};
   }
   async getInfo(userId: number, profileId: number): Promise<ProfileInfoData | null> {
+    const isIdentifiersValid = (isNumberCorrect(userId) && isNumberCorrect(profileId))
+    if (!isIdentifiersValid) return null
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
     const personal = await this.personalService.getPersonal(profileId);
@@ -39,20 +45,19 @@ class ProfileService implements IProfileService {
     };
   }
   async getRelatedWithAuthor(userId: number, profileId: number, lastPostId: number | null): Promise<Post[] | null> {
+    const isIdentifiersValid = (isNumberCorrect(userId) && isNumberCorrect(profileId))
+    if (!isIdentifiersValid) return null
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
-    const posts = await this.postService.getRelatedWithAuthor(userId, profileId,lastPostId);
-    return posts;
+    return await this.postService.getRelatedWithAuthor(userId, profileId, lastPostId);
   }
   async getFriends(userId: number, profileId: number): Promise<ProfileFriendShape[] | null> {
+    const isIdentifiersValid = (isNumberCorrect(userId) && isNumberCorrect(profileId))
+    if (!isIdentifiersValid) return null
     const isUserBlocked = await this.blockedService.isUserBlockedWith(profileId, userId);
     if (isUserBlocked) return null;
-    const friends = await this.friendshipsService.findAllAcceptedRelations(profileId);
-    return friends;
+    return await this.friendshipsService.findAllAcceptedRelations(profileId);
   }
-
-
-
 }
 
 export {ProfileService};
