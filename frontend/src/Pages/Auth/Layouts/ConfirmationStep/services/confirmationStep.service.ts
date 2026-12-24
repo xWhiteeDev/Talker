@@ -53,7 +53,7 @@ async function confirmAccount(code: string , email: string, superArgs: ConfirmAc
         if (!validationResult) {
             throw new Error('Cannot confirm account!');
         }
-        const confirmationResult = await emitServer('/api/code/confirmCode', 'POST', {data: codeVerifyObject});
+        const confirmationResult = await emitServer('/api/code/confirmCode', 'POST', {data: {code:codeVerifyObject.code, email:codeVerifyObject.normalizedEmail}});
         if (!confirmationResult.success) {
             throw new Error('Operation failed');
         }
@@ -80,7 +80,7 @@ async function resendCode(email: string, superArgs: ResendCodeArgs) {
             throw new Error('Cannot resend code!');
         }
 
-        const resendCodeResult = await emitServer('/api/code/resendCode', 'POST', {data: {normalizedEmail}});
+        const resendCodeResult = await emitServer('/api/code/resendCode', 'POST', {data: {email:normalizedEmail}});
 
         if (!resendCodeResult.success) {
             throw new Error('Operation failed');
