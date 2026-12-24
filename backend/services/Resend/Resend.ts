@@ -11,9 +11,9 @@ const resendConfig: ResendConfiguration = {
 
 
 class Resend implements IResend {
-    private from: string | null;
-    private apikey: string | null;
-    private instance: resend.Resend | undefined;
+    private readonly from: string | null;
+    private readonly apikey: string | null;
+    private readonly instance: resend.Resend | undefined;
     constructor(configuration: ResendConfiguration) {
         this.from = configuration.from;
         this.apikey = configuration.API_KEY;
