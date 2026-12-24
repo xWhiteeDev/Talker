@@ -1,7 +1,11 @@
 import FlexContainer from "../../../Components/FlexContainer/FlexContainer";
 
-export default function Background() {
-    return <FlexContainer borderRadius="10px" width="100%" height="17vh" backgroundSize={'cover'} backgroundClip="noclip"
-        backgroundColor="gray">
+interface BackgroundProps {
+    url:string | undefined
+}
+
+export default function Background(props:BackgroundProps) {
+    return <FlexContainer backgroundRepeat={'no-repeat'} borderRadius="10px" width="100%" height="17vh" backgroundSize={'cover'}   backgroundClip="noclip"
+        backgroundImage={props.url}>
     </FlexContainer>;
 }
