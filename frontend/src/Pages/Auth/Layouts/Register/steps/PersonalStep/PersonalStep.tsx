@@ -29,8 +29,6 @@ function PersonalStep(props: PersonalStepProps) {
         e.preventDefault();
         if (isPersonalValid) {
           props.setStep('account');
-        } else {
-          console.log('Not valid');
         }
       }}
     >
