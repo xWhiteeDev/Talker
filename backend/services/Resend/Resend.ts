@@ -20,7 +20,7 @@ class Resend implements IResend {
         if (!this.from || !this.apikey) {
             console.error('[Resend] Resend will not work without key env options.');
             return;
-        };
+        }
         this.instance = new resend.Resend(this.apikey);
     }
     async send(subject: string, htmlContent: string, plainText: string, to: string): Promise<boolean> {
