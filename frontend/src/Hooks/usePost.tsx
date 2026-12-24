@@ -14,5 +14,7 @@ export function usePost(id: number) {
     },
     placeholderData: () => queryClient.getQueryData<InfiniteData<PostsPage>>(['posts'])?.pages.flatMap((page) => page.posts).find((post) => post.id === id), 
     enabled: !Number.isNaN(id),
+    refetchOnWindowFocus:false,
+    retry:1
   });
 }

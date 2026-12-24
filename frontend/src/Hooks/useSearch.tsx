@@ -15,5 +15,7 @@ export function useSearch(phrase: string | undefined) {
         },
         enabled: !!phrase && phrase.trim().length > 0,
         staleTime: 60_000,
+        refetchOnWindowFocus:false,
+
     });
 }
