@@ -43,9 +43,7 @@ export class CommentsController implements ICommentsController {
         throw new ErrorHandler('User not assigned', 403);
       }
       const postId = req.params['postId'];
-      if (!postId) {
-        throw new ErrorHandler('Comment id missing', 400); //TODO: Move it
-      }
+
       const rawCursor = req.query['last_viewed_comment_id'];
       const cursor = rawCursor === undefined || rawCursor === '' ? null : Number(rawCursor);
       const requested = req.query['supply_count'] === undefined ? DEFAULT_SUPPLY_COUNT : Number(req.query['supply_count']);
@@ -53,7 +51,7 @@ export class CommentsController implements ICommentsController {
         throw new ErrorHandler('Invalid pagination params', 400);
       }
       const supplyCount = Math.min(requested, MAX_SUPPLY_COUNT);
-      const comments = await this.CommentsService.findNextComments(+postId, user.id, cursor, supplyCount);
+      const comments = await this.CommentsService.findNextComments(+postId!, user.id, cursor, supplyCount); // ! Because before middleware checked it
       if (!comments) {
         throw new ErrorHandler('Failed to find comment', 400);
       }
