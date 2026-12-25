@@ -1,12 +1,17 @@
 import FlexContainer from '../../../../Components/FlexContainer/FlexContainer';
 import ActiveFriends from '../../Components/ActiveFriends/ActiveFriends';
-import SuggestedPeople from '../../Components/SuggestedPeople/SuggestedPeople';
 import Trends from '../../Components/Trends/Trends';
+import {useSide} from "../../../../Hooks/useSide.tsx";
+import {SuggestedUsers} from "../../../../Components/SuggestedUsers/SuggestedUsers.tsx";
+import type {SideLayoutProps} from "./types.ts";
 
-export default function SideLayout() {
+
+
+export default function SideLayout(props:SideLayoutProps) {
+    const {suggestedUsers} = useSide()
   return (
     <FlexContainer justifyContent="flex-start" gap='3%' alignItems='center' direction='column' width="8vw" height="100%">
-      <SuggestedPeople />
+      <SuggestedUsers navigate={props.navigate} data={suggestedUsers.data} />
       <ActiveFriends></ActiveFriends>
       <Trends/>
     </FlexContainer>

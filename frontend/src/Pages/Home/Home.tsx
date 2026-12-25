@@ -52,7 +52,7 @@ export default function Home() {
     },
     {
       className: style.sideLayout,
-      visualElement: <Side />
+      visualElement: <Side navigate={nav} />
     },
     {
       className: style.optionsLayout,
