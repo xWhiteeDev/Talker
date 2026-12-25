@@ -1,6 +1,7 @@
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {useAPI} from "./useAPI";
 import type {ProfileRelation} from "../Types/queries/queries";
+import type {SuggestedUsersResponse} from "../Types/hooks/Interfaces.ts";
 
 export default function useFriends() {
     const {request} = useAPI();
@@ -16,6 +17,12 @@ export default function useFriends() {
         onSuccess: async (_updated, profileId) => {
             await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'info']});
             await  queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
+            await  queryClient.setQueryData(['suggested_users'], (old:SuggestedUsersResponse[])=> {
+                if (!old) {
+                    return []
+                }
+                return old.filter(e => e.mutual_friend_id !== profileId)
+            });
 
         }
     });
