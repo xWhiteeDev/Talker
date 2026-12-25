@@ -45,6 +45,9 @@ import {FavoriteProfilesService} from "../dependencies/FavoriteProfiles/favorite
 import {FavoriteProfilesController} from "../dependencies/FavoriteProfiles/favoriteProfilesController.js";
 import {PinnedPostsRepository} from "../dependencies/PinnedPosts/pinnedPostsRepository.js";
 import {PinnedPostsService} from "../dependencies/PinnedPosts/pinnedPostsService.js";
+import {SuggestedUsersRepository} from "../dependencies/SuggestedUsers/suggestedUsersRepository.js";
+import {SuggestedUsersService} from "../dependencies/SuggestedUsers/suggestedUsersService.js";
+import {SuggestedUsersController} from "../dependencies/SuggestedUsers/suggestedUsersController.js";
 
 
 export const dbPool = createPool();
@@ -97,6 +100,10 @@ const shortcutService = new ShortcutsService(friendsService,favoriteProfileServi
 const pinnedPostsRepository = new PinnedPostsRepository(dbPool);
 const pinnedPostsService = new PinnedPostsService(pinnedPostsRepository,postService)
 
+const suggestedUsersRepository = new SuggestedUsersRepository(dbPool);
+const suggestedUsersService = new SuggestedUsersService(suggestedUsersRepository);
+
+export const suggestedUsersController = new SuggestedUsersController(suggestedUsersService)
 
 export const favoriteProfileController = new FavoriteProfilesController(favoriteProfileService)
 export const searchController = new SearchController(searchService);
