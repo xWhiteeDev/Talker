@@ -42,6 +42,7 @@ export const useShortcuts = () => {
         refetchOnWindowFocus:false,
 
     })
+
     const pinnedPost = useQuery({
         queryKey:['pinned_post'],
         queryFn: async () =>{

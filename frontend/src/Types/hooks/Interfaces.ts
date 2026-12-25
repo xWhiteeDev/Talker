@@ -84,3 +84,10 @@ export interface PinnedPostResponse {
   is_user_reacted:boolean;
   is_user_commented:boolean
 }
+export interface SuggestedUsersResponse {
+  mutual_friend_id:number;
+  mutual_friend_full_name:string;
+  mutual_friend_avatar:string;
+  mutual_friend_username:string;
+  mutual_friends_count:number
+}
