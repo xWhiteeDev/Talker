@@ -14,7 +14,6 @@ export class SuggestedUsersController implements ISuggestedUsersController {
                throw new ErrorHandler('Unauthorized', 401);
            }
            const result = await this.suggestedUsersService.findSuggested(user.id);
-
            res.status(200).json({success:true,data:result})
            return !!result
        } catch (e) {
