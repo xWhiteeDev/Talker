@@ -1,5 +1,4 @@
 import type React from 'react';
-import style from './UserAvatar.module.css';
 type TAvatarShape = 'rounded' | 'circle' | 'box';
 interface UserAvatarProps {
   avatarUrl: string | undefined;
@@ -18,5 +17,31 @@ interface UserAvatarProps {
 }
 
 export default function UserAvatar(props: UserAvatarProps) {
-  return <img className={style.container} style={{...props, objectFit: 'cover', cursor: props.onClick ? 'pointer' : 'inherit', aspectRatio:props.aspectRatio}} onClick={props.onClick} src={props.avatarUrl} alt={'User avatar'} />;
+  return (
+      <div
+          style={{
+            borderRadius: props.borderRadius,
+            overflow: 'hidden',
+            height: props.height ?? 'auto',
+            width: props.width ?? 'auto',
+            aspectRatio: props.aspectRatio,
+            display: 'inline-block',
+            isolation: 'isolate',
+          }}
+      >
+        <img
+            style={{
+              display: 'block',
+              height: '100%',
+              width: '100%',
+              objectFit: 'cover',
+              borderRadius: 'inherit',
+              cursor: props.onClick ? 'pointer' : 'inherit',
+            }}
+            onClick={props.onClick}
+            src={props.avatarUrl}
+            alt="User avatar"
+        />
+      </div>
+  );
 }
