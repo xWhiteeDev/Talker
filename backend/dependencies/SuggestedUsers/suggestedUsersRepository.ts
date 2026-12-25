@@ -23,7 +23,6 @@ export class SuggestedUsersRepository implements  ISuggestedUsersRepository {
            WHERE (ff.mutual_friend_id NOT IN (SELECT other_id FROM user_friends)) AND ff.mutual_friend_id NOT IN (SELECT pending_user_id FROM user_friend_requests) GROUP BY ff.mutual_friend_id ORDER BY mutual_friends_count DESC LIMIT :limit 
        ) SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT('mutual_friend_id', mf.mutual_friend_id, 'mutual_friends_count', mf.mutual_friends_count, 'mutual_friend_full_name', mf.mutual_friend_full_name, 'mutual_friend_avatar', mf.mutual_friend_avatar, 'mutual_friend_username', mf.mutual_friend_username)), JSON_ARRAY()) as result FROM mutual_friends as mf `
         const [[data]] = await this.pool.query<SuggestedUserRow[]>(query, {userId, limit});
-       console.log(data)
         return data ? data.result : []
     }
 }
