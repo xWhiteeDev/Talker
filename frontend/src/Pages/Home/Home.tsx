@@ -10,9 +10,10 @@ import ServiceLogo from '../../Components/ServiceLogo/ServiceLogo';
 import {EventsLayout} from "./Layouts/EventsLayout/EventsLayout.tsx";
 
 
-interface LayoutObject {
+interface LayoutMember {
   className: string;
   visualElement: React.ReactNode;
+  id:number
 }
 
 
@@ -23,11 +24,11 @@ export default function Home() {
     (async () => await logout())();
     return;
   }
-  const layouts: LayoutObject[] = [
+  const layouts: LayoutMember[] = [
     {
       className: style.searchbarLayout,
-      visualElement: <Search nav={nav} />
-
+      visualElement: <Search nav={nav} />,
+      id:1
     },
     {
       className: style.userLayout,
@@ -40,23 +41,29 @@ export default function Home() {
         lastName={user.lastName}
         username={user.username}
         avatarUrl={user.avatar}
-      />
+
+      />,
+      id:2
     },
     {
       className:style.eventsLayout,
-      visualElement:<EventsLayout/>
+      visualElement:<EventsLayout/>,
+      id:3
     },
     {
       className: style.feedLayout,
-      visualElement: <Feed />
+      visualElement: <Feed />,
+      id:4
     },
     {
       className: style.sideLayout,
-      visualElement: <Side navigate={nav} />
+      visualElement: <Side navigate={nav} />,
+      id:5
     },
     {
       className: style.optionsLayout,
-      visualElement: <Options />
+      visualElement: <Options />,
+      id:6
     }
 
   ];
@@ -67,7 +74,7 @@ export default function Home() {
       <div className={style.service}>
         <ServiceLogo serviceLogoDimensions={{height: '45', width: '45'}} description='Talker' descriptionBehaviour='right' descriptionFontSize='1.5rem' />
       </div>
-      {layouts.map(layout => <div key={crypto.randomUUID()} className={layout.className}>{layout.visualElement}</div>)}
+      {layouts.map(layout => <div key={layout.id} className={layout.className}>{layout.visualElement}</div>)}
     </div>
   );
 }
