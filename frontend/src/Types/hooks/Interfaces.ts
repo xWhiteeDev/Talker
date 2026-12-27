@@ -91,3 +91,10 @@ export interface SuggestedUsersResponse {
   mutual_friend_username:string;
   mutual_friends_count:number
 }
+
+export interface ActiveFriendsResponse {
+  active_friend_id:number;
+  active_friend_full_name:string;
+  active_friend_username:string;
+  active_friend_avatar:string;
+}

@@ -1,11 +1,7 @@
-import type React from "react";
+import type {ActiveFriendsResponse} from "../../../../Types/hooks/Interfaces.ts";
+
 
 export interface ActiveFriendsProps {
-    children?:React.ReactNode
+    data:ActiveFriendsResponse[] | undefined
 }
 
-export interface ActiveUserProps {
-    firstName:string;
-    lastName:string;
-    id:string;
-}
