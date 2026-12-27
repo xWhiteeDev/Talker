@@ -35,6 +35,7 @@ export interface AccountRow extends RowDataPacket {
   username: string;
   status: TVerification;
   welcome_seen: boolean;
+  is_online:boolean
 
 }
 
