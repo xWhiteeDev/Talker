@@ -4,11 +4,13 @@ import {EmitError} from '../../Lib/Error/EmitError';
 import {useNavigate} from 'react-router-dom';
 import {AuthContext} from './AuthContext';
 import type {AuthLoginResponse, AuthorizedUser, AuthorizationResult} from './types';
+import {useQueryClient} from "@tanstack/react-query";
 
 export function AuthContextProvider({children}: PropsWithChildren) {
   const [isLogin, setLoginState] = useState<boolean>(false);
   const [isLoading, setLoading] = useState<boolean>(true);
   const [user, setUser] = useState<AuthorizedUser | undefined>(undefined);
+  const queryClient = useQueryClient()
   const nav = useNavigate();
 
   useEffect(() => {
@@ -67,12 +69,15 @@ export function AuthContextProvider({children}: PropsWithChildren) {
     try {
       const result = await emitServer<AuthLoginResponse>('/api/auth/logout', 'POST', undefined);
       if (result.success) {
-        setLoginState(false);
         setUser(undefined);
+        setLoginState(false);
+        queryClient.clear()
         nav('/signin');
       }
       return true;
     } catch (error) {
+      console.error(`Spotted error during logout`);
+      console.error(error)
       return false;
     } finally {
       setLoading(false);
