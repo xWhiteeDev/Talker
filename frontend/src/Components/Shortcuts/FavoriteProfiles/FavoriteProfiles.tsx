@@ -34,7 +34,7 @@ interface FavoriteProfileMemberProps {
 }
 export function FavoriteProfileMember(props:FavoriteProfileMemberProps) {
     return (
-        <FlexContainer shrink={0} gap={'0.1rem'} width={'100%'} direction={'row'}  height={'17%'} backgroundColor={'rgb(0 0 0 / 0.02)'} alignItems={'center'}>
+        <FlexContainer borderBottom={'1px solid gray'} shrink={0} gap={'0.1rem'} width={'100%'} direction={'row'}  height={'17%'} backgroundColor={'rgb(0 0 0 / 0.02)'} alignItems={'center'}>
             <UserAvatar avatarUrl={props.favoriteUserAvatar} height={'3vh'} aspectRatio={'1/1'} margin={'0.2rem'} borderRadius={'10px'}/>
             <FlexContainer alignItems={'center'} justifyContent={'center'} direction={'column'} width={'40%'} height={'100%'} >
                 <CustomText fontWeight={'600'} fontSize={'1.1rem'} text={props.favoriteUserFullName}/>
