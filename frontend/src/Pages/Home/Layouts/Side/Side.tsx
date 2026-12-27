@@ -8,11 +8,11 @@ import type {SideLayoutProps} from "./types.ts";
 
 
 export default function SideLayout(props:SideLayoutProps) {
-    const {suggestedUsers} = useSide()
+    const {suggestedUsers,activeFriends} = useSide()
   return (
     <FlexContainer justifyContent="flex-start" gap='3%' alignItems='center' direction='column' width="8vw" height="100%">
       <SuggestedUsers navigate={props.navigate} data={suggestedUsers.data} />
-      <ActiveFriends></ActiveFriends>
+      <ActiveFriends data={activeFriends.data}/>
       <Trends/>
     </FlexContainer>
   );
