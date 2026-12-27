@@ -8,10 +8,10 @@ import {usePosts, type PostInsertDTO} from "../../../../Hooks/usePosts";
 import {Icon} from "../../../../Components/Icon/Icon";
 import {POST_TEXT_MAX_LENGTH, POST_TOPIC_MAX_LENGTH} from "../../../../Configurations/activity.config";
 import EditableArea from "../../../../Components/EditableArea/EditableArea";
-import {debugAvatar} from "../../../../Assets/debug.ts";
 
 interface PostCreatorProps {
-    visiblityController: (state: boolean) => void;
+    visibilityController: (state: boolean) => void;
+    clientAvatar:string;
 }
 
 export default function PostCreator(props: PostCreatorProps) {
@@ -19,7 +19,6 @@ export default function PostCreator(props: PostCreatorProps) {
     const [content, setContent] = useState<string | undefined>(undefined);
     const [visibility, setVisibility] = useState<string>('Public');
     const posts = usePosts();
-
     const isTooLong = (content?.trim().length ?? 0) > POST_TEXT_MAX_LENGTH || (topic?.trim().length ?? 0) > POST_TOPIC_MAX_LENGTH;
 
     const handleAddPost = () => {
@@ -30,12 +29,12 @@ export default function PostCreator(props: PostCreatorProps) {
         const payload: PostInsertDTO = {
             topic, text: content, visible_for: visibility.toLowerCase()
         };
-        posts.add.mutate(payload, {onSuccess: () => props.visiblityController(false)});
+        posts.add.mutate(payload, {onSuccess: () => props.visibilityController(false)});
     };
 
     return <FlexContainer gap="0.5vh" borderRadius="10px" width="20vw" min-height="20vh"  maxHeight="45vh" boxShadow="1px 2px 2px #0005" backgroundColor="#f3f0f0" direction="column">
         <FlexContainer width="100%" height="auto" direction="row" alignItems="center">
-            <UserAvatar borderRadius="15px" height="4vh" margin="0.4rem" aspectRatio="1/1" avatarUrl={debugAvatar} isRounded />
+            <UserAvatar borderRadius="15px" height="4vh" margin="0.4rem" aspectRatio="1/1" avatarUrl={props.clientAvatar} />
 
         </FlexContainer>
         <FlexContainer width="100%" padding="0.1rem" maxHeight="6vh" borderTop="1px solid gray" height="auto" >
