@@ -14,6 +14,7 @@ import Shortcuts from "../Shortcuts/Shortcuts.tsx";
 import useCalendarEvents from "../../../../Hooks/useCalendarEvents.tsx";
 import {useShortcuts} from "../../../../Hooks/useShortcuts.tsx";
 import useFriends from "../../../../Hooks/useFriends.tsx";
+import {useAuth} from "../../../../Hooks/useAuth.tsx";
 
 export default function Posts() {
     const nav = useNavigate();
@@ -21,6 +22,7 @@ export default function Posts() {
     const calendarEvents= useCalendarEvents()
     const {shortcuts,favoriteProfiles,removeFromFavorites,pinnedPost,unpinPost} = useShortcuts()
     const friends = useFriends()
+    const {user} = useAuth()
     const [executorReference, setExecutorReference] = useState<HTMLDivElement | null>(null);
 
     const {query, observer} = useIntersectionObserver<PostsPage, PostData[]>(executorReference, {
@@ -29,8 +31,8 @@ export default function Posts() {
         initialPageParam: null,
         getNextPageParam: (lastPage) => lastPage.next_cursor,
         transformData: (data) => data.pages.flatMap(page => page.posts),
-
     });
+
     const like = useLike();
     const [isPostCreatorShown, showPostCreator] = useState<boolean>(false);
     if (query.isPending) {
@@ -40,7 +42,7 @@ export default function Posts() {
         return <div>Error occurred...</div>;
     }
     const flattedElements = query.data;
-    return flattedElements &&
+    return flattedElements && user &&
         <FlexContainer position={'relative'}   width="100%" height="100%" direction="row" justifyContent="center" >
 
         <FlexContainer  ref={observer.scrollRef} gap="0.5rem" blur={isPostCreatorShown ? '15px' : undefined} width="1680px" height="100%" direction="column" overflowY={isPostCreatorShown ? 'hidden' : 'auto'} alignItems="center" position="relative">
@@ -74,7 +76,7 @@ export default function Posts() {
         </FlexContainer>
         {isPostCreatorShown &&
             <FlexContainer position={'absolute'} width="100%" height="70%" left={'-10%'}  alignItems="center" justifyContent="center">
-                <PostCreator visiblityController={showPostCreator} />
+                <PostCreator visibilityController={showPostCreator} clientAvatar={user.avatar} />
             </FlexContainer>}
         <Button onClick={() => showPostCreator((prev) => !prev)} width="auto" padding="1rem" fontSize="1.1rem" right="1vh" iconWidth="25" iconHeight="25" itemsJustifyPosition="center" itemsAlignPosition="center" borderRadius="40px" bottom="1vh" height="auto" backgroundColor="#c0bfbe2f" position="fixed" icon="add_post" />
 
