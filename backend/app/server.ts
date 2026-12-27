@@ -19,6 +19,7 @@ import {shortcutsRouter} from "../routes/shortcuts/shortcutsRoute.js";
 import {eventRoute} from "../routes/events/eventRoute.js";
 import {eventParticipantsRouter} from "../routes/eventParticipants/eventParticipantsRoute.js";
 import {suggestedUsersRouter} from "../routes/suggestedUsers/suggestedUsersRoute.js";
+import {activeFriendsRouter} from "../routes/activeFriends/activeFriendsRoute.js";
 dotEnv.config();
 
 
@@ -81,6 +82,7 @@ app.use('/api/shortcuts', shortcutsRouter);
 app.use('/api/calendarEvents', eventRoute);
 app.use('/api/eventParticipants', eventParticipantsRouter);
 app.use('/api/suggestedUsers', suggestedUsersRouter)
+app.use('/api/activeFriends', activeFriendsRouter)
 app.use(globalMiddleware);
 
 

@@ -48,6 +48,9 @@ import {PinnedPostsService} from "../dependencies/PinnedPosts/pinnedPostsService
 import {SuggestedUsersRepository} from "../dependencies/SuggestedUsers/suggestedUsersRepository.js";
 import {SuggestedUsersService} from "../dependencies/SuggestedUsers/suggestedUsersService.js";
 import {SuggestedUsersController} from "../dependencies/SuggestedUsers/suggestedUsersController.js";
+import {ActiveFriendsRepository} from "../dependencies/ActiveFriends/activeFriendsRepository.js";
+import {ActiveFriendsService} from "../dependencies/ActiveFriends/activeFriendsService.js";
+import {ActiveFriendsController} from "../dependencies/ActiveFriends/activeFriendsController.js";
 
 
 export const dbPool = createPool();
@@ -103,6 +106,10 @@ const pinnedPostsService = new PinnedPostsService(pinnedPostsRepository,postServ
 const suggestedUsersRepository = new SuggestedUsersRepository(dbPool);
 const suggestedUsersService = new SuggestedUsersService(suggestedUsersRepository);
 
+const activeFriendsRepository = new ActiveFriendsRepository(dbPool);
+const activeFriendsService = new ActiveFriendsService(activeFriendsRepository)
+
+export const activeFriendsController = new ActiveFriendsController(activeFriendsService)
 export const suggestedUsersController = new SuggestedUsersController(suggestedUsersService)
 
 export const favoriteProfileController = new FavoriteProfilesController(favoriteProfileService)
