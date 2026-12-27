@@ -65,6 +65,7 @@ import pin from '../../Assets/Icons/ico_pin.svg?raw';
 import trend from '../../Assets/Icons/ico_trend.svg?raw';
 import research from '../../Assets/Icons/ico_research.svg?raw';
 import unpin from '../../Assets/Icons/ico_unpin.svg?raw';
+import internet from '../../Assets/Icons/ico_internet.svg?raw';
 
 export const Icons = {
     add_user,
@@ -131,7 +132,8 @@ export const Icons = {
     pin,
     trend,
     research,
-    unpin
+    unpin,
+    internet
 } as const;
 
 export type IconName = keyof typeof Icons;
