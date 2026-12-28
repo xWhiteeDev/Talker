@@ -27,8 +27,12 @@ export class AuthService implements IAuthService {
 
     if (existingUser.status === 'unverified') {
       throw new ErrorHandler('You are unverified', 403);
-
     }
+    const comparedPassword = await bcrypt.compare(document.password, existingUser.password);
+    if (!comparedPassword) {
+      throw new ErrorHandler('Failed to sign in', 400);
+    }
+    
     const existingPersonalRow = await this.personalService.getPersonal(existingUser.id);
     if (!existingPersonalRow) return null;
     const accessToken: string = jwt.sign(
