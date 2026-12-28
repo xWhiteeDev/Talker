@@ -1,0 +1,97 @@
+import {PERSONAL_CONFIG} from "../../configurations/personal.config.js";
+import type {ObjectRequirements} from "../../services/types.js";
+import type {TGender} from "../../types/unions.js";
+import {ACCOUNT_CONFIG} from "../../configurations/account.config.js";
+
+export const registerConfig: ObjectRequirements = {
+    personal: {
+        type: 'object',
+        requirements: {
+            first_name: {
+                type: 'string',
+                requirements: {
+                    minLength: PERSONAL_CONFIG.FIRST_NAME.MIN,
+                    maxLength: PERSONAL_CONFIG.FIRST_NAME.MAX,
+                    regex: PERSONAL_CONFIG.FIRST_NAME.REGEX,
+                    canBeNull: false
+
+                }
+            },
+            last_name: {
+                type: 'string',
+                requirements: {
+                    minLength: PERSONAL_CONFIG.LAST_NAME.MIN,
+                    maxLength: PERSONAL_CONFIG.LAST_NAME.MAX,
+                    regex: PERSONAL_CONFIG.LAST_NAME.REGEX,
+                    canBeNull: false,
+                }
+            },
+            living_place: {
+                type: 'string',
+                requirements: {
+                    minLength: PERSONAL_CONFIG.LIVING_PLACE.MIN,
+                    maxLength: PERSONAL_CONFIG.LIVING_PLACE.MAX,
+                    canBeNull: true
+                }
+            },
+            birth_date: {
+                type: 'date',
+                requirements: {
+                    minAge: 16,
+                    maxAge: 99,
+                    canBeNull: true
+                }
+            },
+            gender: {
+                type: 'string',
+                requirements: {
+                    canBeNull: true,
+                    expectedValues: ['Prefer not to say', 'Female', 'Male'] as TGender[]
+                }
+            }
+        }
+    },
+    account: {
+        type: 'object',
+        requirements: {
+            email: {
+                type: 'string',
+                requirements: {
+                    minLength: ACCOUNT_CONFIG.EMAIL.MIN,
+                    maxLength: ACCOUNT_CONFIG.EMAIL.MAX,
+                    regex: ACCOUNT_CONFIG.EMAIL.REGEX,
+                    canBeNull: false
+                }
+            },
+            password: {
+                type: 'string',
+                requirements: {
+                    minLength: ACCOUNT_CONFIG.PASSWORD.MIN,
+                    maxLength: ACCOUNT_CONFIG.PASSWORD.MAX,
+                    canBeNull: false,
+                    maxBytes:ACCOUNT_CONFIG.PASSWORD.MAX_BYTES
+                }
+            }
+        }
+    }
+};
+
+export const loginConfig: ObjectRequirements = {
+    email: {
+        type: 'string',
+        requirements: {
+            minLength: ACCOUNT_CONFIG.EMAIL.MIN,
+            maxLength: ACCOUNT_CONFIG.EMAIL.MAX,
+            regex: ACCOUNT_CONFIG.EMAIL.REGEX,
+            canBeNull: false
+        },
+    },
+    password: {
+        type: 'string',
+        requirements: {
+            minLength: ACCOUNT_CONFIG.PASSWORD.MIN,
+            maxLength: ACCOUNT_CONFIG.PASSWORD.MAX,
+            canBeNull: false
+        },
+    },
+};
