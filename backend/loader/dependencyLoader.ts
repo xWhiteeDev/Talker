@@ -51,6 +51,9 @@ import {SuggestedUsersController} from "../dependencies/SuggestedUsers/suggested
 import {ActiveFriendsRepository} from "../dependencies/ActiveFriends/activeFriendsRepository.js";
 import {ActiveFriendsService} from "../dependencies/ActiveFriends/activeFriendsService.js";
 import {ActiveFriendsController} from "../dependencies/ActiveFriends/activeFriendsController.js";
+import {HeartbeatTrafficRepository} from "../Heartbeat/heartbeatTrafficRepository.js";
+import {HeartbeatTrafficService} from "../Heartbeat/heartbeatTrafficService.js";
+import {HeartbeatTrafficController} from "../Heartbeat/heartbeatTrafficController.js";
 
 
 export const dbPool = createPool();
@@ -109,6 +112,10 @@ const suggestedUsersService = new SuggestedUsersService(suggestedUsersRepository
 const activeFriendsRepository = new ActiveFriendsRepository(dbPool);
 const activeFriendsService = new ActiveFriendsService(activeFriendsRepository)
 
+const heartbeatRepository = new HeartbeatTrafficRepository(dbPool);
+const heartbeatService = new HeartbeatTrafficService(heartbeatRepository);
+
+export const heartbeatController = new HeartbeatTrafficController(heartbeatService)
 export const activeFriendsController = new ActiveFriendsController(activeFriendsService)
 export const suggestedUsersController = new SuggestedUsersController(suggestedUsersService)
 
