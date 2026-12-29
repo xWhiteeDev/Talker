@@ -1,4 +1,9 @@
-import type {IPinnedPostsRepository, IPinnedPostsService, PinnedPostDTO, PinnedPostResponse} from "./types.js";
+import type {
+    IPinnedPostsRepository,
+    IPinnedPostsService,
+    PinnedPostDTO,
+    PinnedPostResponse
+} from "./types.js";
 import {isNumberCorrect} from "../../helpers/char.js";
 import type {IPostService} from "../Post/types.js";
 
@@ -10,10 +15,10 @@ export class PinnedPostsService implements IPinnedPostsService {
         const isArgumentsValid = (isNumberCorrect(userId) && isNumberCorrect(pinId));
         if (!isArgumentsValid) return undefined;
 
-        const isAlignedToUser = await this.pinnedPostsRepository.isRowAlignedToUser(userId,pinId);
-        if (!isAlignedToUser) return undefined;
-
-        return await this.pinnedPostsRepository.delete(userId, pinId)
+        const postId = await this.isRowAlignedToUser(userId,pinId);
+        if (postId == undefined) return undefined;
+        await this.pinnedPostsRepository.delete(userId,pinId)
+        return postId
     }
 
     async findById(userId: number, pinId: number): Promise<PinnedPostResponse | undefined> {
@@ -58,10 +63,12 @@ export class PinnedPostsService implements IPinnedPostsService {
         if (insertId == undefined) return undefined
         return await this.pinnedPostsRepository.findById(dto.user_id,insertId)
     }
-    async isRowAlignedToUser(userId:number, pinId:number):Promise<boolean> {
+    async isRowAlignedToUser(userId:number, pinId:number):Promise<number | undefined> {
         const isArgumentsValid = (isNumberCorrect(userId) && isNumberCorrect(pinId));
-        if (!isArgumentsValid) return false;
-        return await this.pinnedPostsRepository.isRowAlignedToUser(userId,pinId)
+        if (!isArgumentsValid) return undefined;
+        const postId:number | undefined = await this.pinnedPostsRepository.isRowAlignedToUser(userId,pinId)
+        if (!postId) return undefined
+        return postId
     }
 
 }

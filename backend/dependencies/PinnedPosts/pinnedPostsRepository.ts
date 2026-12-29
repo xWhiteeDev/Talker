@@ -50,10 +50,10 @@ export class PinnedPostsRepository implements  IPinnedPostsRepository {
         return !!result
     }
 
-    async isRowAlignedToUser(userId:number,pinId:number):Promise<boolean> {
-        const query:string = `SELECT 1 FROM pinned_posts AS pp WHERE pp.id=:pinId AND pp.user_id=:userId LIMIT 1`;
-        const [[result]] = await this.pool.query<RowDataPacket[]>(query,{userId,pinId});
-        return !!result
+    async isRowAlignedToUser(userId:number,pinId:number):Promise<number | undefined> {
+        const query:string = `SELECT pp.post_id FROM pinned_posts AS pp WHERE pp.id=:pinId AND pp.user_id=:userId LIMIT 1`;
+        const [[result]] = await this.pool.query<PinnedPostResponseRow[]>(query,{userId,pinId});
+        return result !== undefined ? result['post_id'] : undefined
     }
 
 }
