@@ -14,21 +14,21 @@ configDotenv();
 export const postRouter = express.Router();
 
 
-postRouter.post('/', isDataValid(postConfig), isAccessTokenActive(), async (req, res, next) => {
+postRouter.post('/', isAccessTokenActive(),isDataValid(postConfig),  async (req, res, next) => {
   await postController.insertNewPost(req, res, next);
 });
 
 postRouter.get('/', isAccessTokenActive(), async (req, res, next) => {
   await postController.fetchPosts(req, res, next);
 });
-postRouter.get('/:id', isParamsValid(specifiedPostRequestConfig) ,isAccessTokenActive(), async (req, res, next) => {
+postRouter.get('/:id', isAccessTokenActive(),isParamsValid(specifiedPostRequestConfig), async (req, res, next) => {
   await postController.getSpecifiedPost(req, res, next);
 });
 
-postRouter.post('/pin', isDataValid(pinPostConfig) ,isAccessTokenActive(), async (req, res, next) => {
+postRouter.post('/pin', isAccessTokenActive(),isDataValid(pinPostConfig) , async (req, res, next) => {
   await postController.pinPost(req, res, next);
 });
 
-postRouter.delete('/unpin/:pin_id', isQueryDataValid(unpinPostConfig) ,isAccessTokenActive(), async (req, res, next) => {
+postRouter.delete('/unpin/:pin_id', isAccessTokenActive(),isQueryDataValid(unpinPostConfig), async (req, res, next) => {
   await postController.unpinPost(req, res, next);
 });

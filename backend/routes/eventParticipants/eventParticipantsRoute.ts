@@ -6,7 +6,7 @@ import {eventParticipantsConfig} from "../../middleware/middlewareConfigs/eventP
 
 export const eventParticipantsRouter = Router()
 
-eventParticipantsRouter.post('/',isDataValid(eventParticipantsConfig),isAccessTokenActive(), async (req,res,next)=> {
+eventParticipantsRouter.post('/',isAccessTokenActive(),isDataValid(eventParticipantsConfig), async (req,res,next)=> {
     await eventParticipantsController.addParticipant(req,res,next)
 })
 eventParticipantsRouter.get('/', isAccessTokenActive(),async (req,res,next)=> {
@@ -16,6 +16,5 @@ eventParticipantsRouter.patch('/accept',isAccessTokenActive(), async (req,res,ne
     await eventParticipantsController.acceptJoinRequest(req,res,next)
 })
 eventParticipantsRouter.delete('/reject', isAccessTokenActive(),async (req,res,next)=> {
-
     await eventParticipantsController.rejectJoinRequest(req,res,next)
 })

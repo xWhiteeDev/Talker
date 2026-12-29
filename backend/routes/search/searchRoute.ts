@@ -5,6 +5,6 @@ import {searchConfig} from "../../middleware/middlewareConfigs/search.config.js"
 
 export const searchRouter = Router()
 
-searchRouter.get('/',isQueryDataValid(searchConfig) ,isAccessTokenActive(), async (req:Request,res:Response,next:NextFunction)=> {
+searchRouter.get('/',isAccessTokenActive(),isQueryDataValid(searchConfig),  async (req:Request,res:Response,next:NextFunction)=> {
     await searchController.getByCriteria(req,res,next)
 })

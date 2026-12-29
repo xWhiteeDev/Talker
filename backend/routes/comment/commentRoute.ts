@@ -5,11 +5,11 @@ import {commentConfig, commentFindByPostIdConfig} from "../../middleware/middlew
 
 export const commentRouter = express.Router();
 
-commentRouter.post('/', isDataValid(commentConfig),isAccessTokenActive(), async (req, res, next) => {
+commentRouter.post('/',isAccessTokenActive() ,isDataValid(commentConfig), async (req, res, next) => {
     await commentsController.insertComment(req, res, next);
 });
 
 
-commentRouter.get('/:postId', isParamsValid(commentFindByPostIdConfig),isAccessTokenActive(), async (req, res, next) => {
+commentRouter.get('/:postId', isAccessTokenActive(),isParamsValid(commentFindByPostIdConfig), async (req, res, next) => {
     await commentsController.findByPostId(req,res,next)
 });
