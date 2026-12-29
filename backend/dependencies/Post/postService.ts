@@ -60,7 +60,7 @@ export class PostService implements IPostService {
     const existingPost: PostRow | undefined = await this.PostRepository.findById(id, userId);
     if (!existingPost) return false
     if (userId !== existingPost.author_id) return false
-    const result = await this.PostRepository.delete(id, executor);
+    const result = await this.PostRepository.delete(userId,id, executor);
     if (!result) {
       throw new ErrorHandler('Operation failed', 400);
     }

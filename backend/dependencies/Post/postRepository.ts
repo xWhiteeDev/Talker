@@ -22,7 +22,7 @@ export class PostRepository implements IPostRepository {
       MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=:id THEN TRUE END) AS user_saved,
       (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=:id) AS reaction_count,
       (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=:id) AS comments_count,
-      (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
+      (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id AND pp.user_id=:userId)) as user_pin,
       posts.photo,
       posts.video,
       posts.file,
@@ -73,7 +73,7 @@ export class PostRepository implements IPostRepository {
     EXISTS(SELECT 1 FROM saved_posts AS sp WHERE sp.post_id=posts.id AND sp.user_id=:userId) AS user_saved,
     (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
     (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
-    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
+    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id AND pp.user_id=:userId)) as user_pin,
 
     posts.photo,
     posts.video,
@@ -170,9 +170,9 @@ export class PostRepository implements IPostRepository {
     const [result] = await executor.execute<ResultSetHeader>(fullLiteralQueryString, {id, ...updateParams} as ExecuteValues);
     return result.affectedRows > 0;
   }
-  async delete(id: number, executor: Pool = this.pool): Promise<boolean> {
-    const query: string = 'DELETE FROM posts WHERE id=:id LIMIT 1';
-    const [result] = await executor.execute<ResultSetHeader>(query, {id});
+  async delete(userId:number,id: number, executor: Pool = this.pool): Promise<boolean> {
+    const query: string = 'DELETE FROM posts WHERE author_id=:userId AND id=:id LIMIT 1';
+    const [result] = await executor.execute<ResultSetHeader>(query, {userId,id});
     return result.affectedRows > 0;
   }
   async findAll(userId: number): Promise<PostRow[]> {
