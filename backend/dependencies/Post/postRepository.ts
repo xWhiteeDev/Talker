@@ -175,61 +175,7 @@ export class PostRepository implements IPostRepository {
     const [result] = await executor.execute<ResultSetHeader>(query, {userId,id});
     return result.affectedRows > 0;
   }
-  async findAll(userId: number): Promise<PostRow[]> {
-    const query: string = `
-  SELECT 
-    posts.id AS id,
-    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
-    posts.author_id,
-    posts.text,
-    posts.topic,
-    posts.visible_for,
-    CONCAT(pers.first_name, " ", pers.last_name) as full_name,
-    pers.avatar as avatar,
 
-    MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS user_reaction,
-    MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS user_comment,
-    MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS user_saved,
-    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id) AS reaction_count,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id) AS comments_count,
-    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
-    posts.photo,
-    posts.video,
-    posts.file,
-    posts.gif,
-    posts.tagged_users,
-    posts.pinned_place,
-    posts.related_user as related_user_id,
-    (SELECT CONCAT_WS(" ", first_name, last_name) FROM personal WHERE user_id=posts.related_user LIMIT 1) as related_user_full_name 
-  FROM posts 
-  JOIN personal as pers 
-    ON posts.author_id = pers.user_id 
-  LEFT JOIN reactions_post 
-    ON reactions_post.post_id = posts.id 
-  LEFT JOIN comments 
-    ON comments.post_id = posts.id 
-      LEFT JOIN saved_posts as sp
-    ON sp.post_id = posts.id 
-  WHERE NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=posts.author_id) OR (ba.user_id=posts.author_id AND ba.blocked_id=:userId)))) AND (
-    posts.visible_for = 'public' 
-    OR (
-      posts.visible_for = 'friends' 
-      AND posts.author_id IN (
-        SELECT 
-          CASE WHEN user_id = :userId THEN friend_id ELSE user_id END 
-        FROM friendships 
-        WHERE (user_id = :userId OR friend_id = :userId) 
-          AND status = 'accepted'
-      ) OR posts.author_id=:userId
-    ) OR (posts.visible_for = 'private' AND posts.author_id=:userId)
-  )  
-  GROUP BY posts.id 
-  ORDER BY posts.id DESC
-  LIMIT 6
-`;
-    const [result] = await this.pool.query<PostRow[]>(query, {userId});
-    return result;
-  }
   async getMorePosts(userId: number, lastPostId: number | null): Promise<PostRow[]> {
     const query = `
     SELECT 
@@ -241,15 +187,12 @@ export class PostRepository implements IPostRepository {
     posts.visible_for,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     pers.avatar as avatar,
-
     MAX(CASE WHEN reactions_post.author_id = :userId AND reactions_post.post_id=posts.id THEN TRUE END) AS user_reaction,
     MAX(CASE WHEN comments.user_id = :userId AND comments.post_id=posts.id THEN TRUE END) AS user_comment,
     MAX(CASE WHEN sp.user_id = :userId AND sp.post_id=posts.id THEN TRUE END) AS user_saved,
-    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id AND NOT EXISTS(SELECT 1 FROM blocked_accounts AS ba 
-                                                                                               WHERE ((ba.user_id=:userId AND ba.blocked_id=r.author_id) OR (ba.user_id=r.author_id AND ba.blocked_id=:userId) ) )) AS reaction_count,
-    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id AND NOT EXISTS(SELECT 1 FROM blocked_accounts AS ba 
-                                                                                         WHERE ((ba.user_id=:userId AND ba.blocked_id=c.user_id) OR (ba.user_id=c.user_id AND ba.blocked_id=:userId) ) )) AS comments_count,
-    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id)) as user_pin,
+    (SELECT COUNT(*) FROM reactions_post AS r WHERE r.post_id=posts.id AND NOT EXISTS(SELECT 1 FROM blocked_accounts AS ba WHERE ((ba.user_id=:userId AND ba.blocked_id=r.author_id) OR (ba.user_id=r.author_id AND ba.blocked_id=:userId) ) )) AS reaction_count,
+    (SELECT COUNT(*) FROM comments AS c WHERE c.post_id=posts.id AND NOT EXISTS(SELECT 1 FROM blocked_accounts AS ba WHERE ((ba.user_id=:userId AND ba.blocked_id=c.user_id) OR (ba.user_id=c.user_id AND ba.blocked_id=:userId) ) )) AS comments_count,
+    (EXISTS(SELECT 1 FROM pinned_posts AS pp WHERE pp.post_id=posts.id AND pp.user_id=:userId)) as user_pin,
     posts.photo,
     posts.video,
     posts.file,
