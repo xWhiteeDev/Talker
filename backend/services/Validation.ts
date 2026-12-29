@@ -77,11 +77,12 @@ export class ReqValid {
 
     if (isNaN(providedDate.getTime())) return false;
     const currentDate: Date = new Date();
-
     let age: number = currentDate.getUTCFullYear() - providedDate.getUTCFullYear();
     if (currentDate.getUTCMonth() < providedDate.getUTCMonth() || (currentDate.getUTCMonth() === providedDate.getUTCMonth() && currentDate.getUTCDate() < providedDate.getUTCDate())) {
       age--;
     }
-    return requirements.minAge!== undefined && requirements.maxAge !== undefined && (age >= requirements.minAge && age <= requirements.maxAge)
+    if (requirements.minAge !== undefined && age < requirements.minAge) return false;
+    if (requirements.maxAge !== undefined && age > requirements.maxAge) return false;
+    return true
   }
 }
