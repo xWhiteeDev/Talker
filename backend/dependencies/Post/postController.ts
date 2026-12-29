@@ -1,7 +1,7 @@
 
 import {ErrorHandler} from "../../handlers/errorHandler.js";
 import type {CurrentUser} from "../Account/types.js";
-import type {IPostController, IPostService, PostInsertDTO, PostPinDTO, PostUnpinDTO} from "./types.js";
+import type {IPostController, IPostService, PostInsertDTO, PostPinDTO} from "./types.js";
 import type {Request, Response, NextFunction} from 'express';
 import type {IPinnedPostsService} from "../PinnedPosts/types.js";
 export class PostController implements IPostController {
@@ -92,10 +92,14 @@ export class PostController implements IPostController {
             const user: CurrentUser | undefined = req.currentUser;
             if (!user) throw new ErrorHandler('Unauthorized', 401)
 
-            const {pinId}:PostUnpinDTO = req.query;
-            const result = await this.PinnedPostsService.delete(user.id,+pinId);
-            res.status(200).json({success:result !== undefined, data:result});
-            return result !== undefined
+            const {pinId} = req.params;
+            const parsedId = +pinId!
+            const result = await this.PinnedPostsService.delete(user.id,parsedId);
+            if (result == undefined) {
+                throw  new ErrorHandler('Pin not found', 404)
+            }
+            res.status(200).json({success:true, data:result});
+            return true
         } catch (e) {
             console.error(e);
             next(e);

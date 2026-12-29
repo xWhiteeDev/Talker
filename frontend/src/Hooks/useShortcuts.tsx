@@ -69,7 +69,7 @@ export const useShortcuts = () => {
     const unpinPost = useMutation({
         mutationKey:['unpin_post_mutation'],
         mutationFn:async(pin_id:number) => {
-            const result = await request<number>('/api/posts/unpin/:pin_id', 'DELETE', {query:{pinId:pin_id}});
+            const result = await request<number>(`/api/posts/unpin/${pin_id}`, 'DELETE');
             if (!result || !result.success || !result.data) throw  new Error('Failed remove from pinned posts ')
             return result.data
         },

@@ -46,7 +46,7 @@ export const pinPostConfig:ObjectRequirements = {
 }
 export const unpinPostConfig:ObjectRequirements = {
     'pinId': {
-        type:'number',
+        type:'string',
         requirements:{
             canBeNull:false
         }
