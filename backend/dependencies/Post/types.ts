@@ -7,7 +7,7 @@ export interface IPostRepository {
   getRelatedWithAuthor(userId: number, targetId: number, lastPostId: number | null): Promise<PostRow[] >;
   insert(dto: PostInsertDTO, executor?: TExecutor): Promise<number>;
   update(id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean>;
-  delete(id: number, executor?: TExecutor): Promise<boolean>;
+  delete(userId:number,id: number, executor?: TExecutor): Promise<boolean>;
   findAll(userId: number): Promise<PostRow[] >;
   getMorePosts(userId: number, lastPostId: number | null): Promise<PostRow[] >;
   canInteract(postId: number, userId: number): Promise<boolean>;
