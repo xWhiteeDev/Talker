@@ -15,7 +15,7 @@ export function isDataValid(requirements: ObjectRequirements) {
     try {
       const data = req.body;
       if (!data) {
-        throw new Error('No data provided');
+        throw new ErrorHandler('No data provided',400);
       }
       const isValid = ReqValid.validateObject(data, requirements);
       if (!isValid) {
@@ -36,7 +36,7 @@ export function isQueryDataValid(requirements: ObjectRequirements) {
     try {
       const data = req.query;
       if (!data) {
-        throw new Error('No data provided');
+        throw new ErrorHandler('No data provided',400);
       }
       const isValid = ReqValid.validateObject(data, requirements);
       if (!isValid) {
@@ -123,7 +123,7 @@ export function isParamsValid(requirements: ObjectRequirements) {
     try {
       const data = req.params;
       if (!data) {
-        throw new Error('No data provided');
+        throw new ErrorHandler('No data provided',400);
       }
       const isValid = ReqValid.validateObject(data, requirements);
       if (!isValid) {
