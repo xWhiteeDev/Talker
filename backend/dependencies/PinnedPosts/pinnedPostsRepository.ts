@@ -1,14 +1,19 @@
-import type {IPinnedPostsRepository, PinnedPostDTO, PinnedPostResponse, PinnedPostResponseRow} from "./types.js";
+import type {
+    IPinnedPostsRepository,
+    PinnedPostDTO,
+    PinnedPostResponse,
+    PinnedPostResponseRow
+} from "./types.js";
 import type {Pool, ResultSetHeader} from "mysql2/promise";
 import type {RowDataPacket} from "mysql2";
 
 
 export class PinnedPostsRepository implements  IPinnedPostsRepository {
     constructor(private readonly pool:Pool) {}
-    async delete(pinned_id: number): Promise<number | undefined> {
-        const query = `DELETE FROM pinned_posts WHERE id=:pinned_id LIMIT 1`;
-        const [result] = await this.pool.execute<ResultSetHeader>(query, {pinned_id})
-        return result.affectedRows > 0 ? pinned_id : undefined
+    async delete(userId:number,pinId: number): Promise<number | undefined> {
+        const query = `DELETE FROM pinned_posts WHERE user_id=:userId AND id=:pinId LIMIT 1`;
+        const [result] = await this.pool.execute<ResultSetHeader>(query, {userId,pinId})
+        return result.affectedRows > 0 ? pinId : undefined
     }
 
     async findById(userId: number, pinId: number): Promise<PinnedPostResponse | undefined> {
@@ -42,6 +47,12 @@ export class PinnedPostsRepository implements  IPinnedPostsRepository {
     async isRowExist(pinId: number): Promise<boolean> {
         const query = 'SELECT 1 FROM pinned_posts as pp WHERE pp.id=:pinId';
         const [[result]] = await this.pool.query<RowDataPacket[]>(query, {pinId});
+        return !!result
+    }
+
+    async isRowAlignedToUser(userId:number,pinId:number):Promise<boolean> {
+        const query:string = `SELECT 1 FROM pinned_posts AS pp WHERE pp.id=:pinId AND pp.user_id=:userId LIMIT 1`;
+        const [[result]] = await this.pool.query<RowDataPacket[]>(query,{userId,pinId});
         return !!result
     }
 

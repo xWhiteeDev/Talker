@@ -28,11 +28,12 @@ export interface IPinnedPostsRepository {
     findById(userId:number,pinId:number):Promise<PinnedPostResponse | undefined>;
     findByUserId(userId:number):Promise<PinnedPostResponse | undefined>;
     insert(dto:PinnedPostDTO):Promise<number | undefined>;
-    isRowExist(pinId:number):Promise<boolean>
-    delete(pinned_id:number): Promise<number | undefined>
+    isRowExist(pinId:number):Promise<boolean>;
+    delete(userId:number,pinId:number): Promise<number | undefined>;
+    isRowAlignedToUser(userId:number,pinId:number):Promise<boolean>
 }
 export interface IPinnedPostsService extends Pick<IPinnedPostsRepository, 'findById' | 'findByUserId' >{
     insert(dto:PinnedPostDTO):Promise<PinnedPostResponse | undefined>;
     delete(userId:number,pinnedId:number): Promise<number | undefined>
-
+    isRowAlignedToUser(userId:number,pinId:number):Promise<boolean>
 }
