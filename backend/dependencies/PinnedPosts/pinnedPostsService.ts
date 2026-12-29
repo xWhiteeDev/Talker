@@ -17,7 +17,7 @@ export class PinnedPostsService implements IPinnedPostsService {
 
         const postId = await this.isRowAlignedToUser(userId,pinId);
         if (postId == undefined) return undefined;
-        await this.pinnedPostsRepository.delete(userId,pinId)
+        await this.pinnedPostsRepository.delete(userId)
         return postId
     }
 

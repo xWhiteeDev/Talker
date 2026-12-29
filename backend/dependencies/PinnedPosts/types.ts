@@ -29,7 +29,7 @@ export interface IPinnedPostsRepository {
     findByUserId(userId:number):Promise<PinnedPostResponse | undefined>;
     insert(dto:PinnedPostDTO):Promise<number | undefined>;
     isRowExist(pinId:number):Promise<boolean>;
-    delete(userId:number,pinId:number): Promise<number | undefined>;
+    delete(userId:number): Promise<boolean>;
     isRowAlignedToUser(userId:number,pinId:number):Promise<number | undefined>
 }
 export interface IPinnedPostsService extends Pick<IPinnedPostsRepository, 'findById' | 'findByUserId' >{

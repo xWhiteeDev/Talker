@@ -10,10 +10,10 @@ import type {RowDataPacket} from "mysql2";
 
 export class PinnedPostsRepository implements  IPinnedPostsRepository {
     constructor(private readonly pool:Pool) {}
-    async delete(userId:number,pinId: number): Promise<number | undefined> {
-        const query = `DELETE FROM pinned_posts WHERE user_id=:userId AND id=:pinId LIMIT 1`;
-        const [result] = await this.pool.execute<ResultSetHeader>(query, {userId,pinId})
-        return result.affectedRows > 0 ? pinId : undefined
+    async delete(userId:number): Promise<boolean> {
+        const query = `DELETE FROM pinned_posts WHERE user_id=:userId LIMIT 1`;
+        const [result] = await this.pool.execute<ResultSetHeader>(query, {userId})
+        return result.affectedRows > 0
     }
 
     async findById(userId: number, pinId: number): Promise<PinnedPostResponse | undefined> {
