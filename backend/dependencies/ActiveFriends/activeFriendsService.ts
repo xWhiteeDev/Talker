@@ -1,4 +1,4 @@
-import type {IActiveFriendsService,IActiveFriendsRepository} from "./types.js";
+import type {IActiveFriendsService, IActiveFriendsRepository, ActiveFriend} from "./types.js";
 import {isNumberCorrect} from '../../helpers/char.js'
 
 export class ActiveFriendsService implements  IActiveFriendsService {
