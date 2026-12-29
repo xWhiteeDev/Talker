@@ -7,15 +7,13 @@ export class PinnedPostsService implements IPinnedPostsService {
 
     }
     async delete(userId:number,pinId: number): Promise<number | undefined> {
-        const isArgumentsValid = (isNumberCorrect(pinId) && isNumberCorrect(userId));
+        const isArgumentsValid = (isNumberCorrect(userId) && isNumberCorrect(pinId));
         if (!isArgumentsValid) return undefined;
-        const row = await this.pinnedPostsRepository.findById(userId,pinId);
-        if (!row) return undefined;
 
-        const canUserInteractWithPost = await this.postService.canUserInteract(row.post_id,userId);
-        if (!canUserInteractWithPost) return;
-        await this.pinnedPostsRepository.delete(pinId);
-        return row.post_id
+        const isAlignedToUser = await this.pinnedPostsRepository.isRowAlignedToUser(userId,pinId);
+        if (!isAlignedToUser) return undefined;
+
+        return await this.pinnedPostsRepository.delete(userId, pinId)
     }
 
     async findById(userId: number, pinId: number): Promise<PinnedPostResponse | undefined> {
@@ -59,6 +57,11 @@ export class PinnedPostsService implements IPinnedPostsService {
         const insertId = await this.pinnedPostsRepository.insert(dto)
         if (insertId == undefined) return undefined
         return await this.pinnedPostsRepository.findById(dto.user_id,insertId)
+    }
+    async isRowAlignedToUser(userId:number, pinId:number):Promise<boolean> {
+        const isArgumentsValid = (isNumberCorrect(userId) && isNumberCorrect(pinId));
+        if (!isArgumentsValid) return false;
+        return await this.pinnedPostsRepository.isRowAlignedToUser(userId,pinId)
     }
 
 }
