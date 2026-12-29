@@ -11,5 +11,19 @@ export const calendarEventConfig:ObjectRequirements = {
             maxLength:20
         }
     },
+    'date': {
+        type:'date',
+        requirements:{
+            canBeNull:false
+        }
+    }
+}
 
+export const calendarEventDeleteConfig:ObjectRequirements = {
+    'id': {
+        type:'number',
+        requirements:{
+            canBeNull:false
+        }
+    }
 }
