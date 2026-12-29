@@ -16,7 +16,7 @@ export class EventParticipantController implements  IEventParticipantController 
                 throw  new ErrorHandler('Unauthorized', 401)
             }
             const payload:EventParticipantModifyPayload = req.body;
-            const result = await this.service.updateEventParticipant(user.id,payload.event_id,'accepted');
+            const result = await this.service.updateParticipant(user.id,payload.event_id,'accepted');
             res.status(200).json({success:true,data:result})
             return !!result
         } catch(e) {
@@ -49,7 +49,7 @@ export class EventParticipantController implements  IEventParticipantController 
                 throw  new ErrorHandler('Unauthorized', 401)
             }
             const payload:EventParticipantModifyPayload = req.body;
-            const result = await this.service.updateEventParticipant(user.id,payload.event_id,'rejected');
+            const result = await this.service.updateParticipant(user.id,payload.event_id,'rejected');
             res.status(200).json({success:true,data:result})
             return !!result
         } catch(e) {
