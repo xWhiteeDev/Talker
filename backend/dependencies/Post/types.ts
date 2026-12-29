@@ -17,7 +17,6 @@ export interface IPostService {
   insertPost(dto: PostInsertDTO, executor?: TExecutor): Promise<Post | null>;
   updatePost(userId: number, id: number, dto: PostUpdateDTO, executor?: TExecutor): Promise<boolean>;
   deletePost(userId: number, id: number, executor?: TExecutor): Promise<boolean>;
-  findLatestPosts(userId: number): Promise<PostRow[]>;
   getMorePosts(userId: number, lastPostId: number | null): Promise<Post[] >;
   canUserInteract(postId: number, userId: number): Promise<boolean>;
 }

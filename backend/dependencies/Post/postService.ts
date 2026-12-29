@@ -17,11 +17,7 @@ export class PostService implements IPostService {
     if (!existingPost) return null
     return existingPost;
   }
-  async findLatestPosts(userId: number): Promise<PostRow[] > {
-    const isUserIdValid = isNumberCorrect(userId);
-    if (!isUserIdValid) return []
-    return await this.PostRepository.findAll(userId);
-  }
+
   async getRelatedWithAuthor(userId: number, authorId: number, lastPostId: number | null): Promise<PostRow[] > {
     const isIdentifiersValid = (isNumberCorrect(userId) && isNumberCorrect(authorId));
     if (!isIdentifiersValid) return []
