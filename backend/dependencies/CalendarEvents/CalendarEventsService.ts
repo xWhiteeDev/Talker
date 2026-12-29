@@ -6,38 +6,32 @@ import type {
     ICalendarEventService
 } from "./types.js";
 import type {TransactionRunner} from "../../database/helper/transactionRunner.js";
+import {isNumberCorrect} from "../../helpers/char.js";
 
 export class CalendarEventsService implements ICalendarEventService {
     private allowedColumns:(keyof CalendarEventInsertDTO)[] = ['name', 'created_by', 'date'];
     constructor (private repository:ICalendarEventRepository,private runner:TransactionRunner) {
     }
     async deleteAllClientEvents(clientID: number): Promise<boolean> {
-        return isNaN(clientID) || clientID < 0 ? false : await this.repository.deleteAllClientEvents(clientID);
+        const isIdentifierValid = isNumberCorrect(clientID)
+        if (!isIdentifierValid) return false
+        return await this.repository.deleteAllClientEvents(clientID);
     }
-
-    async deleteByID(id: number): Promise<boolean> {
-        return isNaN(id) || id < 0 ? false : await this.repository.deleteByID(id);
+    async deleteByID(userId:number,id: number): Promise<boolean> {
+        const isArgumentsValid = (isNumberCorrect(userId) && isNumberCorrect(id))
+        if (!isArgumentsValid) return false
+        return await this.repository.deleteByID(userId,id);
     }
-
-    async findAllEvents(): Promise<CalendarEventItem[]> {
-        return await this.repository.findAll()
-    }
-
     async findEventById(id: number): Promise<CalendarEventItem | undefined> {
-        return isNaN(id) || id < 0 ? undefined : await this.repository.findById(id);
-    }
-
-    async findEventsByCreator(creatorID: number): Promise<CalendarEventItem[]> {
-        return isNaN(creatorID) || creatorID < 0 ? [] : await this.repository.findByCreator(creatorID);
-
-    }
-
-    async findEventsByName(name: string): Promise<CalendarEventItem[]> {
-        return typeof name !== 'string' || name.length === 0 ? [] : await this.repository.findByName(name);
+        const isIdentifierValid = isNumberCorrect(id);
+        if (!isIdentifierValid) return undefined;
+        return await this.repository.findById(id);
     }
 
     async findEventsHostedByFriends(clientID: number): Promise<CalendarEvents | undefined> {
-        return isNaN(clientID) || clientID < 0 ? undefined : await this.repository.findHostedByFriends(clientID)
+        const isIdentifierValid = isNumberCorrect(clientID);
+        if (!isIdentifierValid) return undefined;
+        return await this.repository.findHostedByFriends(clientID)
     }
 
     async insertEvent(dto: CalendarEventInsertDTO): Promise<CalendarEventItem | undefined> {
@@ -46,19 +40,25 @@ export class CalendarEventsService implements ICalendarEventService {
             if (!this.allowedColumns.includes(key)) {
                 return
             }
+            const value = dto[key];
+            if (typeof value === "undefined" || value === null) return undefined
         }
         const resultID = await this.runner.run(async (connection)=> await this.repository.insert(dto, connection))
         return resultID ? await this.repository.findById(resultID) : undefined
     }
 
-    async updateEvent(id:number,dto: CalendarEventUpdateDTO): Promise<boolean> {
-        let key: keyof CalendarEventInsertDTO;
+    async updateEvent(userId:number,id:number,dto: CalendarEventUpdateDTO): Promise<boolean> {
+        const isArgumentsValid = (isNumberCorrect(userId) && isNumberCorrect(id));
+        if (!isArgumentsValid) return  false
+        let key: keyof CalendarEventUpdateDTO;
         for (key in dto) {
             if (!this.allowedColumns.includes(key)){
                 return false;
             }
+            const value = dto[key];
+           if (typeof value === 'undefined' || value == null) return false;
         }
-        return await this.repository.update(id,dto);
+        return await this.repository.update(userId,id,dto);
     }
 
 }

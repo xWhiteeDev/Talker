@@ -13,28 +13,20 @@ export interface CalendarEventInsertDTO extends Omit<CalendarDTO,'id'> {}
 export interface CalendarEventUpdateDTO extends Partial<Pick<CalendarDTO, 'name' | 'date'>> {}
 
 export interface ICalendarEventRepository {
-    findAll(): Promise<CalendarEventItem[]>
     findById(id: number): Promise<CalendarEventItem | undefined>;
-    findByName(name: string): Promise<CalendarEventItem[]>;
-    findByCreator(creatorID:number): Promise<CalendarEventItem[]>;
     findHostedByFriends(clientID:number): Promise<CalendarEvents | undefined>
-
     insert(dto:CalendarEventInsertDTO,executor:TExecutor): Promise<number | null>;
-    update(id:number,dto:CalendarEventUpdateDTO): Promise<boolean>
-    deleteByID(id:number): Promise<boolean>;
+    update(userId:number,id:number,dto:CalendarEventUpdateDTO): Promise<boolean>
+    deleteByID(userId:number,id:number): Promise<boolean>;
     deleteAllClientEvents(clientID:number): Promise<boolean>;
 }
 
 export interface ICalendarEventService {
-    findAllEvents(): Promise<CalendarEventItem[]>
     findEventById(id: number): Promise<CalendarEventItem | undefined>;
-    findEventsByName(name: string): Promise<CalendarEventItem[]>;
-    findEventsByCreator(creatorID:number): Promise<CalendarEventItem[]>;
     findEventsHostedByFriends(clientID:number): Promise<CalendarEvents | undefined>;
-
     insertEvent(dto:CalendarEventInsertDTO): Promise<CalendarEventItem | undefined>;
-    updateEvent(id:number, dto:CalendarEventUpdateDTO): Promise<boolean>
-    deleteByID(id:number): Promise<boolean>;
+    updateEvent(userId:number,id:number, dto:CalendarEventUpdateDTO): Promise<boolean>
+    deleteByID(userId:number,id:number): Promise<boolean>;
     deleteAllClientEvents(clientID:number): Promise<boolean>;
 }
 
