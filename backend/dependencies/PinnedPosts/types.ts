@@ -30,10 +30,10 @@ export interface IPinnedPostsRepository {
     insert(dto:PinnedPostDTO):Promise<number | undefined>;
     isRowExist(pinId:number):Promise<boolean>;
     delete(userId:number,pinId:number): Promise<number | undefined>;
-    isRowAlignedToUser(userId:number,pinId:number):Promise<boolean>
+    isRowAlignedToUser(userId:number,pinId:number):Promise<number | undefined>
 }
 export interface IPinnedPostsService extends Pick<IPinnedPostsRepository, 'findById' | 'findByUserId' >{
     insert(dto:PinnedPostDTO):Promise<PinnedPostResponse | undefined>;
     delete(userId:number,pinnedId:number): Promise<number | undefined>
-    isRowAlignedToUser(userId:number,pinId:number):Promise<boolean>
+    isRowAlignedToUser(userId:number,pinId:number):Promise<number | undefined>
 }
