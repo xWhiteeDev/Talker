@@ -1,5 +1,5 @@
 import express from 'express';
-import {isAccessTokenActive, isDataValid, isParamsValid, isQueryDataValid} from '../../middleware/middleware.js';
+import {isAccessTokenActive, isDataValid, isParamsValid} from '../../middleware/middleware.js';
 import {postController} from '../../loader/dependencyLoader.js';
 import {configDotenv} from 'dotenv';
 import {
@@ -29,6 +29,6 @@ postRouter.post('/pin', isAccessTokenActive(),isDataValid(pinPostConfig) , async
   await postController.pinPost(req, res, next);
 });
 
-postRouter.delete('/unpin/:pin_id', isAccessTokenActive(),isQueryDataValid(unpinPostConfig), async (req, res, next) => {
+postRouter.delete('/unpin/:pinId', isAccessTokenActive(),isParamsValid(unpinPostConfig), async (req, res, next) => {
   await postController.unpinPost(req, res, next);
 });
