@@ -57,7 +57,7 @@ const corsOptions = {
 
 const rateLimiter = rateLimit({
   windowMs: Number(process.env['TALKER_SERVER_RATE_LIMITER_WINDOW_MS'] ?? 900000),
-  limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 2^53),
+  limit: Number(process.env['TALKER_SERVER_RATE_LIMITER_LIMIT'] ?? 2**53),
   standardHeaders: true,
   legacyHeaders: false,
   ipv6Subnet: 56,
