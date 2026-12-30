@@ -1,9 +1,9 @@
-import type {CalendarEventsResponse} from "../../../Types/components/Shortcuts";
 import type {CalendarEventInsertDTO} from "../../../Types/hooks/Interfaces.ts";
+import type {CalendarEvents} from "../../../Types/components/Shortcuts";
 
 export interface CalendarInfo {
     onFocus?: () => void;
     isExpanded?: boolean;
-    events: CalendarEventsResponse | undefined;
+    events: CalendarEvents | undefined;
     handleAddEvent: (payload: CalendarEventInsertDTO) => Promise<boolean>
 }
