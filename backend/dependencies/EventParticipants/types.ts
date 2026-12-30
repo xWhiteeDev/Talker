@@ -38,7 +38,6 @@ export interface IEventParticipantService extends Omit<IEventParticipantReposito
     deleteParticipant(participant_id:number, event_id:number):Promise<boolean>}
 
 export interface IEventParticipantController {
-    addParticipant(req:Request, res:Response, next:NextFunction):Promise<boolean>;
     acceptJoinRequest(req:Request, res:Response, next:NextFunction): Promise<boolean>;
     rejectJoinRequest(req:Request, res:Response, next:NextFunction):Promise<boolean>;
     getEventsInvites(req:Request,res:Response,next:NextFunction):Promise<boolean>

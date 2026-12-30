@@ -1,5 +1,4 @@
 import type {
-    EventParticipantInsertDTO,
     EventParticipantModifyPayload, IEventParticipantController, IEventParticipantService
 } from "./types.js";
 import type {Request,Response,NextFunction} from "express";
@@ -26,22 +25,7 @@ export class EventParticipantController implements  IEventParticipantController 
         }
     }
 
-    async addParticipant(req: Request, res: Response, next: NextFunction): Promise<boolean> {
-       try {
-           const user:CurrentUser | undefined = req.currentUser
-           if (!user) {
-               throw  new ErrorHandler('Unauthorized', 401)
-           }
-           const payload:EventParticipantInsertDTO = req.body;
-           const result = await this.service.insertParticipant(payload);
-           res.status(200).json({success:true,data:result})
-           return result
-       } catch(e) {
-           console.error(e)
-           next(e)
-           return  false
-       }
-    }
+
     async rejectJoinRequest(req: Request, res: Response, next: NextFunction): Promise<boolean> {
         try {
             const user:CurrentUser | undefined = req.currentUser

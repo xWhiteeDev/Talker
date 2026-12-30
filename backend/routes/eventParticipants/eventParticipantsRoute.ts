@@ -1,14 +1,11 @@
 import {Router} from "express";
 import {eventParticipantsController} from "../../loader/dependencyLoader.js";
-import {isAccessTokenActive, isDataValid} from "../../middleware/middleware.js";
-import {eventParticipantsConfig} from "../../middleware/middlewareConfigs/eventParticipants.config.js";
+import {isAccessTokenActive} from "../../middleware/middleware.js";
 
 
 export const eventParticipantsRouter = Router()
 
-eventParticipantsRouter.post('/',isAccessTokenActive(),isDataValid(eventParticipantsConfig), async (req,res,next)=> {
-    await eventParticipantsController.addParticipant(req,res,next)
-})
+
 eventParticipantsRouter.get('/', isAccessTokenActive(),async (req,res,next)=> {
     await eventParticipantsController.getEventsInvites(req,res,next)
 })
