@@ -1,6 +1,5 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useAPI} from "./useAPI.tsx";
-import type { CalendarEvents} from "../Types/components/Shortcuts";
 import type {CalendarEventItem, EventParticipant} from "../Types/hooks/Interfaces.ts";
 
 
@@ -24,12 +23,8 @@ export function useEventInvites() {
             if (!result || !result.success || !result.data) throw  new Error('Failed to accept event invite');
             return result.data
         },
-        onSuccess:async(updated)=>{
-            queryClient.setQueryData(['events'], (old:CalendarEvents) => {
-                const newFriendsEvents = old.friends_events != null ? [updated,...old.friends_events] : [updated]
-                const unified:CalendarEvents = {friends_events:newFriendsEvents, user_events:old.user_events}
-                return unified
-            })
+        onSuccess:async()=>{
+            await queryClient.invalidateQueries({queryKey:['events']})
             await queryClient.invalidateQueries({queryKey:['event_invites']})
         }
     })
