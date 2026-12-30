@@ -12,6 +12,7 @@ interface SubmitLoginFormArgs {
     loginData: LoginData;
     setLogged: (email: string, password: string) => Promise<AuthorizationResult>;
     setStep: React.Dispatch<React.SetStateAction<TLoggingSteps>>;
+    setErrorMessage(text:string):void
 }
 
 const localValidationObject: ObjectRequirements = {
@@ -60,11 +61,13 @@ async function handleSubmitLoginForm(args: SubmitLoginFormArgs): Promise<boolean
         if (error instanceof EmitError) {
             if (error.statusCode === 403) {
                 args.setStep('confirmation');
+                return false
             }
+            args.setErrorMessage(error.message)
         }
         return false;
     }
-};
+}
 
 export interface ConfirmationAccountArgs {
     loginData: LoginData;

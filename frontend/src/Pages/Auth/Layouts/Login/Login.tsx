@@ -14,6 +14,7 @@ function Login() {
   const nav = useNavigate();
   const [loginData, setLoginData] = useState<LoginData>({email: null, password: null});
   const [step, setStep] = useState<TLoggingSteps>('login');
+  const [loginError,setLoginError] = useState<string | null>(null)
   const {setLogged} = useAuth();
 
   return (
@@ -24,13 +25,16 @@ function Login() {
             formElementEvent: e,
             loginData: loginData,
             setLogged: setLogged,
-            setStep: setStep
+            setStep: setStep,
+            setErrorMessage:setLoginError
           })}
+          errorText={loginError}
           loginData={loginData}
           setLoginData={setLoginData}
           onSignUpClick={() => nav('/signup')}
           showcase={showcase}
           setShowcase={setShowcase}
+
         ></LoginStep>
       )}
       {step === 'confirmation' && loginData.email && loginData.password && (
