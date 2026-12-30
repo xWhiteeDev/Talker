@@ -10,26 +10,26 @@ function createHttpMock(overrides: {}) {
 }
 
 describe('validateOtherUser', () => {
-  it('should call next with an error when other_id is not a number', async () => {
-    const http = createHttpMock({body: {data: {other_id: 'abc'}}}) as any;
+  it('should call next with an error when profileId is not a number', async () => {
+    const http = createHttpMock({body: {profileId: 'abc'}}) as any;
     await validateOtherUser()(http.req, http.res, http.next);
-    expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'The other_id param is not a number!'}));
+    expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'The profileId param is not a number!'}));
   });
 
-  it('should call next with an error when other_id is missing', async () => {
-    const http = createHttpMock({body: {data: {}}}) as any;
+  it('should call next with an error when profileId is missing', async () => {
+    const http = createHttpMock({body: {}}) as any;
     await validateOtherUser()(http.req, http.res, http.next);
-    expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'The other_id param is not a number!'}));
+    expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'The profileId param is not a number!'}));
   });
 
-  it('should call next without arguments when other_id is a number', async () => {
-    const http = createHttpMock({body: {data: {other_id: 5}}}) as any;
+  it('should call next without arguments when profileId is a number', async () => {
+    const http = createHttpMock({body: {profileId: 5}}) as any;
     await validateOtherUser()(http.req, http.res, http.next);
     expect(http.next).toHaveBeenCalledWith();
   });
 
-  it('should accept numeric string as other_id', async () => {
-    const http = createHttpMock({body: {data: {other_id: '5'}}}) as any;
+  it('should accept numeric string as profileId', async () => {
+    const http = createHttpMock({body: {profileId: '5'}}) as any;
     await validateOtherUser()(http.req, http.res, http.next);
     expect(http.next).toHaveBeenCalledWith();
   });
