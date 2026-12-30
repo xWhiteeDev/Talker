@@ -1,4 +1,3 @@
-import type React from "react";
 import Button from "../../../../Components/Button/Button";
 import CustomText from "../../../../Components/CustomText/CustomText";
 import FlexContainer from "../../../../Components/FlexContainer/FlexContainer";
@@ -7,7 +6,6 @@ export default function AvatarStep() {
     return <FlexContainer direction="column" width="95%" height="45%">
         <FlexContainer direction="row" width="100%" height="55%" justifyContent="center" alignItems="center">
             <FlexContainer width="40%" height="95%" justifyContent="center" alignItems="center">
-                <AvatarUploadWindow />
 
             </FlexContainer>
             <FlexContainer direction="column" width="50%" height="87%" justifyContent="flex-start" alignItems="center">
@@ -25,11 +23,4 @@ export default function AvatarStep() {
     </FlexContainer>;
 }
 
-function AvatarUploadWindow() {
-    function printBlob(e: React.SubmitEvent<HTMLInputElement>) {
-    }
-    return <FlexContainer height="85%" borderRadius="10px" backgroundColor="#00000036" aspectRatio="1/1" justifyContent="center" alignItems="center">
-        <input type="file"onChange={printBlob}  id="avatar" accept="image/*" hidden />
-        <label for="avatar" class="upload-btn" style={{fontSize: '4.4rem', fontWeight: '600'}}>+</label>
-    </FlexContainer>;
-}
+//TODO: Avatar upload step
