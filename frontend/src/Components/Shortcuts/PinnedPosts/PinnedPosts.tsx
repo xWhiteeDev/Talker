@@ -10,7 +10,7 @@ import {Icon} from "../../Icon/Icon.tsx";
 export function PinnedPosts(props:PinnedPostsProps) {
     return <Window  withShadow={true} barColor={'rgba(136, 136, 136, 0.7)'} onClick={props.onFocus} icon="pin" flexDirection="column" display="flex" description="Pined post" width={"90%"} backgroundColor="white" minHeight={"12vh"} height={'12vh'} maxHeight={"12vh"}>
         {(props.data) && <FlexContainer position={'relative'} width="auto" height="95%" alignItems="center" justifyContent="center" >
-            <Button iconColor={'#df2b2b'} onClick={async()=>await props.handleUnpin(props.data.pinned_id)} icon={'unpin'} top={'0'} right={'0'}  withoutShadow={true} backgroundColor={'rgb(0 0 0 / 0)'} position={'absolute'}/>
+            <Button iconColor={'#df2b2b'} onClick={async()=> props.data && await props.handleUnpin(props.data.pinned_id)} icon={'unpin'} top={'0'} right={'0'}  withoutShadow={true} backgroundColor={'rgb(0 0 0 / 0)'} position={'absolute'}/>
             <PinnedPostMember navigate={props.navigate} userCommented={props.data.is_user_commented} userReacted={props.data.is_user_reacted}  postCreatedAt={props.data.post_created_at} pinId={props.data.pinned_id} authorName={props.data.author_name} authorAvatar={props.data.author_avatar} authorId={props.data.author_id} postId={props.data.post_id} postContent={props.data.post_content} postReactionCount={props.data.post_reaction_count} postCommentsCount={props.data.post_comments_count}/>
         </FlexContainer>}
         {
