@@ -63,7 +63,7 @@ export class PostService implements IPostService {
     if (!isIdentifiersValid) throw new ErrorHandler('Bad request', 400)
 
     const existingPost: PostRow | undefined = await this.postRepository.findById(id, userId);
-    if (!existingPost) throw new ErrorHandler('Not  found', 404)
+    if (!existingPost) throw new ErrorHandler('Not found', 404)
 
     if (userId !== existingPost.author_id) throw new ErrorHandler('Access restricted', 403)
     const result = await this.postRepository.delete(userId,id, executor);
