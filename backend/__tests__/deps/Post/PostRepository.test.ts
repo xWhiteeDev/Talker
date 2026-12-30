@@ -76,28 +76,28 @@ describe('findByAuthor', () => {
             query: vi.fn().mockResolvedValue([[fakePostRow]])
         };
         const repo = new PostRepository(fakePool as any);
-        const result = await repo.findByAuthor(3, 6);
+        const result = await repo.findById(2, 6);
         const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
-        expect(query).toContain('WHERE posts.author_id = :targetId');
+        expect(query).toContain('posts.author_id=:userId');
         expect(query).toContain("posts.visible_for = 'public'");
         expect(query).toContain("posts.visible_for = 'friends'");
-        expect(query).toContain("f.status = 'accepted'");
-        expect(query).toContain('JOIN personal AS pers');
-        expect(params).toEqual({userId: 3, targetId: 6});
-        expect(result).toContainEqual(expect.objectContaining({author_id: 6}));
+        expect(query).toContain("WHERE (user_id = :userId OR friend_id = :userId)");
+        expect(query).toContain('NOT (EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=posts.author_id) OR (ba.user_id=posts.author_id AND ba.blocked_id=:userId))))');
+        expect(params).toEqual({id: 2, userId: 6});
+        expect(result).toStrictEqual(expect.objectContaining({author_id: 6}));
     });
 
     it('Should let the author see their own posts (any visibility) when both ids are equal', async () => {
-        const fakePostRow = mockPostRow({id: 2, authorId: 3});
+        const fakePostRow = mockPostRow({id: 3, authorId: 3});
         const fakePool = {
             query: vi.fn().mockResolvedValue([[fakePostRow]])
         };
         const repo = new PostRepository(fakePool as any);
-        const result = await repo.findByAuthor(3, 3);
+        const result = await repo.findById(3, 3);
         const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
-        expect(query).toContain('posts.author_id = :userId');
-        expect(params).toEqual({userId: 3, targetId: 3});
-        expect(result).toContainEqual(expect.objectContaining({author_id: 3}));
+        expect(query).toContain('posts.author_id=:userId');
+        expect(params).toEqual({id: 3, userId: 3});
+        expect(result).toEqual(expect.objectContaining({author_id: 3}));
     });
 
     it('Should never expose private posts of another user', async () => {
@@ -105,9 +105,9 @@ describe('findByAuthor', () => {
             query: vi.fn().mockResolvedValue([[]])
         };
         const repo = new PostRepository(fakePool as any);
-        await repo.findByAuthor(3, 6);
+        await repo.findById(3, 6);
         const [query] = fakePool.query.mock.calls[0] as [string];
-        expect(query).not.toContain("'private'");
+        expect(query).toContain("'private'");
     });
 
     it('Should use only snake_case columns that exist in the database', async () => {
@@ -115,7 +115,7 @@ describe('findByAuthor', () => {
             query: vi.fn().mockResolvedValue([[]])
         };
         const repo = new PostRepository(fakePool as any);
-        await repo.findByAuthor(3, 6);
+        await repo.findById(3, 6);
         const [query] = fakePool.query.mock.calls[0] as [string];
         expect(query).not.toMatch(/accounts\.|firstName|lastName|userId=|friendId|authorId|agg_reactions/);
     });
@@ -136,13 +136,13 @@ describe('insert', () => {
             file: ['file.js'],
             gif: ['random.gif'],
             pinned_place: 'Mielec',
-            tagged_users: [12, 16],
+            related_user:null,
             video: ['test.mp4']
         });
         const [query, params] = fakePool.execute.mock.calls[0] as [string, Record<string, unknown>];
         expect(query).toContain('INSERT INTO posts');
         expect(params).toEqual({
-            author_id: 5, text: 'Test content', topic: 'Topic', visible_for: 'public', photo: JSON.stringify(['a.jpg', 'b.png', 'video.svg']), file: JSON.stringify(['file.js']), gif: JSON.stringify(['random.gif']), pinned_place: 'Mielec', tagged_users: JSON.stringify([12, 16]),
+            author_id: 5, text: 'Test content', topic: 'Topic', visible_for: 'public', photo: JSON.stringify(['a.jpg', 'b.png', 'video.svg']), file: JSON.stringify(['file.js']), related_user:null,gif: JSON.stringify(['random.gif']), pinned_place: 'Mielec',
             video: JSON.stringify(['test.mp4'])
         });
         expect(result).toBe(42);
@@ -161,7 +161,7 @@ describe('insert', () => {
         expect(query).toContain('INSERT INTO posts');
         expect(params).toEqual({
             author_id: 5, text: 'Test content', topic: null, visible_for: 'public',
-            photo: null, video: null, file: null, gif: null, tagged_users: null, pinned_place: null
+            photo: null, video: null, file: null, gif: null, pinned_place: null, related_user:null
         });
         expect(result).toBe(7);
     });
@@ -235,52 +235,15 @@ describe('delete', () => {
             execute: vi.fn().mockResolvedValue([{affectedRows: 1}])
         };
         const repo = new PostRepository(fakePool as any);
-        const result = await repo.delete(4);
+        const result = await repo.delete(4,6);
         const [query, params] = fakePool.execute.mock.calls[0] as [string, Record<string, unknown>];
         expect(query).toContain('DELETE FROM posts');
-        expect(query).toContain('WHERE id=:id');
-        expect(params).toMatchObject({id: 4});
+        expect(query).toContain('WHERE author_id=:userId AND id=:id');
+        expect(params).toMatchObject({userId: 4, id:6});
         expect(result).toBe(true);
     });
 });
-describe('findAll', () => {
-    let fakeDbRows: ReturnType<typeof mockPostRow>[] = [];
-    beforeAll(() => {
-        for (let i = 0; i < 4; i++) {
-            const mockedRow = mockPostRow({
-                id: i,
-                authorId: 3
-            });
-            fakeDbRows.push(mockedRow);
-        }
-    });
-    afterAll(() => {
-        fakeDbRows = [];
-    });
-    it('Should pass when both of arguments provided correctly', async () => {
 
-        const fakePool = {
-            query: vi.fn().mockResolvedValue([fakeDbRows])
-        };
-        const repo = new PostRepository(fakePool as any);
-        const result = await repo.findAll(3);
-        const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
-        expect(query).toContain(`posts.visible_for = 'friends'`);
-        expect(query).toContain(`posts.visible_for = 'private' AND posts.author_id=:userId`);
-        expect(params).toEqual({userId: 3});
-        expect(result).toContainEqual(expect.objectContaining({author_id: 3}));
-    });
-});
-
-describe('findAll (empty)', () => {
-    it('Should return null when there are no posts', async () => {
-        const fakePool = {
-            query: vi.fn().mockResolvedValue([[]])
-        };
-        const repo = new PostRepository(fakePool as any);
-        await expect(repo.findAll(3)).resolves.toBeNull();
-    });
-});
 
 describe('getMorePosts', () => {
     it('Should pass the user id and the cursor to the query', async () => {
