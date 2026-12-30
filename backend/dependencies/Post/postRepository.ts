@@ -122,7 +122,7 @@ export class PostRepository implements IPostRepository {
 
   async insert(dto: PostInsertDTO, executor: Pool = this.pool): Promise<number> {
     const query: string =
-      'INSERT INTO posts (author_id, text, topic, visible_for,photo,video,file,gif,tagged_users,pinned_place,related_user) VALUES (:author_id, :text, :topic, :visible_for, :photo, :video, :file, :gif, :tagged_users, :pinned_place, :related_user)';
+      'INSERT INTO posts (author_id, text, topic, visible_for,photo,video,file,gif,pinned_place,related_user) VALUES (:author_id, :text, :topic, :visible_for, :photo, :video, :file, :gif, :pinned_place, :related_user)';
     const [result] = await executor.execute<ResultSetHeader>(query, {
       author_id: dto.author_id,
       text: dto.text,
