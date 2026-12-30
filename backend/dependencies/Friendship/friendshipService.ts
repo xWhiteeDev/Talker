@@ -45,7 +45,7 @@ export class friendshipService implements IFriendshipService {
     if (!isIdentifiersCorrect) return false
     if (dto.user_id === dto.friend_id) throw new ErrorHandler('Cannot add yourself as friend', 400);
     const areActuallyInAnyRelation = await this.findRelationBetween(dto.user_id, dto.friend_id);
-    if (areActuallyInAnyRelation) throw new ErrorHandler('Relation found with exact user', 400);
+    if (areActuallyInAnyRelation) throw new ErrorHandler('Relation found with exact user', 404);
     return await this.FriendRepository.insert(dto, executor);
   }
   async updateRelation(userId: number, friendId: number, dto: FriendsRelationUpdateDTO, executor?: TExecutor): Promise<boolean> {
@@ -56,7 +56,7 @@ export class friendshipService implements IFriendshipService {
       return false;
     }
     const existingRelation = await this.FriendRepository.findRelationBetween(userId, friendId);
-    if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 400);
+    if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 404);
     if (existingRelation.user_id === userId) throw new ErrorHandler('Cannot accept yourself', 403);
     return await this.FriendRepository.update(userId, friendId, dto, executor);
   }
@@ -64,7 +64,7 @@ export class friendshipService implements IFriendshipService {
     const isIdentifiersCorrect = isNumberCorrect(userId) && isNumberCorrect(otherId);
     if (!isIdentifiersCorrect) return false
     const existingRelation = await this.FriendRepository.findRelationBetween(userId, otherId, 'pending');
-    if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 400);
+    if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 404);
     if (userId !== existingRelation.friend_id) throw new ErrorHandler('You cannot accept relation offer sent by you', 403);
     return await this.FriendRepository.update(userId, otherId, {status: 'accepted'});
   }
@@ -72,7 +72,7 @@ export class friendshipService implements IFriendshipService {
     const isIdentifiersCorrect = isNumberCorrect(userId) && isNumberCorrect(otherId);
     if (!isIdentifiersCorrect) return false
     const existingRelation = await this.FriendRepository.findRelationBetween(userId, otherId);
-    if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 400);
+    if (!existingRelation) throw new ErrorHandler('Relation not found with exact user', 404);
     return await this.FriendRepository.delete(userId, otherId);
   }
   async findNearestByBirthday(userId: number): Promise<FriendsByBirthday[]> {
