@@ -5,25 +5,6 @@ import type {Request, Response, NextFunction} from 'express';
 
 export class friendshipController implements IFriendshipController {
   constructor(private friendshipService: IFriendshipService) { }
-  async areInRelation(req: Request, res: Response, next: NextFunction) {
-    try {
-      const user: CurrentUser | undefined = req.currentUser;
-      if (!user) {
-        throw new ErrorHandler('Unauthorized', 401);
-      }
-      const otherId = req.body.profileId;
-      if (!otherId || isNaN(otherId) || typeof otherId == 'string' || otherId < 0) {
-        res.status(400).json({success: false});
-        return false;
-      }
-      const result = await this.friendshipService.findRelationBetween(user.id, otherId);
-      res.status(200).json({success: true, data: result});
-      return !!result;
-    } catch (error) {
-      next(error);
-      return false;
-    }
-  }
   async setRelation(req: Request, res: Response, next: NextFunction) {
     try {
       const user: CurrentUser | undefined = req.currentUser;
