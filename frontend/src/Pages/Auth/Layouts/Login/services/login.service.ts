@@ -12,7 +12,7 @@ interface SubmitLoginFormArgs {
     loginData: LoginData;
     setLogged: (email: string, password: string) => Promise<AuthorizationResult>;
     setStep: React.Dispatch<React.SetStateAction<TLoggingSteps>>;
-    setErrorMessage(text:string):void
+    setErrorMessage(text:string | null):void
 }
 
 const localValidationObject: ObjectRequirements = {
@@ -47,23 +47,25 @@ const navigatingPoints: Record<TLoginReturnUserState, string> = {
 
 async function handleSubmitLoginForm(args: SubmitLoginFormArgs): Promise<boolean> {
     args.formElementEvent.preventDefault();
+    args.setErrorMessage(null)
     const loginData = args.loginData;
     const validationResult = Validify.validateObject(loginData, localValidationObject);
     if (!validationResult) {
-        console.error('[DEBUG]: Validationg of submit form for login goes wrong!');
+        args.setErrorMessage('Input fields validation goes wrong!')
         return false;
     }
     try {
         await args.setLogged(loginData.email!, loginData.password!); //! Because these values cannot be null after validation.
         return true;
     } catch (error) {
-        console.error('[ERR] Something goes wrong with logging.', error);
         if (error instanceof EmitError) {
             if (error.statusCode === 403) {
                 args.setStep('confirmation');
                 return false
             }
             args.setErrorMessage(error.message)
+        } else {
+            args.setErrorMessage('Server have troubles try again later!')
         }
         return false;
     }
