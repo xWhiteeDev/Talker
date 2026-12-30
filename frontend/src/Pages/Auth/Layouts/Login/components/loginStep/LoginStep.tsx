@@ -18,6 +18,7 @@ interface LoginStepProps {
   onLoginConfirmation: (e: React.SubmitEvent<HTMLFormElement>) => void;
   loginData: LoginData;
   setLoginData: Dispatch<SetStateAction<LoginData>>;
+  errorText:string | null
   onSignUpClick: () => void;
   setShowcase: React.Dispatch<React.SetStateAction<keyof typeof features>>;
   showcase: keyof typeof features;
@@ -97,6 +98,10 @@ export function LoginStep(props: LoginStepProps) {
                 maxLength={ACCOUNT_CONFIG.PASSWORD.MAX}
                 onInput={(value) => props.setLoginData((prev) => ({...prev, password: value}))}
               />
+                {
+                    <CustomText text={props.errorText} color={'red'}/>
+                }
+
             </form>
           </FlexContainer>
         </div>
