@@ -14,9 +14,6 @@ export class PostController implements IPostController {
                 throw new ErrorHandler('Unauthorized', 401)
             }
             const query = req.query;
-            if (!user) {
-                throw new ErrorHandler('User does not have their identifier', 400)
-            }
             let cursor = query['cursor'] ? +query['cursor'] : null;
             const result = await this.PostService.getMorePosts(user.id, cursor);
             const lastPostElement = result && result[result.length - 1];
@@ -34,7 +31,7 @@ export class PostController implements IPostController {
             const user: CurrentUser | undefined = req.currentUser;
             const postId = req.params["id"] as string
             if (!user) {
-                throw new ErrorHandler('User does not have their identifier', 400)
+                throw new ErrorHandler('Unauthorized', 401)
             }
 
             const result = await this.PostService.findById(user.id, parseInt(postId));
