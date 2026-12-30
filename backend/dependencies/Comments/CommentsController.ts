@@ -53,7 +53,7 @@ export class CommentsController implements ICommentsController {
       const supplyCount = Math.min(requested, MAX_SUPPLY_COUNT);
       const comments = await this.CommentsService.findNextComments(+postId!, user.id, cursor, supplyCount); // ! Because before middleware checked it
       if (!comments) {
-        throw new ErrorHandler('Failed to find comment', 400);
+        throw new ErrorHandler('Failed to find comment', 404);
       }
       const last = comments[comments.length - 1];
       const next_cursor = comments.length === supplyCount && last ? last.id : null;
