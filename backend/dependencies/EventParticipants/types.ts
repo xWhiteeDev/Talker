@@ -2,7 +2,7 @@ import type {RowDataPacket} from "mysql2";
 import type {NextFunction, Request, Response} from "express";
 import type {CalendarEventItem} from "../CalendarEvents/types.js";
 
-type TEventParticipantStatus = 'accepted' | 'ignored' | 'rejected' | 'awaiting'
+export type TEventParticipantStatus = 'accepted' | 'ignored' | 'rejected' | 'awaiting'
 
 export interface EventParticipant {
     event_id:number;
