@@ -72,7 +72,7 @@ const eventParticipantsRepository = new EventParticipantsRepository(dbPool);
 const eventParticipantsService = new EventParticipantService(eventParticipantsRepository,calendarEventsService);
 
 const postRepository = new PostRepository(dbPool);
-const postService = new PostService(postRepository, accountService);
+const postService = new PostService(postRepository, accountService,friendsService);
 
 const postReactionRepository = new PostReactionRepository(dbPool);
 const postReactionService = new PostReactionService(postReactionRepository,postService);
