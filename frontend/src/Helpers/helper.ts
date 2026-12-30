@@ -5,7 +5,7 @@ export function getBorderColor(value: number, min: number) {
 }
 export function isGreaterThan(current: number, than: number) {
     return current > than;
-};
+}
 
 export function updateObject<T>(Object: T, payload: Partial<T>) {
     const modifiedPayload: T = {
@@ -32,7 +32,7 @@ export function getDaysInCurrentDate(year:number,month:number) {
 }
 
 export function getDayName(year:number,month:number,day:number,locale = 'en-US') {
-    return new Date(year,month+1,day+1).toLocaleDateString(locale,{weekday:'long'});
+    return new Date(year,month,day).toLocaleDateString(locale,{weekday:'long'});
 }
 
 export function getDays(year:number,month:number):DateDays[] {
@@ -42,7 +42,7 @@ export function getDays(year:number,month:number):DateDays[] {
     for (let i=1;i<=daysInCurrentMonth;i++) {
         days.push({
             num:i,
-            name:getDayName(year,month+1,i).slice(0,3).toUpperCase()
+            name:getDayName(year,month,i).slice(0,3).toUpperCase()
         })
     }
     return days
