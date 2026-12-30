@@ -29,10 +29,10 @@ export function EventsList() {
     return (
         <FlexContainer direction={'column'} width={'98%'} height={'98%'}>
             {
-                invites && invites.eventInvites.data?.map(ev=> <EventInvite handleRejectInvite={handleRejectEventInvite} handleAcceptInvite={handleAcceptEventInvite}  eventId={ev.event_id} inviterAvatar={ev.inviter_avatar} inviterName={ev.inviter_name} eventDate={ev.start_date} eventName={ev.event_name} eventParticipants={0}/>)
+                invites.eventInvites.data && invites.eventInvites.data.length > 0 &&  invites.eventInvites.data?.map(ev=> <EventInvite handleRejectInvite={handleRejectEventInvite} handleAcceptInvite={handleAcceptEventInvite}  eventId={ev.event_id} inviterAvatar={ev.inviter_avatar} inviterName={ev.inviter_name} eventDate={ev.start_date} eventName={ev.event_name} eventParticipants={0}/>)
             }
             {
-                (!invites || invites.eventInvites.data ) && <FlexContainer justifyContent={'flex-start'} alignItems={'center'} direction={'column'} width={'100%'} height={'100%'}>
+                (!invites.eventInvites.data || invites.eventInvites.data.length === 0 ) && <FlexContainer justifyContent={'flex-start'} alignItems={'center'} direction={'column'} width={'100%'} height={'100%'}>
                     <Icon name={'events'} width={'45'} height={'45'}/>
                     <CustomText text={"No event invites detected"} fontWeight={'600'} fontSize={'1.2rem'}/>
                 </FlexContainer>
