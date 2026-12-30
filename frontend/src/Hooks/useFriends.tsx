@@ -39,6 +39,7 @@ export default function useFriends() {
             await queryClient.invalidateQueries({queryKey: ['profile', profileId, 'friends']});
             await queryClient.invalidateQueries({queryKey: ['event_invites']});
             await queryClient.invalidateQueries({queryKey: ['shortcuts']});
+            await queryClient.invalidateQueries({queryKey: ['events']});
 
         }
     });
