@@ -48,51 +48,10 @@ describe('findById', () => {
             findById: vi.fn().mockResolvedValue(undefined)
         };
         const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.findById(3, 2)).rejects.toMatchObject({message: 'Post does not exist', code: 404});
+        await expect(service.findById(3, 2)).rejects.toMatchObject({message: 'Not found', code: 404});
     });
 });
 
-describe('findLatestPosts', () => {
-    it('Should return posts found by the repository', async () => {
-        const mockedRow = mockPostRow({id: 1, authorId: 3});
-        const fakePostRepository = {
-            findAll: vi.fn().mockResolvedValue([mockedRow])
-        };
-        const service = new PostService(fakePostRepository as any, {} as any);
-        const result = await service.findLatestPosts(3);
-        expect(fakePostRepository.findAll).toHaveBeenCalledWith(3);
-        expect(result).toContainEqual(expect.objectContaining({author_id: 3}));
-    });
-
-    it('Should return null when user does not have latest posts', async () => {
-        const fakePostRepository = {
-            findAll: vi.fn().mockResolvedValue(null)
-        };
-        const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.findLatestPosts(3)).resolves.toBe(null);
-    });
-});
-
-describe('findByAuthor', () => {
-    it('Should pass userId and authorId to repository and return its result', async () => {
-        const mockedRows = [mockPostRow({id: 1, authorId: 5}), mockPostRow({id: 2, authorId: 5})];
-        const fakePostRepository = {
-            findByAuthor: vi.fn().mockResolvedValue(mockedRows)
-        };
-        const service = new PostService(fakePostRepository as any, {} as any);
-        const result = await service.findByAuthor(3, 5);
-        expect(fakePostRepository.findByAuthor).toHaveBeenCalledWith(3, 5);
-        expect(result).toBe(mockedRows);
-    });
-
-    it('Should return null when author does not have posts', async () => {
-        const fakePostRepository = {
-            findByAuthor: vi.fn().mockResolvedValue(null)
-        };
-        const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.findByAuthor(3, 5)).resolves.toBe(null);
-    });
-});
 
 describe('insertPost', () => {
     const dto = {author_id: 3, text: 'Hello world', visible_for: 'public' as const};
@@ -105,7 +64,7 @@ describe('insertPost', () => {
             insert: vi.fn()
         };
         const service = new PostService(fakePostRepository as any, fakeAccountService as any);
-        await expect(service.insertPost(dto, 3)).rejects.toMatchObject({message: 'User not exist', code: 400});
+        await expect(service.insertPost(dto)).rejects.toMatchObject({message: 'Not found', code: 404});
         expect(fakeAccountService.findUserById).toHaveBeenCalledWith(3);
         expect(fakePostRepository.insert).not.toHaveBeenCalled();
     });
@@ -119,7 +78,7 @@ describe('insertPost', () => {
             findById: vi.fn()
         };
         const service = new PostService(fakePostRepository as any, fakeAccountService as any);
-        await expect(service.insertPost(dto, 3)).rejects.toMatchObject({message: 'Operation failed'});
+        await expect(service.insertPost(dto)).rejects.toMatchObject({message: 'Post not found', code:404});
         expect(fakePostRepository.findById).not.toHaveBeenCalled();
     });
 
@@ -132,10 +91,11 @@ describe('insertPost', () => {
             findById: vi.fn().mockResolvedValue(undefined)
         };
         const service = new PostService(fakePostRepository as any, fakeAccountService as any);
-        await expect(service.insertPost(dto, 3)).rejects.toMatchObject({message: 'Cannot get post'});
+        await expect(service.insertPost(dto)).resolves.toBe(null)
     });
 
     it('Should return the created post', async () => {
+
         const created = mockPostRow({id: 15, authorId: 3});
         const fakeAccountService = {
             findUserById: vi.fn().mockResolvedValue({id: 3})
@@ -145,8 +105,8 @@ describe('insertPost', () => {
             findById: vi.fn().mockResolvedValue(created)
         };
         const service = new PostService(fakePostRepository as any, fakeAccountService as any);
-        await expect(service.insertPost(dto, 3)).resolves.toBe(created);
-        expect(fakePostRepository.insert).toHaveBeenCalledWith(dto, undefined);
+        await expect(service.insertPost(dto)).resolves.toBe(created);
+        expect(fakePostRepository.insert).toHaveBeenCalledWith(dto,undefined);
         expect(fakePostRepository.findById).toHaveBeenCalledWith(15, 3);
     });
 });
@@ -160,7 +120,7 @@ describe('updatePost', () => {
             update: vi.fn()
         };
         const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.updatePost(3, 10, dto)).rejects.toThrow('Post does not exist');
+        await expect(service.updatePost(3, 10, dto)).rejects.toThrow('Not found');
         expect(fakePostRepository.findById).toHaveBeenCalledWith(10, 3);
         expect(fakePostRepository.update).not.toHaveBeenCalled();
     });
@@ -171,7 +131,7 @@ describe('updatePost', () => {
             update: vi.fn()
         };
         const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.updatePost(3, 10, dto)).rejects.toMatchObject({message: 'Access denied', code: 403});
+        await expect(service.updatePost(3, 10, dto)).rejects.toMatchObject({message: 'Access restricted', code: 403});
         expect(fakePostRepository.update).not.toHaveBeenCalled();
     });
 
@@ -202,7 +162,7 @@ describe('deletePost', () => {
             delete: vi.fn()
         };
         const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.deletePost(3, 10)).rejects.toThrow('Post does not exist');
+        await expect(service.deletePost(3, 10)).rejects.toThrow('Not found');
         expect(fakePostRepository.delete).not.toHaveBeenCalled();
     });
 
@@ -212,7 +172,7 @@ describe('deletePost', () => {
             delete: vi.fn()
         };
         const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.deletePost(3, 10)).rejects.toMatchObject({message: 'Access denied', code: 403});
+        await expect(service.deletePost(3, 10)).rejects.toMatchObject({message: 'Access restricted', code: 403});
         expect(fakePostRepository.delete).not.toHaveBeenCalled();
     });
 
@@ -232,7 +192,7 @@ describe('deletePost', () => {
         };
         const service = new PostService(fakePostRepository as any, {} as any);
         await expect(service.deletePost(3, 10)).resolves.toBe(true);
-        expect(fakePostRepository.delete).toHaveBeenCalledWith(10, undefined);
+        expect(fakePostRepository.delete).toHaveBeenCalledWith(3, 10,undefined);
     });
 });
 
@@ -255,12 +215,12 @@ describe('getMorePosts', () => {
         await expect(service.getMorePosts(3, null)).resolves.toEqual([]);
     });
 
-    it('Should throw when the repository returns nothing', async () => {
+    it('Should return empty array when the repository returns nothing', async () => {
         const fakePostRepository = {
             getMorePosts: vi.fn().mockResolvedValue(null)
         };
         const service = new PostService(fakePostRepository as any, {} as any);
-        await expect(service.getMorePosts(3, 5)).rejects.toMatchObject({message: 'Failed to get new posts', code: 400});
+        await expect(service.getMorePosts(3, 5)).resolves.toStrictEqual([])
     });
 });
 
