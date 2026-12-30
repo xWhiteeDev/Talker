@@ -48,6 +48,7 @@ export const buttonsList: (ButtonProps & {id: number})[] = [
     fontSize: '1.3rem',
     fontWeight: '600',
     gap: '0.2rem',
+    disabled:true
   },
   {
     id: 3,
@@ -64,6 +65,8 @@ export const buttonsList: (ButtonProps & {id: number})[] = [
     fontSize: '1.3rem',
     fontWeight: '600',
     gap: '0.2rem',
+    disabled:true
+
   },
   {
     id: 4,
@@ -80,6 +83,8 @@ export const buttonsList: (ButtonProps & {id: number})[] = [
     fontSize: '1.3rem',
     fontWeight: '600',
     gap: '0.2rem',
+    disabled:true
+
   },
   {
     id: 5,
@@ -96,6 +101,8 @@ export const buttonsList: (ButtonProps & {id: number})[] = [
     fontSize: '1.3rem',
     fontWeight: '600',
     gap: '0.2rem',
+    disabled:true
+
   },
   {
     id: 6,
@@ -112,6 +119,8 @@ export const buttonsList: (ButtonProps & {id: number})[] = [
     fontSize: '1.3rem',
     fontWeight: '600',
     gap: '0.2rem',
+    disabled:true
+
   },
   {
     id: 7,
@@ -128,5 +137,7 @@ export const buttonsList: (ButtonProps & {id: number})[] = [
     fontSize: '1.3rem',
     fontWeight: '600',
     gap: '0.2rem',
+    disabled:true
+
   },
-];
+]; //TODO: Repeated code
