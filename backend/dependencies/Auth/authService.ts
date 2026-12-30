@@ -34,6 +34,7 @@ export class AuthService implements IAuthService {
     }
     const existingPersonalRow = await this.personalService.getPersonal(existingUser.id);
     if (!existingPersonalRow) return null;
+
     const accessToken: string = jwt.sign(
       {id: existingUser.id, tokenType: 'access'},
       process.env['TALKER_SERVER_JWT_ACCESS_SECRET']!,
