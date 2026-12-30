@@ -75,6 +75,7 @@ export function usePosts() {
     onSuccess:async (newPin:PinnedPostResponse) => {
       queryClient.setQueryData(['pinned_post'], () => newPin);
       queryClient.setQueryData(['posts'], (old:InfiniteData<PostsPage>) => {
+        if (!old) return  old
         const newDocument:InfiniteData<PostsPage> = {
             ...old,
             pages: old.pages.map(singlePage=> ({...singlePage,posts:singlePage.posts.map(singlePost=> {

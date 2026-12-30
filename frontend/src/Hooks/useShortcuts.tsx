@@ -78,7 +78,9 @@ export const useShortcuts = () => {
                 return null
             })
             queryClient.setQueryData(['posts'], (old:InfiniteData<PostsPage>) => {
-               const newDocument:InfiniteData<PostsPage> = {
+                if (!old) return  old
+
+                const newDocument:InfiniteData<PostsPage> = {
                    ...old,
                    pages: old.pages.map(singlePage => ({...singlePage, posts:singlePage.posts.map(singlePost=> {
                         if (singlePost.id === postId) {
