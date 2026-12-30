@@ -48,14 +48,6 @@ export const registerConfig: ObjectRequirements = {
                     canBeNull: true,
                     expectedValues: ['Prefer not to say', 'Female', 'Male'] as TGender[]
                 }
-            },
-            username: {
-                type:'string',
-                requirements:{
-                    canBeNull:false,
-                    minLength:PERSONAL_CONFIG.USERNAME.MIN,
-                    maxLength:PERSONAL_CONFIG.USERNAME.MAX
-                }
             }
         }
     },
@@ -78,6 +70,14 @@ export const registerConfig: ObjectRequirements = {
                     maxLength: ACCOUNT_CONFIG.PASSWORD.MAX,
                     canBeNull: false,
                     maxBytes:ACCOUNT_CONFIG.PASSWORD.MAX_BYTES
+                }
+            },
+            username: {
+                type:'string',
+                requirements:{
+                    canBeNull:false,
+                    minLength:PERSONAL_CONFIG.USERNAME.MIN,
+                    maxLength:PERSONAL_CONFIG.USERNAME.MAX
                 }
             }
         }
