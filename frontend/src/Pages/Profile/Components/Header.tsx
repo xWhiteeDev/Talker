@@ -17,11 +17,11 @@ interface IHeaderProps {
     isClientProfile: boolean;
     relationStatus: TRelation;
     isClientInviter: boolean;
-    onAdd(): void;
-    onAddToFavoriteProfiles(id:number):Promise<FavoriteProfileResponse>
-    onRemove(): void;
-    onEdit(): void;
-    onAccept(): void;
+    handleAdd(): void;
+    handleAddToFavoriteProfile():Promise<FavoriteProfileResponse>
+    handleRemove(): void;
+    handleEdit(): void;
+    handleAccept(): void;
 
 }
 
@@ -31,7 +31,7 @@ export default function Header(props: IHeaderProps) {
         <FlexContainer width="8vw" height="90%" direction="column"  >
             <FlexContainer gap={'0.4rem'} direction="row">
                 <CustomText  text={props.fullName} fontSize={"1.2rem"} fontWeight="600" />
-                <Icon hoverable name={'pin'} width={'18'} aspectRatio={'1/1'} onClick={props.onAddToFavoriteProfiles}/>
+                <Icon hoverable name={'pin'} width={'18'} aspectRatio={'1/1'} onClick={props.handleAddToFavoriteProfile}/>
             </FlexContainer>
             <CustomText text={props.username} fontSize={"1rem"} fontWeight="500" color="#000000d2" />
 
@@ -45,7 +45,7 @@ export default function Header(props: IHeaderProps) {
         <FlexContainer width="25vw" gap="0.8rem" height="100%" justifyContent="center" alignItems="center" direction="row" >
             <CustomText text={props.description} fontSize={"1rem"} fontWeight="600" />
         </FlexContainer>
-        <ButtonsBar isClientProfile={props.isClientProfile} relationStatus={props.relationStatus} isClientInviter={props.isClientInviter} onAdd={props.onAdd} onRemove={props.onRemove} onAccept={props.onAccept} onEdit={props.onEdit} />
+        <ButtonsBar isClientProfile={props.isClientProfile} relationStatus={props.relationStatus} isClientInviter={props.isClientInviter} onAdd={props.handleAdd} onRemove={props.handleRemove} onAccept={props.handleAccept} onEdit={props.handleEdit} />
 
     </FlexContainer>;
 }

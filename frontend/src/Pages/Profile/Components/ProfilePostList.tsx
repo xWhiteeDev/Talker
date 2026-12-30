@@ -2,6 +2,7 @@ import type {NavigateFunction} from "react-router-dom";
 import FlexContainer from "../../../Components/FlexContainer/FlexContainer";
 import Post from "../../../Components/Post/Post";
 import type {PostData} from "../../../Types/components/PostData";
+import type {PinnedPostResponse} from "../../../Types/hooks/Interfaces.ts";
 
 interface ProfilePostListProps {
     posts: PostData[] | undefined;
@@ -9,6 +10,7 @@ interface ProfilePostListProps {
     likeFunction(profileId: number): void;
     navigate: NavigateFunction;
     setExecutorReference: (reference: HTMLDivElement | null) => void;
+    handlePinPost(id:number):Promise<PinnedPostResponse>
 }
 
 
@@ -16,7 +18,9 @@ export default function ProfilePostList(props: ProfilePostListProps) {
     return <FlexContainer direction="column" gap="0.8rem" width="90%" alignItems="center" height="auto" backgroundColor="rgba(255, 255, 255, 0)" borderRadius="10px">
         {props.posts && props.posts.map((element: PostData) =>
             <Post key={element.id}
-                width="100%"
+                  width="100%"
+                  isUserPinPost={element.user_pin}
+                  handlePinPost={props.handlePinPost}
                 height="auto"
                 topic={element.topic}
                 related_user_name={element.related_user_full_name}
