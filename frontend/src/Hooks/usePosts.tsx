@@ -9,6 +9,10 @@ export interface PostInsertDTO {
   visible_for: string;
 }
 
+ interface DynamicPageParams {
+  next_cursor:number | null;
+  profileId:number
+}
 export function usePosts() {
   const {request} = useAPI();
   const queryClient = useQueryClient();
@@ -19,8 +23,8 @@ export function usePosts() {
 
   };
   const loadPersonalDynamically = async (params: QueryFunctionContext) => {
-
-    const result = await request<PostsPage>(`/api/profile/posts/dynamic`, 'GET', {query: {next_cursor: params.pageParam['next_cursor'] , profileId: params.pageParam['profileId']}});
+    const pageParams = params.pageParam as DynamicPageParams
+    const result = await request<PostsPage>(`/api/profile/posts/dynamic`, 'GET', {query: {next_cursor: pageParams.next_cursor , profileId: pageParams.profileId}});
     if (!result.success || !result.data) throw new Error('Failed to load posts');
     return result.data;
   };
