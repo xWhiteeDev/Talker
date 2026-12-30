@@ -45,7 +45,7 @@ export class friendshipService implements IFriendshipService {
     if (!isIdentifiersCorrect) return false
     if (dto.user_id === dto.friend_id) throw new ErrorHandler('Cannot add yourself as friend', 400);
     const areActuallyInAnyRelation = await this.findRelationBetween(dto.user_id, dto.friend_id);
-    if (areActuallyInAnyRelation) throw new ErrorHandler('Relation found with exact user', 404);
+    if (areActuallyInAnyRelation) throw new ErrorHandler('Relation found with exact user', 409);
     return await this.FriendRepository.insert(dto, executor);
   }
   async updateRelation(userId: number, friendId: number, dto: FriendsRelationUpdateDTO, executor?: TExecutor): Promise<boolean> {
