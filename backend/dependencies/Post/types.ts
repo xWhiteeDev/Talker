@@ -63,7 +63,7 @@ export type PostInsertDTO = {
   gif?: string[];
   tagged_users?: number[];
   pinned_place?: string;
-  related_user?: number;
+  related_user?: number | null;
 
 };
 export interface PostUpdateDTO extends Partial<Omit<PostInsertDTO, 'author_id'>> {
