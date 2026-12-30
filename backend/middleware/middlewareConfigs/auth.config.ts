@@ -77,7 +77,8 @@ export const registerConfig: ObjectRequirements = {
                 requirements:{
                     canBeNull:false,
                     minLength:PERSONAL_CONFIG.USERNAME.MIN,
-                    maxLength:PERSONAL_CONFIG.USERNAME.MAX
+                    maxLength:PERSONAL_CONFIG.USERNAME.MAX,
+                    trimmed:true
                 }
             }
         }
