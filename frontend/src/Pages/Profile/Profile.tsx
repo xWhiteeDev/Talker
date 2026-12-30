@@ -20,10 +20,10 @@ import useFriends from "../../Hooks/useFriends";
 
 export default function Profile() {
     const params = useParams();
+    const userId = Number(params.id)
     const [profilePostContent, setProfilePostContent] = useState<string | undefined>(undefined);
-    const {friends, info, header,addToFavorites} = useProfile(+params.id);
+    const {friends, info, header,addToFavorites} = useProfile(userId);
     const like = useLike();
-    const userId = params.id;
     const postManager = usePosts();
     const nav = useNavigate();
 
@@ -52,9 +52,9 @@ export default function Profile() {
     const isProfileReadyToShow = (header.data && info.data )
     return isProfileReadyToShow && <FlexContainer overflowY="auto" gap="0.5rem" direction="column" width="100%" height="97%" backgroundColor="#fd000000">
         <Background url={header.data.profile_background} />
-        <Header onAddToFavoriteProfiles={async()=> {
+        <Header handleAddToFavoriteProfile={async()=> {
             return await addToFavorites.mutateAsync(+userId)
-        }} isClientProfile={isUserProfile} relationStatus={info.data?.relation ? info.data.relation.status : null} isClientInviter={info.data &&  info.data.relation ? info.data.relation.user_id !== +userId : false} avatar={header.data.avatar} fullName={header.data ? header.data.full_name : '[FAILED_TO_FETCH_FULL_NAME]'} username={`@${header.data.username}`} isVerified={true} profileType={"Public person"} onAdd={() => friendsManager.sendInvite.mutate(+userId)} onRemove={() => friendsManager.deleteInvite.mutate(+userId)} onEdit={() => console.log('In progress...')} onAccept={() => friendsManager.acceptInvite.mutate(+userId)} />
+        }} isClientProfile={isUserProfile} relationStatus={info.data?.relation ? info.data.relation.status : null} isClientInviter={info.data &&  info.data.relation ? info.data.relation.user_id !== +userId : false} avatar={header.data.avatar} fullName={header.data ? header.data.full_name : '[FAILED_TO_FETCH_FULL_NAME]'} username={`@${header.data.username}`} isVerified={true} profileType={"Public person"} handleAdd={() => friendsManager.sendInvite.mutate(+userId)} handleRemove={() => friendsManager.deleteInvite.mutate(+userId)} handleEdit={() => console.log('In progress...')} handleAccept={() => friendsManager.acceptInvite.mutate(+userId)} />
         <FlexContainer  width="100%" height="47rem" gap="0.8rem" direction="row" >
 
             <FlexContainer gap="1rem" width="25%" height="100%" borderRadius="10px" direction="column" >
@@ -73,7 +73,9 @@ export default function Profile() {
                     hasNextPage={postsQuery.query.hasNextPage}
                     likeFunction={like.reactPost.mutate}
                     navigate={nav}
-                    setExecutorReference={setObserverExecutorReference} />
+                    setExecutorReference={setObserverExecutorReference}
+                    handlePinPost={postManager.addToPinned.mutateAsync}
+                />
             </FlexContainer>
 
         </FlexContainer>
