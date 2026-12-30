@@ -1,5 +1,5 @@
-import {useEffect, useRef, useState} from "react";
-import style from './EditableArea.module.css';
+import { useRef} from "react";
+
 export interface EditableAreaProps {
     placeholder: string;
     fontSize?: string;
