@@ -31,8 +31,8 @@ export default function useCalendarEvents() {
     const deleteEvent = useMutation({
         mutationKey:['events'],
         mutationFn: async (id:number) => {
-            const result = await request<CalendarEvents[]>('/api/calendarEvents', 'DELETE', {query:{id}});
-            if (!result || !result.success || !result.data) throw new Error('Failed delete events')
+            const result = await request<boolean>(`/api/calendarEvents/${id}`, 'DELETE');
+            if (!result || !result.success || !result.data) throw new Error('Failed delete events') //TODO: ADD BUTTON TO DELETE EVENT
             return result.data
         },
         onSuccess:async ()=> {
