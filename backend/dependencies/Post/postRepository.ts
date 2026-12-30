@@ -132,7 +132,6 @@ export class PostRepository implements IPostRepository {
       video: dto.video && dto.video?.length > 0 ? JSON.stringify(dto.video) : null,
       file: dto.file && dto.file?.length > 0 ? JSON.stringify(dto.file) : null,
       gif: dto.gif && dto.gif.length > 0 ? JSON.stringify(dto.gif) : null,
-      tagged_users: dto.tagged_users ? JSON.stringify(dto.tagged_users) : null,
       pinned_place: dto.pinned_place ?? null,
       related_user: dto.related_user ?? null
     });
