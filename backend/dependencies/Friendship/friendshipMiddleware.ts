@@ -7,7 +7,7 @@ export function validateOtherUser() {
         const otherId: number = Number(req.body.profileId);
         const isOtherIdValid = isNumberCorrect(otherId)
         if (!isOtherIdValid) {
-            next(new ErrorHandler('The other_id param is not a number!', 400));
+            next(new ErrorHandler('The profileId param is not a number!', 400));
             return false;
         }
         next();
