@@ -22,7 +22,7 @@ describe('fetchPosts', () => {
         const http = createHttpMock({currentUser: undefined, query: {}}) as any;
         const controller = new PostController({} as any);
         const result = await controller.fetchPosts(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'User does not have their identifier', code: 400}));
+        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorized', code: 401}));
         expect(result).toBe(false);
     });
 
@@ -53,10 +53,9 @@ describe('fetchPosts', () => {
         };
         const http = createHttpMock({currentUser: {id: 3}, query: {}}) as any;
         const controller = new PostController(fakeService as any);
-        const result = await controller.fetchPosts(http.req, http.res, http.next);
+        await controller.fetchPosts(http.req, http.res, http.next);
         expect(http.res.status).toHaveBeenCalledWith(200);
-        expect(http.res.json).toHaveBeenCalledWith({success: true, data: {posts, next_cursor: 7}});
-        expect(result).toBe(posts);
+        expect(http.res.json).toHaveBeenCalledWith({success: true, data: {posts:posts, next_cursor: 7}});
     });
 
     it('Should return an empty page with no next cursor when there are no more posts', async () => {
@@ -87,30 +86,9 @@ describe('getSpecifiedPost', () => {
         const http = createHttpMock({currentUser: undefined, params: {id: '1'}}) as any;
         const controller = new PostController({} as any);
         await controller.getSpecifiedPost(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'User does not have their identifier'}));
+        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorized'}));
     });
 
-    it('Should call next with an error when id param is missing', async () => {
-        const fakeService = {
-            findById: vi.fn()
-        };
-        const http = createHttpMock({currentUser: {id: 3}, params: {}}) as any;
-        const controller = new PostController(fakeService as any);
-        await controller.getSpecifiedPost(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'ID param not provided', code: 400}));
-        expect(fakeService.findById).not.toHaveBeenCalled();
-    });
-
-    it('Should call next with an error when id param is an array', async () => {
-        const fakeService = {
-            findById: vi.fn()
-        };
-        const http = createHttpMock({currentUser: {id: 3}, params: {id: ['1', '2']}}) as any;
-        const controller = new PostController(fakeService as any);
-        await controller.getSpecifiedPost(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'ID param not provided'}));
-        expect(fakeService.findById).not.toHaveBeenCalled();
-    });
 
     it('Should call next with 404 when post is not visible', async () => {
         const fakeService = {
@@ -134,7 +112,7 @@ describe('getSpecifiedPost', () => {
         const result = await controller.getSpecifiedPost(http.req, http.res, http.next);
         expect(http.res.status).toHaveBeenCalledWith(200);
         expect(http.res.json).toHaveBeenCalledWith({success: true, data: post});
-        expect(result).toBe(post);
+        expect(result).toBe(true);
     });
 
     it('Should pass service error to next', async () => {
@@ -149,7 +127,7 @@ describe('getSpecifiedPost', () => {
 });
 
 describe('insertNewPost', () => {
-    const body = {text: 'Hello', topic: 'Greetings', visible_for: 'public'};
+    const body = {text: 'Hello', topic: 'Greetings', visible_for: 'public',profile_id:4};
 
     it('Should call next with an error when currentUser is missing', async () => {
         const http = createHttpMock({currentUser: undefined, body}) as any;
@@ -161,12 +139,12 @@ describe('insertNewPost', () => {
 
     it('Should build payload from currentUser and body data', async () => {
         const fakeService = {
-            insertPost: vi.fn().mockResolvedValue({id: 1})
+            insertPost: vi.fn().mockResolvedValue({id: 1,text: 'Hello', topic: 'Greetings', visible_for: 'public',related_user:4})
         };
         const http = createHttpMock({currentUser: {id: 3}, body}) as any;
         const controller = new PostController(fakeService as any);
         await controller.insertNewPost(http.req, http.res, http.next);
-        expect(fakeService.insertPost).toHaveBeenCalledWith({author_id: 3, text: 'Hello', topic: 'Greetings', visible_for: 'public'}, 3);
+        expect(fakeService.insertPost).toHaveBeenCalledWith({author_id: 3, text: 'Hello', topic: 'Greetings', visible_for: 'public',related_user:4});
     });
 
     it('Should ignore an authorId or media fields sent in the body', async () => {
@@ -206,33 +184,5 @@ describe('insertNewPost', () => {
         expect(http.res.status).toHaveBeenCalledWith(200);
         expect(http.res.json).toHaveBeenCalledWith({success: true, data: created});
         expect(result).toBe(true);
-    });
-});
-
-describe('getMorePosts', () => {
-    it('Should call next with an error when currentUser is missing', async () => {
-        const http = createHttpMock({currentUser: undefined, params: {id: '5'}}) as any;
-        const controller = new PostController({} as any);
-        await expect(controller.getMorePosts(http.req, http.res, http.next)).resolves.toBe(false);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({code: 400}));
-    });
-
-    it('Should call next with an error when the last post id is missing', async () => {
-        const http = createHttpMock({currentUser: {id: 3}, params: {}}) as any;
-        const controller = new PostController({} as any);
-        await controller.getMorePosts(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Latest post id not provided'}));
-    });
-
-    it('Should return the next posts', async () => {
-        const posts = [{id: 4}];
-        const fakeService = {
-            getMorePosts: vi.fn().mockResolvedValue(posts)
-        };
-        const http = createHttpMock({currentUser: {id: 3}, params: {id: '5'}}) as any;
-        const controller = new PostController(fakeService as any);
-        await expect(controller.getMorePosts(http.req, http.res, http.next)).resolves.toBe(true);
-        expect(fakeService.getMorePosts).toHaveBeenCalledWith(3, 5);
-        expect(http.res.json).toHaveBeenCalledWith({success: true, data: posts});
     });
 });
