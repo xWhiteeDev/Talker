@@ -237,8 +237,8 @@ describe('findCommentsForPostWithUser', () => {
         const repo = new CommentsRepository(fakePool as any);
         await expect(repo.findCommentsForPostWithUser(4, 2)).resolves.toEqual({comments: 7, is_user_interacted: 1});
         const [query, params] = fakePool.query.mock.calls[0] as [string, Record<string, unknown>];
-        expect(query).toContain('(SELECT COUNT(*) FROM comments WHERE post_id=:postId) AS comments');
-        expect(query).toContain('EXISTS(SELECT 1 FROM comments WHERE post_id=:postId AND user_id=:userId) AS is_user_interacted');
+        expect(query).toContain('SELECT (SELECT COUNT(*) FROM comments as comment WHERE comment.post_id=:postId');
+        expect(query).toContain('NOT EXISTS(SELECT 1 FROM blocked_accounts as ba WHERE ((ba.user_id=:userId AND ba.blocked_id=comment.user_id) OR (ba.user_id=comment.user_id AND ba.blocked_id=:userId))))');
         expect(params).toEqual({postId: 4, userId: 2});
     });
     it('Should return null when the query returns no row', async () => {
