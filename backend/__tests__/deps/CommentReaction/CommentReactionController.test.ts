@@ -15,11 +15,11 @@ function createHttpMock(overrides: {}) {
 describe('createReaction', () => {
     const body = {post_id: 4, comment_id: 9};
 
-    it('Should call next with unauthorised when currentUser is missing', async () => {
+    it('Should call next with Unauthorized when currentUser is missing', async () => {
         const http = createHttpMock({currentUser: undefined, body}) as any;
         const controller = new CommentReactionController({} as any);
         const result = await controller.createReaction(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorised', code: 401}));
+        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Unauthorized', code: 401}));
         expect(result).toBe(false);
     });
 
@@ -67,7 +67,7 @@ describe('deleteReaction', () => {
     it('Should reject with unauthorised when currentUser is missing', async () => {
         const http = createHttpMock({currentUser: undefined, body}) as any;
         const controller = new CommentReactionController({} as any);
-        await expect(controller.deleteReaction(http.req, http.res, http.next)).rejects.toThrow('Unauthorised');
+        await expect(controller.deleteReaction(http.req, http.res, http.next)).rejects.toThrow('Unauthorized');
     });
 
     it('Should call next with an error when delete failed', async () => {

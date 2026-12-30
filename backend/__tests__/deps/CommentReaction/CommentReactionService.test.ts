@@ -3,12 +3,12 @@ import {CommentReactionService} from "../../../dependencies/CommentReaction/Comm
 import type {CommentReactionInsertDTO} from "../../../dependencies/CommentReaction/types.js";
 
 describe('findCommentReactions', () => {
-    it('Should throw an error when reactions not found', async () => {
+    it('Should return empty array when reactions not found', async () => {
         const fakeRepo = {
             findByCommentId: vi.fn().mockResolvedValue([])
         };
         const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
-        await expect(service.findCommentReactions(9)).rejects.toThrow('Field not found');
+        await expect(service.findCommentReactions(9)).resolves.toStrictEqual([]);
     });
 
     it('Should return reactions when found', async () => {
@@ -23,12 +23,12 @@ describe('findCommentReactions', () => {
 });
 
 describe('findAllUserReactions', () => {
-    it('Should throw an error when reactions not found', async () => {
+    it('Should return empty array when reactions not found', async () => {
         const fakeRepo = {
             findByAuthor: vi.fn().mockResolvedValue([])
         };
         const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
-        await expect(service.findAllUserReactions(2)).rejects.toThrow('Field not found');
+        await expect(service.findAllUserReactions(2)).resolves.toStrictEqual([]);
     });
 
     it('Should return reactions when found', async () => {
@@ -43,12 +43,12 @@ describe('findAllUserReactions', () => {
 });
 
 describe('findUserReactionInComment', () => {
-    it('Should throw an error when reaction not found', async () => {
+    it('Should return undefined when reaction not found', async () => {
         const fakeRepo = {
             findByAuthorInComment: vi.fn().mockResolvedValue(undefined)
         };
         const service = new CommentReactionService(fakeRepo as any, {} as any, {} as any);
-        await expect(service.findUserReactionInComment(2, 9)).rejects.toThrow('Field not found');
+        await expect(service.findUserReactionInComment(2, 9)).resolves.toBe(undefined);
     });
 
     it('Should return reaction when found', async () => {
