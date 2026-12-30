@@ -1,4 +1,4 @@
-import type {CalendarEventItem} from "../../../../../Types/components/Shortcuts";
+import type {CalendarEventItem} from "../../../../../Types/hooks/Interfaces.ts";
 
 export interface CalendarBlockProps {
     num: number;
