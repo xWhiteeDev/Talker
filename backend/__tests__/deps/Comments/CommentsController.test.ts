@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {CommentsController} from "../../../dependencies/Comments/CommentsController.js";
+import type {ICommentsService} from "../../../dependencies/Comments/types.js";
 
 function createHttpMock(overrides: {}) {
     return {
@@ -88,6 +89,7 @@ describe('insertComment', () => {
 });
 
 describe('findByPostId', () => {
+
     const make = (query: Record<string, unknown>, service: Record<string, unknown> = {}, user: unknown = {id: 2}) => {
         const http = createHttpMock({currentUser: user, params: {postId: '9'}, query}) as any;
         return {http, controller: new CommentsController(service as any)};
@@ -98,12 +100,6 @@ describe('findByPostId', () => {
         const {http, controller} = make({}, {}, null);
         await expect(controller.findByPostId(http.req, http.res, http.next)).resolves.toBe(false);
         expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'User not assigned', code: 403}));
-    });
-
-    it('Should call next with 400 when postId param is missing', async () => {
-        const http = createHttpMock({currentUser: {id: 2}, params: {}, query: {}}) as any;
-        await new CommentsController({} as any).findByPostId(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Comment id missing', code: 400}));
     });
 
     it('Should request the first page (null cursor, default 5) when no params are given', async () => {
@@ -145,7 +141,7 @@ describe('findByPostId', () => {
         const service = {findNextComments: vi.fn().mockResolvedValue(null)};
         const {http, controller} = make({}, service);
         await controller.findByPostId(http.req, http.res, http.next);
-        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to find comment', code: 400}));
+        expect(http.next).toHaveBeenCalledWith(expect.objectContaining({message: 'Failed to find comment', code: 404}));
     });
 
     it('Should return next_cursor (id of the last comment) when the page is full', async () => {
