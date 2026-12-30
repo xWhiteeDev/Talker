@@ -29,7 +29,6 @@ export interface IFriendshipService {
 }
 
 export interface IFriendshipController {
-  areInRelation(req: Request, res: Response, next: NextFunction): Promise<boolean>;
   setRelation(req: Request, res: Response, next: NextFunction): Promise<boolean>;
   removeRelation(req: Request, res: Response, next: NextFunction): Promise<boolean>;
   acceptRelation(req: Request, res: Response, next: NextFunction): Promise<boolean>;
