@@ -15,6 +15,7 @@ function makeDeps() {
     findUserById: vi.fn(),
     isUserExist: vi.fn(),
     insertUser: vi.fn(),
+    isUsernameTaken:vi.fn()
   };
   const personalService = {getPersonal: vi.fn(), insertPersonal: vi.fn()};
   const codeService = {insertCode: vi.fn()};
@@ -33,20 +34,20 @@ afterEach(() => {
 });
 
 describe('AuthService.signIn', () => {
-  it('rejects with "Invalid data" when the user does not exist', async () => {
+  it('rejects with "Failed to sign in" when the user does not exist', async () => {
     const {service, accountService} = makeDeps();
     accountService.findUserWithCredentials.mockResolvedValue(null);
-    await expect(service.signIn({email: 'a@b.com', password: 'secret123'})).rejects.toMatchObject({message: 'Invalid data', code: 400});
+    await expect(service.signIn({email: 'a@b.com', password: 'secret123'})).rejects.toMatchObject({message: 'Failed to sign in', code: 400});
   });
   it('rejects with the same message when the password is wrong', async () => {
     const {service, accountService} = makeDeps();
     accountService.findUserWithCredentials.mockResolvedValue({id: 1, password: await bcrypt.hash('right-pass', 4), status: 'verified'});
-    await expect(service.signIn({email: 'a@b.com', password: 'wrong-pass'})).rejects.toMatchObject({message: 'Invalid data', code: 400});
+    await expect(service.signIn({email: 'a@b.com', password: 'wrong-pass'})).rejects.toMatchObject({message: 'Failed to sign in', code: 400});
   });
   it('rejects with 403 for an unverified account and issues no tokens', async () => {
     const {service, accountService, personalService} = makeDeps();
     accountService.findUserWithCredentials.mockResolvedValue({id: 1, password: await bcrypt.hash('secret123', 4), status: 'unverified'});
-    await expect(service.signIn({email: 'a@b.com', password: 'secret123'})).rejects.toMatchObject({message: 'Unverified', code: 403});
+    await expect(service.signIn({email: 'a@b.com', password: 'secret123'})).rejects.toMatchObject({message: 'You are unverified', code: 403});
     expect(personalService.getPersonal).not.toHaveBeenCalled();
   });
   it('returns null when personal data is missing', async () => {
@@ -63,7 +64,7 @@ describe('AuthService.signIn', () => {
     expect(jwt.verify(result!.accessToken, ACCESS_SECRET)).toMatchObject({id: 7, tokenType: 'access'});
     expect(jwt.verify(result!.refreshToken, REFRESH_SECRET)).toMatchObject({id: 7, tokenType: 'refresh'});
     expect(result!.account).toEqual({status: 'verified', first_name: 'Jan', last_name: 'Kowalski', welcome_seen: true});
-    expect(result!.personal).toEqual({id: 1, user_id: 1, first_name: 'Jan', last_name: 'Kowalski', birth_date: '2000-01-01', gender: 'Male'});
+    expect(result!.personal).toEqual({id: 1, user_id: 1, first_name: 'Jan', last_name: 'Kowalski', birth_date: '2000-01-01', gender: 'Male',avatar:null});
   });
   it('signs the access token with a 5 minute and the refresh token with a 7 day lifetime', async () => {
     const {service, accountService, personalService} = makeDeps();
@@ -85,8 +86,8 @@ describe('AuthService.signIn', () => {
 });
 
 const registerData = {
-  personal: {first_name: 'Jan', last_name: 'Kowalski', living_place: 'Warsaw', gender: 'Male', birth_date: '2000-01-01'},
-  account: {email: ' New@Example.com ', password: 'secret123', repassword: 'secret123'},
+  personal: {first_name: 'Jan', last_name: 'Kowalski',username:'Cieplykolo123' ,living_place: 'Warsaw', gender: 'Male', birth_date: '2000-01-01'},
+  account: {email: 'new@Example.com ', password: 'secret123', repassword: 'secret123'},
 } as any;
 
 describe('AuthService.signUp', () => {
@@ -98,8 +99,9 @@ describe('AuthService.signUp', () => {
     codeService.insertCode.mockResolvedValue(true);
     await expect(service.signUp(registerData)).resolves.toBe(true);
     expect(transactionRunner.run).toHaveBeenCalledTimes(1);
-    expect(accountService.insertUser).toHaveBeenCalledWith({email: ' New@Example.com ', password: 'secret123', status: 'unverified'}, connection);
+    expect(accountService.insertUser).toHaveBeenCalledWith({email:'new@Example.com ', password: 'secret123', status: 'unverified'}, connection);
     expect(personalService.insertPersonal).toHaveBeenCalledWith(expect.objectContaining({user_id: 12, first_name: 'Jan', last_name: 'Kowalski'}), connection);
+
     const codeDto = codeService.insertCode.mock.calls[0][0];
     expect(codeDto).toMatchObject({type: 'verification', attempts: 0});
     expect(codeDto.code).toMatch(/^[a-zA-Z0-9]{6}$/);
@@ -125,7 +127,7 @@ describe('AuthService.signUp', () => {
     expect(personalService.insertPersonal).not.toHaveBeenCalled();
     expect(codeService.insertCode).not.toHaveBeenCalled();
     expect(emailer.send).toHaveBeenCalledTimes(1);
-    const [subject, , text, to] = emailer.send.mock.calls[0];
+    const [subject, , text, to] = emailer.send.mock.calls[0]!;
     expect(subject).toMatch(/already|tried/i);
     expect(text).toMatch(/already exists/i);
     expect(to).toBe('new@example.com');
@@ -179,8 +181,8 @@ describe('AuthService.isAuthorized', () => {
   });
   it('returns only id and names', async () => {
     const {service, accountService, personalService} = makeDeps();
-    accountService.findUserById.mockResolvedValue({id: 1, password: 'hash', email: 'a@b.com'});
+    accountService.findUserById.mockResolvedValue({id: 1, password: 'hash', email: 'a@b.com',username:'Cieplykolo123'});
     personalService.getPersonal.mockResolvedValue(personalRow);
-    await expect(service.isAuthorized(1)).resolves.toEqual({id: 1, first_name: 'Jan', last_name: 'Kowalski'});
+    await expect(service.isAuthorized(1)).resolves.toEqual({id: 1, first_name: 'Jan', last_name: 'Kowalski',username:'Cieplykolo123', avatar:null});
   });
 });
