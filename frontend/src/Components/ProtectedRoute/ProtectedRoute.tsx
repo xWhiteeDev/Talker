@@ -1,7 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { LoadingPage } from './page/LoadingPage';
 import { useAuth } from '../../Hooks/useAuth';
-import {useEffect} from 'react';
 
 export function ProtectedRoute() {
   const { isLogin, isLoading } = useAuth();
