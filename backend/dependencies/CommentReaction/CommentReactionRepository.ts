@@ -1,0 +1,41 @@
+import type {ResultSetHeader, Pool} from "mysql2/promise";
+import type {CommentReactionInsertDTO, CommentReactionRow, ICommentReactionRepository} from "./types.js";
+import type {TExecutor} from "../../database/helper/transactionRunner.js";
+
+
+export class CommentReactionRepository implements ICommentReactionRepository {
+    constructor(private pool: Pool) {
+
+    };
+    async findById(id: number): Promise<CommentReactionRow | undefined> {
+        const query: string = 'SELECT * FROM reactions_comment WHERE id=:id LIMIT 1';
+        const [[result]] = await this.pool.query<CommentReactionRow[]>(query, {id});
+        return result;
+    }
+    async findByAuthor(authorId: number): Promise<CommentReactionRow[]> {
+        const query: string = 'SELECT * FROM reactions_comment WHERE author_id=:authorId';
+        const [result] = await this.pool.query<CommentReactionRow[]>(query, {authorId});
+        return result;
+    }
+    async findByCommentId(commentId: number): Promise<CommentReactionRow[]> {
+        const query: string = 'SELECT * FROM reactions_comment WHERE comment_id=:commentId';
+        const [result] = await this.pool.query<CommentReactionRow[]>(query, {commentId});
+        return result;
+    }
+    async findByAuthorInComment(authorId: number, commentId: number): Promise<CommentReactionRow | undefined> {
+        const query: string = 'SELECT * FROM reactions_comment WHERE author_id=:authorId AND comment_id=:commentId';
+        const [[result]] = await this.pool.query<CommentReactionRow[]>(query, {authorId, commentId});
+        return result;
+    }
+    async insert(dto: CommentReactionInsertDTO, executor: TExecutor = this.pool): Promise<boolean> {
+        const query: string = 'INSERT INTO reactions_comment (author_id,comment_id) VALUES(:author_id,:comment_id)';
+        const [result] = await executor.execute<ResultSetHeader>(query, {author_id: dto.author_id, comment_id: dto.comment_id});
+        return result.affectedRows > 0;
+    }
+    async delete(authorId: number, commentId: number, executor: TExecutor = this.pool): Promise<boolean> {
+        const query: string = 'DELETE FROM reactions_comment WHERE author_id=:authorId AND comment_id=:commentId';
+        const [result] = await executor.execute<ResultSetHeader>(query, {authorId, commentId});
+        return result.affectedRows > 0;
+    }
+
+}

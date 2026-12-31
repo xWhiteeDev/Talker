@@ -1,0 +1,7 @@
+.appContainer {
+    position: absolute;
+    width: 10vw;
+    height: 100vh;
+    overflow-y: auto;
+    min-height: 0;
+}

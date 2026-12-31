@@ -1,69 +1,59 @@
-import {ErrorHandler} from "../../handlers/errorHandler.js";
-import type {IPostReactionRepository, IPostReactionsService, PostReactionInsertDTO, PostReactionRow} from "./types.js";
-
+import type {TExecutor} from '../../database/helper/transactionRunner.js';
+import {ErrorHandler} from '../../handlers/errorHandler.js';
+import type {
+  IPostReactionRepository,
+  IPostReactionsService,
+  ModifiedReactionState,
+  PostReactionInsertDTO,
+  PostReactionRow
+} from './types.js';
+import type {IPostService} from "../Post/types.js";
+import {isNumberCorrect} from "../../helpers/char.js";
 
 export class PostReactionService implements IPostReactionsService {
-    constructor(private PostReactionRepository: IPostReactionRepository) { }
-    async findPostReactions(postId: number): Promise<PostReactionRow[]> {
-        const result = await this.PostReactionRepository.findByPostId(postId);
-        if (result.length === 0) {
-            throw new ErrorHandler('Field not found', 400);
-        }
-        return result;
+  constructor(private PostReactionRepository: IPostReactionRepository, private postService:IPostService) { }
+  async findPostReactions(postId: number): Promise<PostReactionRow[]> {
+    const isPostIdValid = isNumberCorrect(postId)
+    if (!isPostIdValid) return  []
+    return await this.PostReactionRepository.findByPostId(postId);
+  }
+  async findAllUserReactions(userId: number): Promise<PostReactionRow[]> {
+    const isUserIdValid = isNumberCorrect(userId)
+    if (!isUserIdValid) return []
+    return await this.PostReactionRepository.findByAuthor(userId);
+  }
+  async findUserReactionInPost(userId: number, postId: number): Promise<PostReactionRow | undefined> {
+    const isIdentifiersValid:boolean = (isNumberCorrect(userId) && isNumberCorrect(postId))
+    if (!isIdentifiersValid) return undefined
+    return await this.PostReactionRepository.findByAuthorInPost(userId, postId);
+  }
+  async insertOrRemove(dto: PostReactionInsertDTO, executor?: TExecutor): Promise<ModifiedReactionState | undefined> {
+    const canSeeThisPost = await this.postService.findById(dto.author_id, dto.post_id);
+    if (!canSeeThisPost) return undefined
+    const existingReaction = await this.PostReactionRepository.findByAuthorInPost(dto.author_id, dto.post_id);
+    if (existingReaction) {
+      await this.PostReactionRepository.delete(dto.author_id, dto.post_id);
+      const currentReactionCount = await this.PostReactionRepository.findByPostId(dto.post_id);
+      return {is_reacting: false, reaction_count: currentReactionCount.length};
     }
-    async findPostReactionsByType(postId: number, type: string): Promise<PostReactionRow[]> {
-        const result = await this.PostReactionRepository.findByType(type, postId);
-        if (result.length === 0) {
-            throw new ErrorHandler('Field not found', 400);
-        }
-        return result;
+    const result = await this.PostReactionRepository.insert(dto, executor);
+    if (!result) {
+      throw new ErrorHandler('Operation failed', 400);
     }
-    async findAllUserReactions(userId: number): Promise<PostReactionRow[]> {
-        const result = await this.PostReactionRepository.findByAuthor(userId);
-        if (result.length === 0) {
-            throw new ErrorHandler('Field not found', 400);
-        }
-        return result;
+    const currentReactionCount = await this.PostReactionRepository.findByPostId(dto.post_id);
+    return {is_reacting: true, reaction_count: currentReactionCount.length};
+  }
+  async deleteUserReactionInPost(userId: number, postId: number, executor?: TExecutor): Promise<boolean> {
+    const isIdentifiersValid:boolean = (isNumberCorrect(userId) && isNumberCorrect(postId))
+    if (!isIdentifiersValid) return false
+    const existingResult = await this.PostReactionRepository.findByAuthorInPost(userId, postId);
+    if (!existingResult) {
+      throw new ErrorHandler('Field not found', 400);
     }
-    async findUserReactionInPost(userId: number, postId: number): Promise<PostReactionRow | undefined> {
-        const result = await this.PostReactionRepository.findByAuthorInPost(userId, postId);
-        if (!result) {
-            throw new ErrorHandler('Field not found', 400);
-        }
-        return result;
+    const result = await this.PostReactionRepository.delete(userId, postId, executor);
+    if (!result) {
+      throw new ErrorHandler('Operation failed', 400);
     }
-    async insertPostReaction(dto: PostReactionInsertDTO): Promise<boolean> {
-        const existingReaction = await this.PostReactionRepository.findByAuthorInPost(dto.authorId, dto.postId);
-        if (existingReaction) {
-            await this.PostReactionRepository.delete(dto.authorId, dto.postId);
-        }
-        const result = await this.PostReactionRepository.insert(dto);
-        if (!result) {
-            throw new ErrorHandler('Operation failed', 400);
-        }
-        return result;
-    }
-    async updateReactionType(reactionId: number, newType: string): Promise<boolean> {
-        const existingResult = await this.PostReactionRepository.findById(reactionId);
-        if (!existingResult) {
-            throw new ErrorHandler('Field not found', 400);
-        }
-        const result = await this.PostReactionRepository.updateType(reactionId, newType);
-        if (!result) {
-            throw new ErrorHandler('Operation failed', 400);
-        }
-        return result;
-    }
-    async deleteUserReactionInPost(userId: number, postId: number): Promise<boolean> {
-        const existingResult = await this.PostReactionRepository.findByAuthorInPost(userId, postId);
-        if (!existingResult) {
-            throw new ErrorHandler('Field not found', 400);
-        }
-        const result = await this.PostReactionRepository.delete(userId, postId);
-        if (!result) {
-            throw new ErrorHandler('Operation failed', 400);
-        }
-        return result;
-    }
-
+    return result;
+  }
 }
