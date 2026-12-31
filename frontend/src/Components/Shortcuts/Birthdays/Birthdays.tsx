@@ -9,7 +9,7 @@ export function Birthday(props:BirthdayProps) {
         {(props.isExpanded && props.data && props.data.length > 0) ? <ExpandedBirthdayContent nav={props.nav} data={props.data} /> :<>
             <FlexContainer direction="column" onClick={props.onFocus} >
                 {
-                    (!props.data || props.data.length < 1) && <CustomText text="None of your friends have birthday today" fontSize={"0.96rem"} fontWeight="600" />
+                    (!props.data || props.data.length < 1) && <CustomText text="None of your friends has a birthday today" fontSize={"0.96rem"} fontWeight="600" />
                 }
                 {
                     props.data && props.data.length > 0 && <CustomText text={`Your friends have birthday's today - Wish them!`} fontSize={"0.96rem"} fontWeight="600" />

@@ -16,7 +16,7 @@ export function QuickFriendRequests(props: FriendRequestsProps) {
                 <FlexContainer width="auto" height="95%" alignItems="center" justifyContent="center">
                     <Icon name="connections" width="35" height="35"/>
                     {(!props.data || props.data.length < 1) &&
-                        <CustomText text="Awaiting for requests" fontWeight="600" fontSize={"1.2rem"}/>}
+                        <CustomText text="No friend requests" fontWeight="600" fontSize={"1.2rem"}/>}
                     {(props.data && props.data.length > 0) &&
                         <CustomText text={`You have ${props.data.length} requests!`} fontWeight="600"
                                     fontSize={"1.2rem"}/>}

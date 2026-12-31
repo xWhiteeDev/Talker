@@ -15,7 +15,7 @@ export default function UserFriends(props: UserFriendsProps) {
         {
             !props.friends && <FlexContainer width="100%" height="100%" justifyContent="center" alignItems="center" direction="column">
                 <Icon name='group' width="40" height="40" />
-                <CustomText textAlign="center" text="User don't have any friends or keep they private" fontSize={"1.1rem"} fontWeight="600" />
+                <CustomText textAlign="center" text="This user has no friends yet or keeps them private" fontSize={"1.1rem"} fontWeight="600" />
             </FlexContainer>
         }
         <div style={{display: 'grid', width: '100%', height: '100%', gridTemplateRows: 'repeat(2,10vh)', gap: '5px', gridTemplateColumns: 'repeat(3,4.2vw)'}}>

@@ -27,9 +27,10 @@ export default function ActiveFriends(props: ActiveFriendsProps) {
           }
 
           {(!props.data || props.data.length === 0) &&
-              <FlexContainer direction={'column'} width={'100%'} height={'100%'} alignItems={'center'} justifyContent={'center'}>
-                  <Icon name={'internet'} width={'35'} height={'35'} />
-                  <CustomText text={'Awaiting for active friends...'} textAlign={'center'}/>
+
+              <FlexContainer width={"100%"} height={"100%"} direction={'column'} alignItems={'center'} justifyContent={'center'}>
+                  <Icon name={'settings'} width={'35'} height={'35'}/>
+                  <CustomText text={'Work in progress'}/>
               </FlexContainer>
           }
 
