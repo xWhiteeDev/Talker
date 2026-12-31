@@ -1,6 +1,6 @@
 import { useRef} from "react";
 
-import style from './EditableArea.module.css'
+import './EditableArea.css'
 
 export interface EditableAreaProps {
     placeholder: string;
