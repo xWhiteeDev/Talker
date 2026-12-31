@@ -39,10 +39,17 @@ export const useLike = () => {
             });
             query.setQueryData(['posts', postId], (old: PostData) => old && updateObject(old, {...old, reaction_count: updated.reaction_count, user_reaction: updated.is_reacting}));
             query.invalidateQueries({queryKey: ['profile']});
-            query.setQueryData(['pinned_post'], (old:PinnedPostResponse)=> {
-                if (!old) return
-               return {...old,is_user_reacted:updated.is_reacting, post_reaction_count:updated.reaction_count}
-            })
+            query.setQueryData(['pinned_post'], (pinnedPost:PinnedPostResponse) => {
+                if (!pinnedPost) return pinnedPost;
+                if (pinnedPost.post_id === postId) {
+                    return  {
+                        ...pinnedPost,
+                        post_reaction_count:updated.reaction_count,
+                        is_user_reacted:updated.is_reacting
+                    }
+
+                }
+            });
 
         })
     });
