@@ -1,0 +1,20 @@
+services:
+  talker-db:
+    image: "mysql:8.0"
+    restart: 'always'
+    ports:
+      - "${TALKER_SERVER_DB_PORT}:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${TALKER_SERVER_DB_PASSWORD}
+      - MYSQL_DATABASE=${TALKER_SERVER_DB_DATABASE}
+    volumes:
+      - ./docker-scripts/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1']
+      retries: 10
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+volumes:
+  db-data:
