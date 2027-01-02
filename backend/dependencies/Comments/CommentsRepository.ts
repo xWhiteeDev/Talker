@@ -13,7 +13,7 @@ export class CommentsRepository implements ICommentsRepository {
     c.parent_id,
     c.content,
     pers.avatar AS author_avatar,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
+    DATE_FORMAT(c.created_at, '%Y-%m-%dT%H:%iZ') as created_at,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
     (SELECT 1 FROM reactions_comment AS rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
@@ -44,7 +44,7 @@ export class CommentsRepository implements ICommentsRepository {
     c.parent_id,
     c.content,
     pers.avatar as author_avatar,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
+    DATE_FORMAT(c.created_at, '%Y-%m-%dT%H:%iZ') as created_at,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
     (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,
@@ -71,7 +71,7 @@ export class CommentsRepository implements ICommentsRepository {
     c.parent_id,
     c.content,
     pers.avatar as author_avatar,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') as created_at,
+    DATE_FORMAT(c.created_at, '%Y-%m-%dT%H:%iZ') as created_at,
     CONCAT(pers.first_name, " ", pers.last_name) as full_name,
     
     (SELECT 1 FROM reactions_comment as rc WHERE rc.author_id = :userId AND rc.comment_id = c.id) as is_user_reacted,

@@ -9,7 +9,7 @@ export class PostRepository implements IPostRepository {
     const query = `
     SELECT 
       posts.id AS id,
-      DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
+      DATE_FORMAT(posts.created_at, '%Y-%m-%dT%H:%iZ') as created_at, 
       posts.author_id,
       posts.text,
       posts.topic,
@@ -61,7 +61,7 @@ export class PostRepository implements IPostRepository {
     const query: string = `
   SELECT 
     posts.id AS id,
-    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
+    DATE_FORMAT(posts.created_at, '%Y-%m-%dT%H:%iZ') as created_at, 
     posts.author_id,
     posts.text,
     posts.topic,
@@ -179,7 +179,7 @@ export class PostRepository implements IPostRepository {
     const query = `
     SELECT 
     posts.id AS id,
-    DATE_FORMAT(posts.created_at, '%Y-%m-%d %H:%i') as created_at, 
+    DATE_FORMAT(posts.created_at, '%Y-%m-%dT%H:%iZ') as created_at, 
     posts.author_id,
     posts.text,
     posts.topic,

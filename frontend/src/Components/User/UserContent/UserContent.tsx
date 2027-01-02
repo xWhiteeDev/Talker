@@ -20,7 +20,7 @@ export default function UserContent(props: UserContentProps) {
                 }
             </FlexContainer>
             <FlexContainer gap="0.5rem" alignItems="center" width="100%" height="50%" direction="row">
-                <CustomText text={props.createdAt} fontWeight="600" fontSize={props.isExtended ? '1.1rem' : '0.9rem'} />
+                <CustomText text={new Date(props.createdAt).toLocaleString(undefined, {dateStyle:'short', timeStyle:'short'})} fontWeight="600" fontSize={props.isExtended ? '1.1rem' : '0.9rem'} />
                 {props.visibleFor && <Icon name={visibilityIcons[props.visibleFor]} width="20" height="20" />}
             </FlexContainer>
         </FlexContainer>

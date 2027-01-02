@@ -17,7 +17,7 @@ export class PinnedPostsRepository implements  IPinnedPostsRepository {
     }
 
     async findById(userId: number, pinId: number): Promise<PinnedPostResponse | undefined> {
-        const query = `SELECT pinned.id as pinned_id, post.author_id, CONCAT_WS(' ', pers.first_name, pers.last_name) as author_name,pers.avatar as author_avatar, post.id as post_id , IF(post.topic IS NOT NULL, post.topic,post.text) as post_content, DATE_FORMAT(post.created_at, '%Y-%m-%d %H:%i') as post_created_at, 
+        const query = `SELECT pinned.id as pinned_id, post.author_id, CONCAT_WS(' ', pers.first_name, pers.last_name) as author_name,pers.avatar as author_avatar, post.id as post_id , IF(post.topic IS NOT NULL, post.topic,post.text) as post_content, DATE_FORMAT(post.created_at, '%Y-%m-%dT%H:%iZ') as post_created_at, 
         (SELECT COUNT(*) FROM reactions_post as rp WHERE rp.post_id=post.id) as post_reaction_count, 
         (SELECT COUNT(*) FROM comments as comment WHERE comment.post_id=pinned.post_id) as post_comments_count,         
         (SELECT TRUE FROM reactions_post as rp WHERE rp.author_id=:userId AND rp.post_id=post.id) as is_user_reacted,
@@ -28,7 +28,7 @@ export class PinnedPostsRepository implements  IPinnedPostsRepository {
     }
 
     async findByUserId(userId: number): Promise<PinnedPostResponse | undefined> {
-        const query = `SELECT pinned.id as pinned_id, post.author_id, CONCAT_WS(' ', pers.first_name, pers.last_name) as author_name, pers.avatar as author_avatar,post.id as post_id , IF(post.topic IS NOT NULL, post.topic,post.text) as post_content, DATE_FORMAT(post.created_at, '%Y-%m-%d %H:%i') as post_created_at,
+        const query = `SELECT pinned.id as pinned_id, post.author_id, CONCAT_WS(' ', pers.first_name, pers.last_name) as author_name, pers.avatar as author_avatar,post.id as post_id , IF(post.topic IS NOT NULL, post.topic,post.text) as post_content, DATE_FORMAT(post.created_at, '%Y-%m-%dT%H:%iZ') as post_created_at,
         (SELECT COUNT(*) FROM reactions_post as rp WHERE rp.post_id=post.id) as post_reaction_count, 
         (SELECT COUNT(*) FROM comments as comment WHERE comment.post_id=pinned.post_id) as post_comments_count,
         (SELECT 1 FROM reactions_post as rp WHERE rp.author_id=:userId AND rp.post_id=post.id) as is_user_reacted,
