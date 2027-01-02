@@ -72,7 +72,7 @@ docker compose exec talker-db mysql -u root -p Talker -e 'UPDATE accounts SET st
 ## Known issues
 - The layout is not responsive yet
 - Some SQL queries need optimization
-- Post times are shown in UTC instead of local time
+- ~Post times are shown in UTC instead of local time~
 - Some `PostReaction` tests are outdated and fail
 
 ## Roadmap
