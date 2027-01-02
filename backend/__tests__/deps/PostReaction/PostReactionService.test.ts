@@ -1,6 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 import {PostReactionService} from "../../../dependencies/PostReaction/postReactionService.js";
 import type {PostReactionInsertDTO} from "../../../dependencies/PostReaction/types.js";
+import {ErrorHandler} from "../../../handlers/errorHandler.js";
 
 describe('findPostReactions', () => {
     it('Should throw an error when reactions not found', async () => {
@@ -81,6 +82,18 @@ describe('insertOrRemove', () => {
         expect(fakeRepo.insert).toHaveBeenCalledWith(dto, undefined);
     });
 
+    it('Should throw an error when user cannot like this post', async ()=>{
+        const fakePostService = {
+            findById:vi.fn().mockThrow(new ErrorHandler('Not found',404))
+        }
+        const fakePostReactionRepo = {
+            insert:vi.fn()
+        }
+        const service = new PostReactionService(fakePostReactionRepo as any,fakePostService as any);
+        await expect(service.insertOrRemove(dto)).rejects.toThrow('Not found');
+        expect(fakePostReactionRepo.insert).not.toHaveBeenCalled()
+
+    })
     it('Should remove the reaction without inserting when it already exists', async () => {
         const fakeRepo = {
             findByAuthorInPost: vi.fn().mockResolvedValue({id: foundReactionRowId}),
