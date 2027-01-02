@@ -64,6 +64,8 @@ export default function useComments(postID: number, sentinel: HTMLDivElement | n
                 };
             });
             queryClient.setQueryData(['pinned_post'], (old:PinnedPostResponse) => {
+                if (!old || old.post_id !== postID) return
+
                return {...old, is_user_commented:Boolean(updated.actualState.is_user_interacted), post_comments_count:updated.actualState.comments}
             })
         }
