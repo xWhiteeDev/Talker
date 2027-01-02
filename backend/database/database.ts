@@ -10,8 +10,8 @@ const cfg = {
   waitForConnections: true,
   connectionLimit: 15,
   namedPlaceholders: true,
-  dateStrings: true
-
+  dateStrings: true,
+  allowPublicKeyRetrieval:true
 };
 
 export function createPool(): Pool {
@@ -23,6 +23,9 @@ export function createPool(): Pool {
     console.error('CRITICAL CONFIG POINT ISNT SET: TALKER_SERVER_JWT_ACCESS_SECRET OR  TALKER_SERVER_JWT_REFRESH_SECRET');
     process.exit(1);
   }
+  if (cfg.allowPublicKeyRetrieval) {
+    console.warn('** allowPublicKeyRetrieval should only be used in development on localhost. For production use TLS **')
+  }
   const pool = mysql.createPool({
     user: cfg.user,
     port: +cfg.port,
@@ -31,7 +34,8 @@ export function createPool(): Pool {
     waitForConnections: cfg.waitForConnections,
     connectionLimit: cfg.connectionLimit,
     namedPlaceholders: cfg.namedPlaceholders,
-    dateStrings:cfg.dateStrings
+    dateStrings:cfg.dateStrings,
+    allowPublicKeyRetrieval:cfg.allowPublicKeyRetrieval
   });
   return pool;
 }
